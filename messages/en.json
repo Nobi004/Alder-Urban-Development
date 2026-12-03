@@ -1,0 +1,46 @@
+{
+  "Nav": {
+    "home": "Home",
+    "about": "About",
+    "foodSupplyChain": "Food Supply Chain",
+    "hospitality": "Hospitality",
+    "fuelStations": "Fuel Stations",
+    "news": "News",
+    "contact": "Contact"
+  },
+  "Meta": {
+    "title": "Alder Urban Development",
+    "titleTemplate": "%s | Alder Urban Development",
+    "description": "Alder Urban Development — corporate website covering the food supply chain, hospitality and fuel stations sectors in Saudi Arabia.",
+    "siteName": "Alder Urban Development"
+  },
+  "A11y": {
+    "skipToContent": "Skip to main content",
+    "mainNavigation": "Main navigation",
+    "footerNavigation": "Footer navigation",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
+    "switchLanguage": "Switch language",
+    "localeSwitcherLabel": "Language",
+    "currentSection": "Current section"
+  },
+  "Home": {
+    "hero": {
+      "eyebrow": "Saudi Arabia",
+      "subtitle": "Food Supply Chain · Hospitality · Fuel Stations"
+    },
+    "sections": {
+      "intro": "Corporate Introduction",
+      "foodSupplyChain": "Food Supply Chain",
+      "hospitality": "Hospitality",
+      "fuelStations": "Fuel Stations",
+      "highlights": "Corporate Highlights",
+      "news": "News and Announcements",
+      "contact": "Contact"
+    },
+    "placeholder": "Part of the homepage architecture. Content, media and motion for this section arrive in the next milestone."
+  },
+  "Footer": {
+    "rights": "© {year} Alder Urban Development. All rights reserved."
+  }
+}

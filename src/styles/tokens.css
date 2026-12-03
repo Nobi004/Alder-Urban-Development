@@ -1,0 +1,118 @@
+/*
+ * ---------------------------------------------------------------------------
+ * PROVISIONAL DESIGN TOKENS — ALDER URBAN DEVELOPMENT
+ * ---------------------------------------------------------------------------
+ * These values are engineering placeholders so the build is not blocked while
+ * brand assets are being supplied. They are NOT official Alder brand colours,
+ * typefaces or spacing rules.
+ *
+ * When the brand guidelines arrive, change ONLY this file (plus the font
+ * definitions in `src/app/[locale]/layout.tsx`). Nothing else in the codebase
+ * hardcodes brand values.
+ * ---------------------------------------------------------------------------
+ */
+
+@theme {
+  /* --- Surface / ink ramp (provisional) ---------------------------------- */
+  --color-ink-950: #0b0d0e;
+  --color-ink-900: #14181a;
+  --color-ink-700: #2b3236;
+  --color-ink-500: #5c666b;
+  --color-ink-300: #9aa4a9;
+  --color-ink-100: #d9dee0;
+
+  --color-paper: #f5f2ec;
+  --color-paper-dim: #ebe6dd;
+
+  /* --- Accent (provisional muted brass) ---------------------------------- */
+  --color-brass-600: #82653c;
+  --color-brass-500: #9a7b4f;
+  --color-brass-400: #b39261;
+
+  /* --- Typography (provisional pairing; see README) ---------------------- */
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), ui-serif, Georgia, serif;
+
+  /* --- Motion (shared by CSS transitions and GSAP) ----------------------- */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+  --duration-slow: 700ms;
+}
+
+/*
+ * Content that is *always Latin* — the brand name, the wordmark — must keep
+ * the Latin display face even inside an RTL document, where the default
+ * stacks above have already been swapped to the Arabic family.
+ */
+@utility font-latin-display {
+  font-family: var(--font-cormorant), ui-serif, Georgia, serif;
+}
+
+@utility font-latin-text {
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  /*
+   * Arabic never reuses the Latin display face: the RTL document swaps the
+   * whole stack for the Arabic family. Latin-only faces would fall back to a
+   * system font mid-sentence and break the composition.
+   */
+  html[dir="rtl"] {
+    --font-sans: var(--font-arabic-plex), var(--font-manrope), ui-sans-serif,
+      system-ui, sans-serif;
+    --font-display: var(--font-arabic-plex), var(--font-cormorant), ui-serif,
+      Georgia, serif;
+  }
+
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Keeps anchored sections clear of the sticky header. */
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-ink-950);
+    color: var(--color-paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brass-500);
+    outline-offset: 3px;
+  }
+}
+
+/*
+ * Reduced motion: collapse every transition and animation to effectively
+ * zero. Scroll-driven GSAP work is additionally gated in
+ * `src/lib/motion/reduced-motion.ts` so no transform is ever applied.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

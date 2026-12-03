@@ -1,0 +1,46 @@
+{
+  "Nav": {
+    "home": "الرئيسية",
+    "about": "من نحن",
+    "foodSupplyChain": "سلسلة إمداد الأغذية",
+    "hospitality": "الضيافة",
+    "fuelStations": "محطات الوقود",
+    "news": "الأخبار",
+    "contact": "تواصل معنا"
+  },
+  "Meta": {
+    "title": "Alder Urban Development",
+    "titleTemplate": "%s | Alder Urban Development",
+    "description": "Alder Urban Development — الموقع الرسمي للشركة، ويضم قطاعات سلسلة إمداد الأغذية والضيافة ومحطات الوقود في المملكة العربية السعودية.",
+    "siteName": "Alder Urban Development"
+  },
+  "A11y": {
+    "skipToContent": "تخطَّ إلى المحتوى الرئيسي",
+    "mainNavigation": "التنقل الرئيسي",
+    "footerNavigation": "تنقل تذييل الصفحة",
+    "openMenu": "فتح قائمة التنقل",
+    "closeMenu": "إغلاق قائمة التنقل",
+    "switchLanguage": "تغيير اللغة",
+    "localeSwitcherLabel": "اللغة",
+    "currentSection": "القسم الحالي"
+  },
+  "Home": {
+    "hero": {
+      "eyebrow": "المملكة العربية السعودية",
+      "subtitle": "سلسلة إمداد الأغذية · الضيافة · محطات الوقود"
+    },
+    "sections": {
+      "intro": "نبذة تعريفية عن الشركة",
+      "foodSupplyChain": "سلسلة إمداد الأغذية",
+      "hospitality": "الضيافة",
+      "fuelStations": "محطات الوقود",
+      "highlights": "أبرز إنجازات الشركة",
+      "news": "الأخبار والإعلانات",
+      "contact": "تواصل معنا"
+    },
+    "placeholder": "جزء من بنية الصفحة الرئيسية. سيُضاف محتوى هذا القسم ووسائظه وحركته في المرحلة القادمة."
+  },
+  "Footer": {
+    "rights": "© {year} Alder Urban Development. جميع الحقوق محفوظة."
+  }
+}
