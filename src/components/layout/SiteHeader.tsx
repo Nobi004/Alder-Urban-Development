@@ -14,8 +14,9 @@ import { cn } from "@/lib/utils/cn";
 interface SiteHeaderProps {
   /**
    * `over-hero` starts transparent (light text on the dark hero) and turns
-   * solid once the page is scrolled. Use `solid` on pages that have no dark
-   * hero so the wordmark is never light-on-light.
+   * into dark glass once the page is scrolled — the silver/gold mark only
+   * reads on dark, so the scrolled state never sits on paper. Use `solid`
+   * on pages that have no dark hero so the header starts as dark glass.
    */
   variant?: "over-hero" | "solid";
 }
@@ -57,7 +58,7 @@ export function SiteHeader({ variant = "over-hero" }: SiteHeaderProps) {
         className={cn(
           "fixed inset-x-0 top-0 z-50 border-b transition-colors duration-base ease-out-expo",
           solid
-            ? "border-ink-100 bg-paper/92 text-ink-900 backdrop-blur-md"
+            ? "border-paper/10 bg-ink-950/85 text-paper backdrop-blur-md"
             : "border-transparent bg-transparent text-paper",
         )}
       >

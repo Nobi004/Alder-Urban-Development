@@ -8,9 +8,9 @@ a cinematic full-viewport hero, the editorial corporate introduction, and
 the first GSAP ScrollTrigger sequence connecting them. The three sector
 presentations are the next milestone.
 
-> **Nothing in this repository is final brand.** Colours, typefaces and the
-> wordmark are clearly-labelled engineering placeholders. See
-> [Design system](#4-design-system) and `public/brand/README.md`.
+> **Nothing in this repository is official brand.** The palette and logo are
+> derived from the supplied logo artwork; typefaces are still placeholders.
+> See [Design system](#4-design-system) and `public/brand/README.md`.
 
 ---
 
@@ -53,7 +53,7 @@ npm run typecheck && npm run lint && npm run build && npm run verify
 ```
 Next.js 16 (App Router + Turbopack, Cache Components, static-first)
  ├─ i18n layer      next-intl v4: routing → proxy → navigation → request
- ├─ design system   Tailwind v4 CSS-first @theme tokens (provisional brand)
+ ├─ design system   Tailwind v4 CSS-first @theme tokens (logo-derived palette)
  ├─ animation layer GSAP + ScrollTrigger behind a guarded, reduced-motion API
  ├─ UI layer        semantic, reusable, logical-property components
  └─ content layer   typed config + message JSON — no fabricated company data
@@ -65,7 +65,7 @@ Next.js 16 (App Router + Turbopack, Cache Components, static-first)
 /
 ├── messages/                      # en.json / ar.json — all user-facing copy
 ├── public/
-│   ├── brand/README.md            # where the authoritative logo lands
+│   ├── brand/                     # logo SVGs + provenance README
 │   └── media/README.md            # where hero video / photography lands
 ├── scripts/
 │   └── verify-routes.mjs          # route + locale assertions against `next start`
@@ -77,11 +77,12 @@ Next.js 16 (App Router + Turbopack, Cache Components, static-first)
 │   │   └── request.ts             # locale via next/root-params + messages
 │   ├── app/
 │   │   ├── globals.css            # Tailwind + token import
+│   │   ├── icon.svg/favicon.ico   # brand browser icon
 │   │   └── [locale]/              # root layout lives here (see decision 1)
 │   │       ├── layout.tsx         # <html lang dir>, fonts, header/main/footer
 │   │       ├── page.tsx           # homepage = hero + section registry
 │   │       └── not-found.tsx
-│   ├── styles/tokens.css          # ALL provisional design tokens
+│   ├── styles/tokens.css          # ALL design tokens (logo-derived palette)
 │   ├── lib/
 │   │   ├── config/site.ts         # typed nav + homepage section registry
 │   │   ├── seo/metadata.ts        # per-locale metadata + hreflang
@@ -93,7 +94,7 @@ Next.js 16 (App Router + Turbopack, Cache Components, static-first)
 │   │   ├── motion/                # LineReveal (masked line wrapper)
 │   │   ├── navigation/            # DesktopNav, MobileNav, LocaleSwitcher
 │   │   ├── sections/              # HomeHero/HeroScene, CorporateIntro/IntroScene, SectionShell
-│   │   └── ui/                    # LogoMark (placeholder wordmark), ScrollIndicator
+│   │   └── ui/                    # LogoMark (SVG mark), ScrollIndicator
 │   └── types/                     # reserved for shared domain types
 ├── next.config.ts                 # next-intl plugin + Tailwind turbopack rule
 ├── tsconfig.json                  # strict, @/* → src/*
@@ -137,9 +138,9 @@ Next.js 16 (App Router + Turbopack, Cache Components, static-first)
 
 | Group | Tokens | Notes |
 | --- | --- | --- |
-| Ink ramp | `ink-950 … ink-100` | cool near-black → pale grey |
+| Ink ramp | `ink-950 … ink-100` | logo black → chrome-tuned pale grey |
 | Surfaces | `paper`, `paper-dim` | warm off-white, alternating section tint |
-| Accent | `brass-600/500/400` | provisional muted brass |
+| Accent | `gold-600/500/400` | logo gold: 600 = text on paper (AA), 500 = mid, 400 = on dark |
 | Type | `--font-sans`, `--font-display` | swapped for Arabic under `[dir="rtl"]` |
 | Motion | `--ease-out-expo`, `--duration-fast/base/slow` | shared by CSS **and** GSAP |
 
@@ -155,12 +156,16 @@ All three are loaded through `next/font/google` in
 face** — the whole stack is swapped under `html[dir="rtl"]`, so Arabic text
 cannot silently fall back to a Latin serif mid-sentence.
 
-### To swap in real brand assets
+### To swap in official brand assets
 
-1. Colours / type → edit `src/styles/tokens.css`.
+The palette and mark are **derived from the supplied logo artwork**, not yet
+from official guidelines (provenance in `public/brand/README.md`).
+
+1. Colours → edit `src/styles/tokens.css` — the only file with colour values.
 2. Fonts → edit the three `next/font/google` definitions in
    `src/app/[locale]/layout.tsx`.
-3. Logo → replace the markup in `src/components/ui/LogoMark.tsx`.
+3. Logo → replace the SVGs in `public/brand/`; `LogoMark.tsx` needs no
+   change while the file names match.
 
 Nothing else hardcodes brand values.
 
@@ -276,7 +281,7 @@ null                                         // → designed fallback atmosphere
 ```
 
 The fallback is an abstract architectural composition (two-rhythm grid,
-direction-aware brass light pool and shaft, vignette, film grain) built
+direction-aware gold light pool and shaft, vignette, film grain) built
 from gradients — deliberately non-photographic, so it can never be
 mistaken for Alder-owned imagery. `--hero-glow-x` / `--hero-shaft` mirror
 under `html[dir="rtl"]`, so the composition re-frames for Arabic.
@@ -285,8 +290,9 @@ under `html[dir="rtl"]`, so the composition re-frames for Arabic.
 
 ## 9. Known limitations
 
-1. **Provisional brand.** Colours, typefaces and the wordmark are
-   placeholders and are not official Alder brand values.
+1. **Brand derived, not official.** Colours and the logo are reconstructed
+   from the supplied artwork; typefaces remain placeholders. None of it is
+   authoritative brand-guideline output yet.
 2. **Partial content.** Navigation, metadata, hero copy and the corporate
    introduction exist. Sector presentations, news and contact details do
    not — their shells say so explicitly.

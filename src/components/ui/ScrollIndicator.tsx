@@ -7,7 +7,7 @@ interface ScrollIndicatorProps {
 }
 
 /**
- * Scroll cue: a short hairline with a brass segment travelling down it.
+ * Scroll cue: a short hairline with a gold segment travelling down it.
  *
  * Pure CSS (the keyframes live in `tokens.css` under `--animate-scroll-hairline`),
  * so it costs no JavaScript and is switched off by the global
@@ -25,7 +25,7 @@ export function ScrollIndicator({ label, className }: ScrollIndicatorProps) {
         {label}
       </span>
       <span className="relative block h-14 w-px overflow-hidden bg-paper/20">
-        <span className="absolute inset-x-0 top-0 h-1/2 bg-brass-400 animate-scroll-hairline" />
+        <span className="absolute inset-x-0 top-0 h-1/2 bg-gold-400 animate-scroll-hairline" />
       </span>
     </div>
   );

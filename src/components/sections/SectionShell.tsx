@@ -29,7 +29,7 @@ export function SectionShell({ id, index, title, placeholder }: SectionShellProp
     >
       <Container>
         <div className="flex items-center gap-6">
-          <span className="font-display text-sm font-medium tracking-[0.3em] text-brass-500">
+          <span className="font-display text-sm font-medium tracking-[0.3em] text-gold-600">
             {String(index).padStart(2, "0")}
           </span>
           <span aria-hidden="true" className="h-px flex-1 bg-ink-100" />

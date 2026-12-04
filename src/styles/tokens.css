@@ -1,10 +1,12 @@
 /*
  * ---------------------------------------------------------------------------
- * PROVISIONAL DESIGN TOKENS — ALDER URBAN DEVELOPMENT
+ * DESIGN TOKENS — ALDER URBAN DEVELOPMENT
  * ---------------------------------------------------------------------------
- * These values are engineering placeholders so the build is not blocked while
- * brand assets are being supplied. They are NOT official Alder brand colours,
- * typefaces or spacing rules.
+ * The ink ramp and the gold accent are derived from the supplied logo
+ * artwork (`public/brand/alder-logo.svg`): true black, chrome-tuned greys
+ * and a three-step gold ramp. Typography is still a provisional pairing.
+ * These values are NOT official brand guidelines — swap them for the
+ * authoritative ones when the guidelines arrive.
  *
  * When the brand guidelines arrive, change ONLY this file (plus the font
  * definitions in `src/app/[locale]/layout.tsx`). Nothing else in the codebase
@@ -13,21 +15,25 @@
  */
 
 @theme {
-  /* --- Surface / ink ramp (provisional) ---------------------------------- */
-  --color-ink-950: #0b0d0e;
-  --color-ink-900: #14181a;
-  --color-ink-700: #2b3236;
-  --color-ink-500: #5c666b;
-  --color-ink-300: #9aa4a9;
-  --color-ink-100: #d9dee0;
+  /* --- Surface / ink ramp (chrome-tuned; 950 matches the logo's black) --- */
+  --color-ink-950: #000000;
+  --color-ink-900: #131719;
+  --color-ink-700: #2a3035;
+  --color-ink-500: #5a646b;
+  --color-ink-300: #99a3aa;
+  --color-ink-100: #d7dde1;
 
   --color-paper: #f5f2ec;
   --color-paper-dim: #ebe6dd;
 
-  /* --- Accent (provisional muted brass) ---------------------------------- */
-  --color-brass-600: #82653c;
-  --color-brass-500: #9a7b4f;
-  --color-brass-400: #b39261;
+  /* --- Accent: gold derived from the logo --------------------------------
+   *  600 dark   — gold text on paper/paper-dim (≥4.5:1 on both)
+   *  500 mid    — hero atmosphere, dual-surface accents
+   *  400 bright — accents on dark surfaces
+   */
+  --color-gold-600: #7c6019;
+  --color-gold-500: #d8a531;
+  --color-gold-400: #f2c94c;
 
   /* --- Typography (provisional pairing; see README) ---------------------- */
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
@@ -145,12 +151,13 @@
   }
 
   ::selection {
-    background-color: var(--color-ink-950);
-    color: var(--color-paper);
+    background-color: var(--color-gold-400);
+    color: var(--color-ink-950);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brass-500);
+    /* 600 is the only ramp step that clears 3:1 on both paper and black. */
+    outline: 2px solid var(--color-gold-600);
     outline-offset: 3px;
   }
 }

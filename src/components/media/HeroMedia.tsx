@@ -41,7 +41,7 @@ export function HeroMedia() {
  *  1. base ink surface
  *  2. fine module grid (6rem) — drawing paper
  *  3. coarse grid (32rem)   — facade module, gives the eye a scale reference
- *  4. brass light pool      — the "sun", mirrored per reading direction
+ *  4. gold light pool       — the "sun", mirrored per reading direction
  *  5. light shaft           — diagonal wash, also direction-aware
  *  6. vignette              — pulls the eye back toward the centre
  *
@@ -82,7 +82,7 @@ function HeroMediaFallback() {
         className="absolute inset-0"
         style={{
           backgroundImage:
-            "radial-gradient(130% 95% at var(--hero-glow-x, 18%) 6%, rgba(154, 123, 79, 0.30) 0%, rgba(154, 123, 79, 0.10) 34%, transparent 62%)",
+            "radial-gradient(130% 95% at var(--hero-glow-x, 18%) 6%, rgba(216, 165, 49, 0.30) 0%, rgba(216, 165, 49, 0.10) 34%, transparent 62%)",
         }}
       />
 
@@ -91,7 +91,7 @@ function HeroMediaFallback() {
         className="absolute inset-0"
         style={{
           backgroundImage:
-            "linear-gradient(var(--hero-shaft, 104deg), transparent 40%, rgba(179, 146, 97, 0.13) 51%, transparent 63%)",
+            "linear-gradient(var(--hero-shaft, 104deg), transparent 40%, rgba(242, 201, 76, 0.13) 51%, transparent 63%)",
         }}
       />
 
@@ -100,7 +100,7 @@ function HeroMediaFallback() {
         className="absolute inset-0"
         style={{
           backgroundImage:
-            "radial-gradient(125% 105% at 50% 45%, transparent 38%, rgba(11, 13, 14, 0.72) 100%)",
+            "radial-gradient(125% 105% at 50% 45%, transparent 38%, rgba(0, 0, 0, 0.72) 100%)",
         }}
       />
     </div>

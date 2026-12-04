@@ -205,7 +205,7 @@ export function HeroScene({
       >
         <p
           data-hero-eyebrow
-          className="tracking-label text-[0.66rem] font-medium text-brass-400"
+          className="tracking-label text-[0.66rem] font-medium text-gold-400"
         >
           {eyebrow}
         </p>

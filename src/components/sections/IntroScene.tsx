@@ -119,7 +119,7 @@ export function IntroScene({
         <div className="flex items-center gap-6">
           <span
             data-intro-index
-            className="font-display text-sm font-medium tracking-[0.3em] text-brass-500"
+            className="font-display text-sm font-medium tracking-[0.3em] text-gold-600"
           >
             01
           </span>
@@ -134,7 +134,7 @@ export function IntroScene({
           <div className="lg:col-span-6">
             <p
               data-intro-label
-              className="tracking-label text-[0.66rem] font-medium text-brass-600"
+              className="tracking-label text-[0.66rem] font-medium text-gold-600"
             >
               {label}
             </p>
@@ -180,16 +180,16 @@ export function IntroScene({
                   className="group flex h-full flex-col justify-between gap-12 p-6 transition-colors duration-base ease-out-expo hover:bg-paper md:p-8"
                 >
                   <span className="flex items-center justify-between">
-                    <span className="text-[0.62rem] font-semibold tracking-[0.2em] text-ink-300 transition-colors duration-fast group-hover:text-brass-600">
+                    <span className="text-[0.62rem] font-semibold tracking-[0.2em] text-ink-300 transition-colors duration-fast group-hover:text-gold-600">
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <ArrowUpRight
                       aria-hidden="true"
-                      className="size-4 text-ink-300 transition-all duration-base ease-out-expo group-hover:-translate-y-0.5 group-hover:text-brass-600"
+                      className="size-4 text-ink-300 transition-all duration-base ease-out-expo group-hover:-translate-y-0.5 group-hover:text-gold-600"
                     />
                   </span>
 
-                  <span className="font-display text-[clamp(1.3rem,2vw,1.85rem)] leading-tight text-ink-900 transition-colors duration-base ease-out-expo group-hover:text-brass-600">
+                  <span className="font-display text-[clamp(1.3rem,2vw,1.85rem)] leading-tight text-ink-900 transition-colors duration-base ease-out-expo group-hover:text-gold-600">
                     {sector.label}
                   </span>
                 </Link>
