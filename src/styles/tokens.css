@@ -39,6 +39,21 @@
   --duration-fast: 150ms;
   --duration-base: 300ms;
   --duration-slow: 700ms;
+
+  /* --- Ambient (CSS-only, respects the reduced-motion guard below) ------ */
+  --animate-scroll-hairline: scroll-hairline 2.6s cubic-bezier(0.83, 0, 0.17, 1) infinite;
+
+  @keyframes scroll-hairline {
+    0% {
+      transform: translateY(-110%);
+    }
+    55% {
+      transform: translateY(0%);
+    }
+    100% {
+      transform: translateY(110%);
+    }
+  }
 }
 
 /*
@@ -54,6 +69,34 @@
   font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 }
 
+/*
+ * Direction-aware letter-spacing.
+ *
+ * Latin display/editorial type wants tight or wide tracking; Arabic is a
+ * connected script where letter-spacing visually pulls the joined letterforms
+ * apart, and wide "eyebrow" tracking reads as broken shaping. Both values are
+ * swapped with the document direction so the same class is correct in EN and
+ * AR — no `rtl:` variants needed at every call site.
+ */
+@utility tracking-display {
+  letter-spacing: var(--tracking-display);
+}
+
+@utility tracking-label {
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+}
+
+/*
+ * Fine film grain over the hero media layer. Pure CSS (an inline SVG
+ * turbulence tile) — no image request, no canvas, no WebGL. Kept at very low
+ * opacity so it reads as texture rather than noise.
+ */
+@utility film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23grain)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
 @layer base {
   /*
    * Arabic never reuses the Latin display face: the RTL document swaps the
@@ -65,10 +108,25 @@
       system-ui, sans-serif;
     --font-display: var(--font-arabic-plex), var(--font-cormorant), ui-serif,
       Georgia, serif;
+    /* Arabic is a connected script: tracking must not pull glyphs apart. */
+    --tracking-display: 0em;
+    --tracking-label: 0.04em;
+    --hero-glow-x: 82%;
+    --hero-shaft: 256deg;
   }
 
   :root {
     color-scheme: light;
+    /* Latin defaults — see `tracking-display` / `tracking-label`. */
+    --tracking-display: -0.015em;
+    --tracking-label: 0.3em;
+    /*
+     * Hero atmosphere geometry. The fallback media layer is asymmetric, so its
+     * light source and shaft have to follow the reading direction — the same
+     * values are mirrored for RTL rather than rewriting the gradient.
+     */
+    --hero-glow-x: 18%;
+    --hero-shaft: 104deg;
   }
 
   html {

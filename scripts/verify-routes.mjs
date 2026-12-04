@@ -113,6 +113,14 @@ async function main() {
       html.includes("/ar"),
       "/en exposes the Arabic alternate",
     );
+    assert(
+      html.includes("One group. Three business areas."),
+      "/en renders the hero statement",
+    );
+    assert(
+      html.includes("Corporate Introduction"),
+      "/en renders the corporate introduction",
+    );
   }
 
   // 3. Arabic page — genuinely RTL, not a reversed English page
@@ -126,6 +134,18 @@ async function main() {
     assert(
       !html.includes(">Food Supply Chain<"),
       "/ar does not leak English nav labels",
+    );
+    assert(
+      html.includes("مجموعة واحدة. ثلاثة مجالات عمل."),
+      "/ar renders the Arabic hero statement",
+    );
+    assert(
+      html.includes("نبذة تعريفية عن الشركة"),
+      "/ar renders the Arabic corporate introduction",
+    );
+    assert(
+      !html.includes("One group. Three business areas."),
+      "/ar does not leak English hero copy",
     );
   }
 

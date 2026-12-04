@@ -65,6 +65,37 @@ export const primaryNav: readonly NavItem[] = [
 ];
 
 /**
+ * The three business areas, in brief order.
+ *
+ * Derived from `primaryNav` so the corporate introduction index can never
+ * drift out of sync with the navigation.
+ */
+export const sectorNav: readonly NavItem[] = primaryNav.filter((item) =>
+  ["food-supply-chain", "hospitality", "fuel-stations"].includes(item.section),
+);
+
+/**
+ * Replaceable hero media slot.
+ *
+ * `null` (the current state — no approved assets have been supplied) makes
+ * `HeroMedia` render the designed fallback: an abstract architectural
+ * atmosphere, deliberately non-photographic so it can never be mistaken for
+ * Alder-owned imagery.
+ *
+ * When approved assets land in `public/media/`, set this once:
+ *
+ *   { kind: "image", src: "/media/hero.jpg", alt: "…", width: 2400, height: 1600 }
+ *   { kind: "video", src: "/media/hero-loop.mp4", poster: "/media/hero-poster.jpg" }
+ *
+ * No component changes are required — that is the point of the slot.
+ */
+export type HeroMediaSlot =
+  | { kind: "image"; src: string; alt: string; width: number; height: number }
+  | { kind: "video"; src: string; poster: string };
+
+export const heroMedia: HeroMediaSlot | null = null;
+
+/**
  * Ordered homepage architecture. `hero` is rendered by its own component;
  * everything else renders through `SectionShell`.
  */

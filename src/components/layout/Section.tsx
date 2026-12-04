@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import type { HTMLAttributes, Ref } from "react";
 import { cn } from "@/lib/utils/cn";
 
 interface SectionProps extends HTMLAttributes<HTMLElement> {
@@ -6,6 +6,11 @@ interface SectionProps extends HTMLAttributes<HTMLElement> {
   id: string;
   /** Id of the heading that labels this section. */
   labelledBy: string;
+  /**
+   * React 19 passes `ref` as an ordinary prop. Sections double as GSAP scopes
+   * and ScrollTrigger anchors, so they need a handle on their own DOM node.
+   */
+  ref?: Ref<HTMLElement>;
 }
 
 /**

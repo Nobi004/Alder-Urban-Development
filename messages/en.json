@@ -27,7 +27,20 @@
   "Home": {
     "hero": {
       "eyebrow": "Saudi Arabia",
-      "subtitle": "Food Supply Chain · Hospitality · Fuel Stations"
+      "headlineLine1": "Food.",
+      "headlineLine2": "Hospitality.",
+      "headlineLine3": "Fuel.",
+      "statement": "One group. Three business areas.",
+      "subtitle": "Food Supply Chain · Hospitality · Fuel Stations",
+      "scroll": "Scroll"
+    },
+    "intro": {
+      "label": "Corporate Introduction",
+      "headlineLine1": "A diversified group,",
+      "headlineLine2": "three business areas.",
+      "lead": "Alder Urban Development is a diversified enterprise operating in Saudi Arabia across three business sectors.",
+      "body": "The food supply chain, hospitality and fuel stations — three distinct areas, each presented in its own section below.",
+      "indexLabel": "Business areas"
     },
     "sections": {
       "intro": "Corporate Introduction",
