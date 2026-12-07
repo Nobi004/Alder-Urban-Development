@@ -42,18 +42,124 @@
       "body": "سلسلة إمداد الأغذية والضيافة ومحطات الوقود — ثلاثة مجالات، يُقدَّم كل منها في موضعه أدناه.",
       "indexLabel": "مجالات العمل"
     },
+    "sectors": {
+      "food": {
+        "headlineLine1": "من المصدر",
+        "headlineLine2": "إلى المائدة.",
+        "lead": "أربع فئات تحمل الرحلة من الحصاد إلى الرف.",
+        "body": "المجموعات أدناه نماذج توضيحية لهذه المعاينة — وليست كتالوجًا للعمليات الحالية.",
+        "categoriesTitle": "فئات نموذجية",
+        "categories": {
+          "freshProduceLabel": "المنتجات الطازجة",
+          "freshProduceBlurb": "فواكه وخضار موسمية تبدأ من الحصاد.",
+          "chilledFrozenLabel": "المبرَّد والمجمَّد",
+          "chilledFrozenBlurb": "تخزين مضبوط الحرارة للسلع المبرَّدة والمجمَّدة.",
+          "dryGoodsLabel": "المواد الجافة",
+          "dryGoodsBlurb": "مواد أساسية قابلة للتخزين وسلع معبأة.",
+          "distributionLabel": "التوزيع واللوجستيات",
+          "distributionBlurb": "تخزين وتنسيق أسطول وتوصيل إلى الوجهة الأخيرة."
+        },
+        "galleryTitle": "لقطات من المشهد",
+        "galleryFood1Alt": "لقطة توضيحية — منتجات طازجة معبَّأة للتوزيع",
+        "galleryFood2Alt": "لقطة توضيحية — فرز الطرود داخل مستودع حديث",
+        "galleryFood3Alt": "لقطة توضيحية — منظر جوي لساحة لوجستية ومقطورات"
+      },
+      "hospitality": {
+        "headlineLine1": "الوصول والبهو،",
+        "headlineLine2": "والتفاصيل الهادئة.",
+        "lead": "فئات غرف نموذجية ووسائل راحة وجولة بصرية — مُعدَّة لهذه المعاينة.",
+        "body": "لا يمثّل ما ورد أدناه غرفاً أو أسعارًا أو توافرية فعلية.",
+        "roomsTitle": "غرف نموذجية",
+        "rooms": {
+          "deluxeKingName": "ديلوكس كينغ",
+          "deluxeKingDesc": "غرفة هادئة بسرير كينغ ومكتب عمل ونوافذ ممتدّة من الأرض إلى السقف.",
+          "doubleDeluxeName": "ديلوكس مزدوج",
+          "doubleDeluxeDesc": "سرير مزدوج واسع مع منطقة جلوس مشتركة.",
+          "executiveSuiteName": "جناح تنفيذي",
+          "executiveSuiteDesc": "مساحة معيشة منفصلة مع دورة ضيوف."
+        },
+        "roomDeluxeKingAlt": "لقطة توضيحية — داخليات غرفة ديلوكس كينغ",
+        "roomDoubleDeluxeAlt": "لقطة توضيحية — داخليات الغرفة المزدوجة",
+        "roomExecutiveSuiteAlt": "لقطة توضيحية — منطقة معيشة في الجناح التنفيذي",
+        "amenitiesTitle": "وسائل راحة نموذجية",
+        "amenities": {
+          "wifi": "واي فاي",
+          "breakfast": "الفطور",
+          "parking": "مواقف السيارات",
+          "fitness": "صالة رياضية",
+          "concierge": "خدمة الاستقبال والتنسيق",
+          "roomService": "خدمة الغرف"
+        },
+        "bookingTitle": "معاينة الحجز",
+        "bookingCheckIn": "تسجيل الوصول",
+        "bookingCheckOut": "تسجيل المغادرة",
+        "bookingGuests": "الضيوف",
+        "bookingSubmit": "التحقق من التوافر",
+        "galleryTitle": "جولة بصرية",
+        "galleryHosp1Alt": "لقطة توضيحية — بهو الفندق الداخلي",
+        "galleryHosp2Alt": "لقطة توضيحية — ممر الفندق",
+        "galleryHosp3Alt": "لقطة توضيحية — تفاصيل مكتب الاستقبال",
+        "galleryHosp4Alt": "لقطة توضيحية — منطقة جلوس في الصالة"
+      },
+      "fuel": {
+        "headlineLine1": "الوقود والتجزئة،",
+        "headlineLine2": "وخدمة الطريق.",
+        "lead": "ثلاث مناطق خدمة تؤطّر تجربة المحطة — مسودة لهذه المعاينة.",
+        "body": "لا توجد هنا مواقع أو أعداد أو أسعار؛ الملاحظات أدناه توضيحية.",
+        "servicesTitle": "خدمات نموذجية",
+        "services": {
+          "fuelServicesLabel": "خدمات الوقود",
+          "fuelServicesBlurb": "درجات البنزين والديزل في ساحة التزود.",
+          "convenienceRetailLabel": "متجر التجزئة",
+          "convenienceRetailBlurb": "نطاق صغير من المستلزمات اليومية داخل المتجر.",
+          "vehicleServicesLabel": "خدمات المركبات",
+          "vehicleServicesBlurb": "هواء وماء وعناية أساسية للمركبة في الموقع."
+        },
+        "experienceTitle": "معاينة تجربة المحطة",
+        "experienceForecourt": "ساحة تزود واضحة وغير مزدحمة.",
+        "experienceLighting": "إضاءة متجانسة تسهّل التنقل بعد حلول الظلام.",
+        "experienceWayfinding": "لافتات بسيطة من الدخول إلى الخروج."
+      }
+    },
+    "highlights": {
+      "headlineLine1": "ثلاثة قطاعات،",
+      "headlineLine2": "ومجموعة واحدة.",
+      "body": "تعمل Alder Urban Development كمنشأة متنوعة في المملكة العربية السعودية عبر ثلاثة قطاعات عمل.",
+      "foodLine": "منتجات طازجة وتخزين مضبوط الحرارة ومواد جافة وتوزيع.",
+      "hospitalityLine": "الإقامة والتصميم الداخلي وتجربة الضيف.",
+      "fuelLine": "بيع الوقود بالتجزئة والخدمات المتكاملة وخدمات المركبات."
+    },
+    "news": {
+      "headlineLine1": "ستظهر الإعلانات",
+      "headlineLine2": "هنا.",
+      "body": "هذا الموضع مخصَّص لأخبار Alder والإعلانات الصحفية. لم يُنشر شيء بعد."
+    },
+    "contact": {
+      "headlineLine1": "لنبنِ",
+      "headlineLine2": "ما هو قادم.",
+      "body": "Alder Urban Development — سلسلة إمداد الأغذية والضيافة ومحطات الوقود.",
+      "note": "ستُنشر قنوات التواصل المباشرة على هذه الصفحة."
+    },
     "sections": {
       "intro": "نبذة تعريفية عن الشركة",
       "foodSupplyChain": "سلسلة إمداد الأغذية",
       "hospitality": "الضيافة",
       "fuelStations": "محطات الوقود",
-      "highlights": "أبرز إنجازات الشركة",
+      "highlights": "أبرز ملامح المجموعة",
       "news": "الأخبار والإعلانات",
       "contact": "تواصل معنا"
     },
     "placeholder": "جزء من بنية الصفحة الرئيسية. سيُضاف محتوى هذا القسم ووسائظه وحركته في المرحلة القادمة."
   },
+  "Demo": {
+    "label": "معاينة تصورية — محتوى تجريبي توضيحي",
+    "bookingNote": "معاينة فقط — غير مرتبطة بنظام حجز.",
+    "galleryPrevious": "الصورة السابقة",
+    "galleryNext": "الصورة التالية",
+    "galleryStatus": "الصورة {current} من {total}"
+  },
   "Footer": {
-    "rights": "© {year} Alder Urban Development. جميع الحقوق محفوظة."
+    "rights": "© {year} Alder Urban Development. جميع الحقوق محفوظة.",
+    "sectors": "سلسلة إمداد الأغذية · الضيافة · محطات الوقود"
   }
 }

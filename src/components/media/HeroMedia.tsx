@@ -15,7 +15,14 @@ import { HeroVideo } from "./HeroVideo";
  */
 export function HeroMedia() {
   if (heroMedia?.kind === "video") {
-    return <HeroVideo src={heroMedia.src} poster={heroMedia.poster} />;
+    return (
+      <HeroVideo
+        src={heroMedia.src}
+        poster={heroMedia.poster}
+        srcWebm={heroMedia.srcWebm}
+        srcMobile={heroMedia.srcMobile}
+      />
+    );
   }
 
   if (heroMedia?.kind === "image") {

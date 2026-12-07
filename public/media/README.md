@@ -1,14 +1,18 @@
 # `public/media/`
 
-Reserved for the cinematic media used by the homepage.
+Cinematic media for the homepage — licensed Pexels footage, re-encoded for the
+web. **Every asset in this folder is documented in [`ASSET-LICENSES.md`](./ASSET-LICENSES.md)**
+(source page, author, licence, frame provenance).
 
-## Expected contents
+## Contents
 
 | Asset | Used by | Notes |
 | --- | --- | --- |
-| `hero-poster.jpg` | `src/components/sections/HomeHero.tsx` | ≤ 400 KB, AVIF/WebP, ≥ 2400 px wide |
-| `hero-loop.mp4` / `.webm` | same | muted, `playsInline`, `preload="none"`, poster required |
-| Section stills (`food-*.jpg`, `hospitality-*.jpg`, `fuel-*.jpg`) | each section component | art-directed, consistent grade |
+| `hero.mp4` / `hero.webm` / `hero-720.mp4` / `hero-poster.jpg` | `HomeHero` → `HeroMedia` → `HeroVideo` | Aerial twilight skyline film |
+| `scene-food.mp4` / `.webm` / `-720.mp4` / `-poster.jpg` | `SectorScene` (food) via `SceneMedia` | Aerial logistics yard |
+| `scene-hospitality.mp4` / `.webm` / `-720.mp4` / `-poster.jpg` | `SectorScene` (hospitality) | Chandelier lobby |
+| `scene-fuel.mp4` / `.webm` / `-720.mp4` / `-poster.jpg` | `SectorScene` (fuel) | Dusk forecourt, unbranded |
+| `gallery/*.jpg` | demo galleries (`src/lib/demo/*`) | frames extracted from the clips above |
 
 ## Rules
 
@@ -16,5 +20,7 @@ Reserved for the cinematic media used by the homepage.
   page still reads correctly with `prefers-reduced-motion` (video autoplay is
   disabled in that mode).
 - Do not commit unlicensed stock. Every asset must be owned or licensed for
-  commercial use in Saudi Arabia.
-- Keep raw/master files out of this folder — only optimised web deliverables.
+  commercial use in Saudi Arabia — record it in `ASSET-LICENSES.md`.
+- Keep raw/master files (`*-loop.mp4`, downloads) out of this folder — only
+  optimised web deliverables.
+- All media is tracked by Git LFS (see the repo `.gitattributes`).

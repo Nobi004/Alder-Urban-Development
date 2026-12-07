@@ -28,7 +28,7 @@ interface IntroSceneProps {
 /**
  * Corporate introduction — an editorial spread, not a marketing block.
  *
- * Composition: the section index and rule echo `SectionShell` so the page
+ * Composition: the section index and rule echo the sector scenes so the page
  * keeps one rhythm; a two-column spread (logical grid, so it flips for RTL)
  * puts the statement on the inline start and the prose on the inline end;
  * and a three-cell hairline grid introduces the business areas as pure
@@ -115,7 +115,7 @@ export function IntroScene({
       className="bg-paper-dim"
     >
       <Container>
-        {/* Index + rule — the same rhythm every SectionShell uses. */}
+        {/* Index + rule — the same rhythm every section uses. */}
         <div className="flex items-center gap-6">
           <span
             data-intro-index

@@ -42,6 +42,104 @@
       "body": "The food supply chain, hospitality and fuel stations — three distinct areas, each presented in its own section below.",
       "indexLabel": "Business areas"
     },
+    "sectors": {
+      "food": {
+        "headlineLine1": "From source",
+        "headlineLine2": "to table.",
+        "lead": "Four categories carry the journey from harvest to shelf.",
+        "body": "The groupings below are illustrative samples for this concept preview — not a catalogue of current operations.",
+        "categoriesTitle": "Sample categories",
+        "categories": {
+          "freshProduceLabel": "Fresh Produce",
+          "freshProduceBlurb": "Seasonal fruit and vegetables, from harvest onward.",
+          "chilledFrozenLabel": "Chilled & Frozen",
+          "chilledFrozenBlurb": "Temperature-controlled storage for chilled and frozen goods.",
+          "dryGoodsLabel": "Dry Goods",
+          "dryGoodsBlurb": "Shelf-stable staples, packaged goods and pantry inventory.",
+          "distributionLabel": "Distribution & Logistics",
+          "distributionBlurb": "Warehousing, fleet coordination and last-mile delivery."
+        },
+        "galleryTitle": "Scene stills",
+        "galleryFood1Alt": "Illustrative still — fresh produce packed for distribution",
+        "galleryFood2Alt": "Illustrative still — package sorting inside a modern warehouse",
+        "galleryFood3Alt": "Illustrative still — aerial view of a logistics yard with trailers"
+      },
+      "hospitality": {
+        "headlineLine1": "Arrival, lobby,",
+        "headlineLine2": "and the quiet details.",
+        "lead": "Sample room categories, amenities and a visual tour — composed for this concept preview.",
+        "body": "Nothing below represents actual rooms, rates or availability.",
+        "roomsTitle": "Sample rooms",
+        "rooms": {
+          "deluxeKingName": "Deluxe King",
+          "deluxeKingDesc": "A calm king room with a work nook and floor-to-ceiling windows.",
+          "doubleDeluxeName": "Double Deluxe",
+          "doubleDeluxeDesc": "A generous double bed with a shared lounge area.",
+          "executiveSuiteName": "Executive Suite",
+          "executiveSuiteDesc": "A separate living space with a guest powder room."
+        },
+        "roomDeluxeKingAlt": "Illustrative still — deluxe king room interior",
+        "roomDoubleDeluxeAlt": "Illustrative still — double deluxe room interior",
+        "roomExecutiveSuiteAlt": "Illustrative still — executive suite living space",
+        "amenitiesTitle": "Sample amenities",
+        "amenities": {
+          "wifi": "Wi-Fi",
+          "breakfast": "Breakfast",
+          "parking": "Parking",
+          "fitness": "Fitness room",
+          "concierge": "Concierge",
+          "roomService": "Room service"
+        },
+        "bookingTitle": "Booking preview",
+        "bookingCheckIn": "Check-in",
+        "bookingCheckOut": "Check-out",
+        "bookingGuests": "Guests",
+        "bookingSubmit": "Check availability",
+        "galleryTitle": "Visual tour",
+        "galleryHosp1Alt": "Illustrative still — hotel lobby interior",
+        "galleryHosp2Alt": "Illustrative still — hotel corridor",
+        "galleryHosp3Alt": "Illustrative still — reception desk detail",
+        "galleryHosp4Alt": "Illustrative still — lounge seating area"
+      },
+      "fuel": {
+        "headlineLine1": "Fuel, retail,",
+        "headlineLine2": "and the road ahead.",
+        "lead": "Three service areas frame the station experience — sketched for this concept preview.",
+        "body": "No locations, counts or prices appear here; the notes below are illustrative.",
+        "servicesTitle": "Sample services",
+        "services": {
+          "fuelServicesLabel": "Fuel Services",
+          "fuelServicesBlurb": "Petrol and diesel grades at the forecourt.",
+          "convenienceRetailLabel": "Convenience Retail",
+          "convenienceRetailBlurb": "A small in-store range for everyday essentials.",
+          "vehicleServicesLabel": "Vehicle Services",
+          "vehicleServicesBlurb": "Air, water and basic vehicle care on site."
+        },
+        "experienceTitle": "Station experience preview",
+        "experienceForecourt": "A clear, uncluttered forecourt layout.",
+        "experienceLighting": "Even, wayfinding-friendly lighting after dark.",
+        "experienceWayfinding": "Simple signage flow from entry to exit."
+      }
+    },
+    "highlights": {
+      "headlineLine1": "Three sectors,",
+      "headlineLine2": "one group.",
+      "body": "Alder Urban Development is a diversified enterprise operating in Saudi Arabia across three business sectors.",
+      "foodLine": "Fresh produce, temperature-controlled storage, dry goods and distribution.",
+      "hospitalityLine": "Accommodation, interiors and the guest experience.",
+      "fuelLine": "Fuel retail, convenience and vehicle services."
+    },
+    "news": {
+      "headlineLine1": "Announcements will",
+      "headlineLine2": "appear here.",
+      "body": "This space is reserved for Alder news and press notes. Nothing is published yet."
+    },
+    "contact": {
+      "headlineLine1": "Let’s build",
+      "headlineLine2": "what’s next.",
+      "body": "Alder Urban Development — food supply chain, hospitality and fuel stations.",
+      "note": "Direct contact channels will be published on this page."
+    },
     "sections": {
       "intro": "Corporate Introduction",
       "foodSupplyChain": "Food Supply Chain",
@@ -53,7 +151,15 @@
     },
     "placeholder": "Part of the homepage architecture. Content, media and motion for this section arrive in the next milestone."
   },
+  "Demo": {
+    "label": "Concept Preview — Illustrative Demo Content",
+    "bookingNote": "Preview only — not connected to a booking system.",
+    "galleryPrevious": "Previous image",
+    "galleryNext": "Next image",
+    "galleryStatus": "Image {current} of {total}"
+  },
   "Footer": {
-    "rights": "© {year} Alder Urban Development. All rights reserved."
+    "rights": "© {year} Alder Urban Development. All rights reserved.",
+    "sectors": "Food Supply Chain · Hospitality · Fuel Stations"
   }
 }
