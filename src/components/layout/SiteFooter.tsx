@@ -9,7 +9,6 @@ import { Container } from "./Container";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { DesktopNav } from "@/components/navigation/DesktopNav";
 import { LocaleSwitcher } from "@/components/navigation/LocaleSwitcher";
-import { siteConfig } from "@/lib/config/site";
 
 /**
  * Premium footer: wordmark, primary navigation, language switch and the
@@ -26,9 +25,9 @@ export async function SiteFooter() {
       <Container className="py-16 md:py-20">
         <div className="flex flex-col gap-12 md:flex-row md:items-start md:justify-between">
           <div className="flex flex-col gap-5">
-            <LogoMark />
+            <LogoMark className="h-16 md:h-[4.5rem]" />
             <p className="max-w-xs text-sm leading-relaxed text-ink-300">
-              {siteConfig.sectors.join(" · ")}
+              {footerT("sectors")}
             </p>
           </div>
 

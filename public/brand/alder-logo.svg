@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" role="img" aria-label="Alder Urban Development">
+  <!--
+    Alder Urban Development — full stacked lockup.
+    Rebuilt as vector SVG from the supplied logo artwork (chrome skyline,
+    pines, gold sun and swoosh over the ALDER / URBAN wordmark).
+    Transparent background: the silver + gold artwork reads only on dark
+    surfaces (header dark glass, black footer).
+  -->
+  <defs>
+    <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.22" stop-color="#dfe4e7"/>
+      <stop offset="0.46" stop-color="#8f989d"/>
+      <stop offset="0.56" stop-color="#c9ced1"/>
+      <stop offset="0.78" stop-color="#f2f4f5"/>
+      <stop offset="1" stop-color="#9aa2a7"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a0"/>
+      <stop offset="0.35" stop-color="#f5d76e"/>
+      <stop offset="0.68" stop-color="#d4a52a"/>
+      <stop offset="1" stop-color="#8a6a1c"/>
+    </linearGradient>
+    <rect id="win" width="6" height="8" rx="0.5" fill="#14181a"/>
+    <rect id="win-lit" width="6" height="8" rx="0.5" fill="#f2c94c"/>
+  </defs>
+
+  <!-- Sun, behind the skyline -->
+  <circle cx="180" cy="78" r="44" fill="url(#gold)"/>
+
+  <!-- Pines -->
+  <path d="M50 96 L63 130 L37 130 Z" fill="url(#chrome)"/>
+  <path d="M50 116 L67 152 L33 152 Z" fill="url(#chrome)"/>
+  <path d="M310 102 L321 132 L299 132 Z" fill="url(#chrome)"/>
+  <path d="M310 120 L325 152 L295 152 Z" fill="url(#chrome)"/>
+
+  <!-- Skyline (baseline y=152) -->
+  <g fill="url(#chrome)">
+    <rect x="76" y="100" width="32" height="52"/>
+    <rect x="110" y="82" width="28" height="70"/>
+    <rect x="140" y="54" width="42" height="98"/>
+    <rect x="184" y="86" width="34" height="66"/>
+    <rect x="220" y="70" width="30" height="82"/>
+    <rect x="254" y="104" width="30" height="48"/>
+  </g>
+
+  <!-- Windows: dark glass, a few lit in gold -->
+  <g>
+    <use href="#win" x="84" y="109"/>
+    <use href="#win" x="94" y="109"/>
+    <use href="#win" x="84" y="123"/>
+    <use href="#win" x="94" y="123"/>
+    <use href="#win" x="84" y="137"/>
+    <use href="#win" x="94" y="137"/>
+
+    <use href="#win" x="116" y="91"/>
+    <use href="#win-lit" x="126" y="91"/>
+    <use href="#win" x="116" y="105"/>
+    <use href="#win" x="126" y="105"/>
+    <use href="#win" x="116" y="119"/>
+    <use href="#win" x="126" y="119"/>
+    <use href="#win" x="116" y="133"/>
+    <use href="#win" x="126" y="133"/>
+
+    <use href="#win-lit" x="149" y="63"/>
+    <use href="#win" x="159" y="63"/>
+    <use href="#win" x="169" y="63"/>
+    <use href="#win-lit" x="149" y="77"/>
+    <use href="#win" x="159" y="77"/>
+    <use href="#win" x="169" y="77"/>
+    <use href="#win" x="149" y="91"/>
+    <use href="#win" x="159" y="91"/>
+    <use href="#win" x="169" y="91"/>
+    <use href="#win" x="149" y="105"/>
+    <use href="#win" x="159" y="105"/>
+    <use href="#win" x="169" y="105"/>
+    <use href="#win" x="149" y="119"/>
+    <use href="#win" x="159" y="119"/>
+    <use href="#win" x="169" y="119"/>
+    <use href="#win" x="149" y="133"/>
+    <use href="#win" x="159" y="133"/>
+    <use href="#win" x="169" y="133"/>
+
+    <use href="#win" x="193" y="95"/>
+    <use href="#win" x="203" y="95"/>
+    <use href="#win" x="193" y="109"/>
+    <use href="#win" x="203" y="109"/>
+    <use href="#win" x="193" y="123"/>
+    <use href="#win" x="203" y="123"/>
+    <use href="#win" x="193" y="137"/>
+    <use href="#win" x="203" y="137"/>
+
+    <use href="#win" x="227" y="79"/>
+    <use href="#win-lit" x="237" y="79"/>
+    <use href="#win" x="227" y="93"/>
+    <use href="#win" x="237" y="93"/>
+    <use href="#win" x="227" y="107"/>
+    <use href="#win" x="237" y="107"/>
+    <use href="#win" x="227" y="121"/>
+    <use href="#win" x="237" y="121"/>
+    <use href="#win" x="227" y="135"/>
+    <use href="#win" x="237" y="135"/>
+
+    <use href="#win" x="261" y="113"/>
+    <use href="#win" x="271" y="113"/>
+    <use href="#win" x="261" y="127"/>
+    <use href="#win" x="271" y="127"/>
+  </g>
+
+  <!-- Swoosh, springing from the ground line -->
+  <path d="M24 152 C96 196 264 196 336 152 C264 178 96 178 24 152 Z" fill="url(#gold)"/>
+
+  <!-- Wordmark. Georgia stands in for the logo's serif: a standalone SVG
+       cannot load the site's webfonts. x compensates for the trailing
+       letter-spacing so text-anchor="middle" stays optically centred. -->
+  <text x="184" y="250" text-anchor="middle"
+        font-family="Georgia, 'Times New Roman', Times, serif"
+        font-size="64" letter-spacing="8" fill="url(#chrome)">ALDER</text>
+
+  <rect x="84" y="275.75" width="36" height="2.5" fill="url(#gold)"/>
+  <rect x="240" y="275.75" width="36" height="2.5" fill="url(#gold)"/>
+  <text x="183" y="284" text-anchor="middle"
+        font-family="Georgia, 'Times New Roman', Times, serif"
+        font-size="20" letter-spacing="6" fill="url(#gold)">URBAN</text>
+</svg>

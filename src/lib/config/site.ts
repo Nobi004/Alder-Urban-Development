@@ -11,8 +11,6 @@ export const siteConfig = {
   name: "Alder Urban Development",
   /** Short form used by the placeholder wordmark until the real logo arrives. */
   shortName: "Alder",
-  /** Descriptors of the three business sectors (from the brief). */
-  sectors: ["Food Supply Chain", "Hospitality", "Fuel Stations"],
   /**
    * Endonyms — each language names itself, so these are not translated.
    * Drives the language switcher and the `hreflang` labels.
@@ -65,8 +63,93 @@ export const primaryNav: readonly NavItem[] = [
 ];
 
 /**
- * Ordered homepage architecture. `hero` is rendered by its own component;
- * everything else renders through `SectionShell`.
+ * The three business areas, in brief order.
+ *
+ * Derived from `primaryNav` so the corporate introduction index can never
+ * drift out of sync with the navigation.
+ */
+export const sectorNav: readonly NavItem[] = primaryNav.filter((item) =>
+  ["food-supply-chain", "hospitality", "fuel-stations"].includes(item.section),
+);
+
+/**
+ * Replaceable hero media slot.
+ *
+ * `null` makes `HeroMedia` render the designed fallback: an abstract
+ * architectural atmosphere, deliberately non-photographic so it can never be
+ * mistaken for Alder-owned imagery.
+ *
+ * Video variants (`srcWebm`, `srcMobile`) are optional — the player picks
+ * the best supported source at runtime, exactly like `SceneMedia`.
+ * Provenance for every file referenced here lives in
+ * `public/media/ASSET-LICENSES.md`.
+ */
+export type HeroMediaSlot =
+  | { kind: "image"; src: string; alt: string; width: number; height: number }
+  | {
+      kind: "video";
+      src: string;
+      poster: string;
+      srcWebm?: string;
+      srcMobile?: string;
+    };
+
+export const heroMedia: HeroMediaSlot = {
+  kind: "video",
+  src: "/media/hero.mp4",
+  srcWebm: "/media/hero.webm",
+  srcMobile: "/media/hero-720.mp4",
+  poster: "/media/hero-poster.jpg",
+};
+
+/** One sector scene's sticky media layer (see `SceneMedia`). */
+export interface SceneMediaSlot {
+  /** 1080p H.264 master. */
+  src: string;
+  /** VP9 twin, when the encode exists. */
+  srcWebm?: string;
+  /** 720p H.264 for small screens. */
+  srcMobile?: string;
+  poster: string;
+  /** Scene grade — an rgba() wash layered over the footage. */
+  tint?: string;
+}
+
+/**
+ * Licensed footage behind the three sector scenes. Local files only (no
+ * hotlinks); every source is recorded in `public/media/ASSET-LICENSES.md`.
+ */
+export const sceneMedia: Record<
+  "food" | "hospitality" | "fuel",
+  SceneMediaSlot
+> = {
+  food: {
+    src: "/media/scene-food.mp4",
+    srcWebm: "/media/scene-food.webm",
+    srcMobile: "/media/scene-food-720.mp4",
+    poster: "/media/scene-food-poster.jpg",
+    tint: "rgba(18, 13, 7, 0.40)",
+  },
+  hospitality: {
+    src: "/media/scene-hospitality.mp4",
+    srcWebm: "/media/scene-hospitality.webm",
+    srcMobile: "/media/scene-hospitality-720.mp4",
+    poster: "/media/scene-hospitality-poster.jpg",
+    tint: "rgba(16, 12, 7, 0.38)",
+  },
+  fuel: {
+    src: "/media/scene-fuel.mp4",
+    srcWebm: "/media/scene-fuel.webm",
+    srcMobile: "/media/scene-fuel-720.mp4",
+    poster: "/media/scene-fuel-poster.jpg",
+    tint: "rgba(10, 11, 14, 0.42)",
+  },
+};
+
+/**
+ * Ordered homepage architecture. Each id maps to the component that renders
+ * it in `src/app/[locale]/page.tsx` (hero, intro, the three sector scenes,
+ * two editorial bands, the closing).
  */
 export interface HomeSection {
   id: SectionId;
