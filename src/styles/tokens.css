@@ -9,7 +9,7 @@
  * authoritative ones when the guidelines arrive.
  *
  * When the brand guidelines arrive, change ONLY this file (plus the font
- * definitions in `src/app/[locale]/layout.tsx`). Nothing else in the codebase
+ * definitions in `src/lib/fonts.ts`). Nothing else in the codebase
  * hardcodes brand values.
  * ---------------------------------------------------------------------------
  */

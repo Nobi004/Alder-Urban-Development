@@ -1,0 +1,71 @@
+"""Application factory.
+
+Run locally:  uvicorn app.main:app --reload --port 8000
+All routes live under /api/v1 (the Next.js rewrite and nginx proxy both
+forward that prefix verbatim, so URLs are identical everywhere).
+"""
+
+import logging
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from .api.routes import auth, audit, settings as settings_routes
+from .core.config import DEV_JWT_SECRET, get_settings
+from .db import models  # noqa: F401  — registers tables on Base.metadata
+from .db.base import Base
+from .db.session import engine
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    settings = get_settings()
+    if settings.is_production:
+        if settings.jwt_secret == DEV_JWT_SECRET:
+            raise RuntimeError(
+                "JWT_SECRET is still the development placeholder — refusing to "
+                "start in production. Generate one: openssl rand -base64 48"
+            )
+        # Production schema is managed by bootstrap/migrations, never auto-run.
+    else:
+        Base.metadata.create_all(bind=engine)
+    yield
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    app = FastAPI(
+        title=settings.app_name,
+        version="0.1.0",
+        lifespan=lifespan,
+        docs_url="/api/v1/docs" if settings.docs_enabled else None,
+        redoc_url=None,
+        openapi_url="/api/v1/openapi.json" if settings.docs_enabled else None,
+    )
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origin_list,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    app.include_router(auth.router, prefix="/api/v1")
+    app.include_router(settings_routes.router, prefix="/api/v1")
+    app.include_router(audit.router, prefix="/api/v1")
+
+    @app.get("/api/v1/health", tags=["health"])
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    return app
+
+
+app = create_app()

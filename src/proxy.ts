@@ -1,17 +1,50 @@
+import { NextResponse, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
+
+import { SESSION_COOKIE } from "./lib/admin/constants";
 import { routing } from "./i18n/routing";
+
+const intlMiddleware = createMiddleware(routing);
 
 /**
  * Next.js 16 renamed the `middleware` file convention to `proxy`.
- * next-intl's locale middleware is mounted here unchanged.
  *
- * Behaviour with the routing config above:
- *   `/`       -> 307 `/en`   (deterministic, no browser-language detection)
- *   `/ar`     -> passthrough
- *   `/foo`    -> 307 `/en/foo`
- *   `/xx/foo` -> 307 `/en/xx/foo` (unknown prefix is treated as a pathname)
+ * Two jobs, in order:
+ *
+ *  1. **Admin session guard** — optimistic, cookie-presence only. Runs
+ *     before rendering, so anonymous visitors get a real 307 to the login
+ *     page instead of a redirect attempted mid-stream inside the PPR shell
+ *     (which cannot change the status code). The panel layout re-validates
+ *     the token against FastAPI, and FastAPI authorises every API call —
+ *     this check is UX, not security.
+ *  2. **next-intl locale handling** for the public site:
+ *       `/`       -> 307 `/en`   (deterministic, no browser-language detection)
+ *       `/ar`     -> passthrough
+ *       `/foo`    -> 307 `/en/foo`
+ *       `/xx/foo` -> 307 `/en/xx/foo` (unknown prefix is treated as a pathname)
+ *
+ * `/admin` is deliberately NOT excluded by the matcher (it must run this
+ * guard) but IS skipped inside — the staff panel is English-only and lives
+ * outside the locale tree, so it must never be rewritten to `/en/admin`.
+ * `/api` stays excluded so route handlers (incl. the revalidate webhook)
+ * are untouched.
  */
-export default createMiddleware(routing);
+export default function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    if (pathname === "/admin/login") {
+      return NextResponse.next();
+    }
+    const token = request.cookies.get(SESSION_COOKIE)?.value;
+    if (!token) {
+      return NextResponse.redirect(new URL("/admin/login", request.nextUrl));
+    }
+    return NextResponse.next();
+  }
+
+  return intlMiddleware(request);
+}
 
 export const config = {
   // Skip internal paths, static assets and anything with a file extension.
