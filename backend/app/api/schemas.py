@@ -2,13 +2,19 @@
 `src/lib/admin/types.ts` on the Next.js side. Changing a field name here
 requires updating that file (and vice versa)."""
 
+import json
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 Role = Literal["super_admin", "sub_admin", "editor", "reviewer", "viewer"]
 Locale = Literal["en", "ar"]
+BlockStatus = Literal["draft", "published"]
+
+# A single content block's JSON must stay sane — 512 KB of rich text is
+# already enormous; this stops accidental (or hostile) megabyte payloads.
+_MAX_CONTENT_BYTES = 512_000
 
 
 # --------------------------------------------------------------------- auth
@@ -85,3 +91,115 @@ class AuditPage(BaseModel):
 
 class OkResponse(BaseModel):
     ok: bool = True
+
+
+# ----------------------------------------------------------------------- nav
+
+
+class NavItemCreate(BaseModel):
+    label_en: str = Field(min_length=1, max_length=255)
+    label_ar: str = Field(min_length=1, max_length=255)
+    href: str = Field(min_length=1, max_length=255)
+    sort_order: int = 0
+    is_visible: bool = True
+    is_external: bool = False
+    parent_id: str | None = Field(default=None, max_length=36)
+
+
+class NavItemPatch(BaseModel):
+    """Partial update — only the fields present are touched (exclude_unset)."""
+
+    label_en: str | None = Field(default=None, min_length=1, max_length=255)
+    label_ar: str | None = Field(default=None, min_length=1, max_length=255)
+    href: str | None = Field(default=None, min_length=1, max_length=255)
+    sort_order: int | None = None
+    is_visible: bool | None = None
+    is_external: bool | None = None
+    parent_id: str | None = Field(default=None, max_length=36)
+
+
+class NavItemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    label_en: str
+    label_ar: str
+    href: str
+    sort_order: int
+    is_visible: bool
+    is_external: bool
+    parent_id: str | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class NavItemUpdateResponse(BaseModel):
+    item: NavItemOut
+    updated_fields: list[str]
+
+
+# ------------------------------------------------------------ content blocks
+
+
+def _check_content_size(value: dict[str, Any]) -> dict[str, Any]:
+    if len(json.dumps(value, ensure_ascii=False)) > _MAX_CONTENT_BYTES:
+        raise ValueError("Content payload too large (max 512 KB)")
+    return value
+
+
+class ContentBlockCreate(BaseModel):
+    block_type: str = Field(min_length=1, max_length=32)
+    locale: Locale
+    entity_id: str = Field(default="", max_length=64)
+    content: dict[str, Any] = Field(default_factory=dict)
+    status: BlockStatus = "draft"
+
+    @field_validator("content")
+    @classmethod
+    def _content_size(cls, value: dict[str, Any]) -> dict[str, Any]:
+        return _check_content_size(value)
+
+
+class ContentBlockPatch(BaseModel):
+    """Partial update. `content` is replaced wholesale — the route diffs it
+    sub-key by sub-key for the audit trail."""
+
+    block_type: str | None = Field(default=None, min_length=1, max_length=32)
+    locale: Locale | None = None
+    entity_id: str | None = Field(default=None, max_length=64)
+    content: dict[str, Any] | None = None
+    status: BlockStatus | None = None
+
+    @field_validator("content")
+    @classmethod
+    def _content_size(cls, value: dict[str, Any]) -> dict[str, Any]:
+        return _check_content_size(value)
+
+
+class ContentBlockOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    block_type: str
+    entity_id: str
+    locale: Locale
+    content: dict[str, Any]
+    status: BlockStatus
+    updated_by: str | None
+    updated_at: datetime
+    published_at: datetime | None
+
+
+class ContentBlockUpdateResponse(BaseModel):
+    block: ContentBlockOut
+    updated_fields: list[str]
+
+
+# ------------------------------------------------------------------- uploads
+
+
+class UploadOut(BaseModel):
+    url: str
+    filename: str
+    size: int
+    content_type: str

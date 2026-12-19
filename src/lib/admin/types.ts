@@ -52,3 +52,45 @@ export interface AuditPage {
   limit: number;
   offset: number;
 }
+
+export interface NavItem {
+  id: string;
+  label_en: string;
+  label_ar: string;
+  href: string;
+  sort_order: number;
+  is_visible: boolean;
+  is_external: boolean;
+  parent_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface NavItemUpdateResponse {
+  item: NavItem;
+  updated_fields: string[];
+}
+
+export interface ContentBlock {
+  id: string;
+  block_type: string;
+  entity_id: string;
+  locale: "en" | "ar";
+  content: unknown;
+  status: "draft" | "published";
+  updated_by: string | null;
+  updated_at: string;
+  published_at: string | null;
+}
+
+export interface ContentBlockUpdateResponse {
+  block: ContentBlock;
+  updated_fields: string[];
+}
+
+export interface UploadOut {
+  url: string;
+  filename: string;
+  size: number;
+  content_type: string;
+}

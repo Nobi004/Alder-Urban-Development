@@ -5,6 +5,7 @@ lru_cache, so the first read must already see these values.
 """
 
 import os
+import tempfile
 
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["JWT_SECRET"] = "test-secret"
@@ -12,6 +13,9 @@ os.environ["ENVIRONMENT"] = "test"
 os.environ["COOKIE_SECURE"] = "false"
 os.environ["NEXT_REVALIDATE_URL"] = ""  # webhook off during tests
 os.environ["REVALIDATE_SECRET"] = ""
+# Uploads write here during tests — a session-scoped temp dir, never the
+# repo's public/media.
+os.environ["MEDIA_DIR"] = tempfile.mkdtemp(prefix="alder-test-media-")
 
 import pytest
 from fastapi.testclient import TestClient
@@ -30,7 +34,16 @@ PASSWORD = "correct-horse-battery"
 # email → (name, role, [(entity_type, sector, flags)])
 SEED_USERS = {
     "super@alder.dev": ("Super Admin", "super_admin", []),
-    "editor@alder.dev": ("Ed Itor", "editor", [("site_settings", "", {"can_edit": True})]),
+    "editor@alder.dev": (
+        "Ed Itor",
+        "editor",
+        [
+            ("site_settings", "", {"can_edit": True}),
+            ("nav", "", {"can_edit": True}),
+            ("content_blocks", "", {"can_edit": True}),
+            ("media", "", {"can_edit": True}),
+        ],
+    ),
     "stranger@alder.dev": ("No Grants", "editor", []),
     "viewer@alder.dev": ("Vee Wower", "viewer", [("site_settings", "", {"can_view": True})]),
 }

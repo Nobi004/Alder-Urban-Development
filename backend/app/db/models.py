@@ -83,7 +83,7 @@ class UserScope(Base):
             "sector IN ('','food','hospitality','fuel')", name="sector_values"
         ),
         CheckConstraint(
-            "entity_type IN ('site_settings','nav','hero','intro','sector','news',"
+            "entity_type IN ('site_settings','nav','content_blocks','hero','intro','sector','news',"
             "'careers','contact','legal','media','users','audit')",
             name="entity_values",
         ),

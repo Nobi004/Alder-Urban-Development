@@ -5,6 +5,7 @@ environment (docker/systemd/CI). See `.env.example` for documentation.
 """
 
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -38,9 +39,23 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000"
     docs_enabled: bool = True
 
+    # --- media uploads (B2) ------------------------------------------------
+    # Where uploaded files land. Empty = <repo>/public/media (resolved from
+    # this file's location, not the cwd). Next.js serves public/ at /media/*,
+    # so no static route is needed on either process.
+    media_dir: str = ""
+    max_upload_bytes: int = 10 * 1024 * 1024  # 10 MB
+
     @property
     def is_production(self) -> bool:
         return self.environment == "production"
+
+    @property
+    def media_path(self) -> Path:
+        if self.media_dir:
+            return Path(self.media_dir)
+        # backend/app/core/config.py -> parents[3] is the repo root.
+        return Path(__file__).resolve().parents[3] / "public" / "media"
 
     @property
     def cors_origin_list(self) -> list[str]:

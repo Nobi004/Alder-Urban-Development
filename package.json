@@ -12,6 +12,9 @@
   },
   "dependencies": {
     "@gsap/react": "2.1.2",
+    "@tiptap/extension-link": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
     "clsx": "2.1.1",
     "framer-motion": "14.14.0",
     "gsap": "3.15.1",
