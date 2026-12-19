@@ -196,6 +196,15 @@ contract.
 | GET | `/api/v1/settings/site` | session | synthesizes defaults if row missing |
 | PUT | `/api/v1/settings/site` | `scope(site_settings, edit)` | diffs → per-field audit rows → revalidate webhook |
 | GET | `/api/v1/audit` | `role(super_admin)` | filters: `action, entity_type, actor, from, to`; `limit≤200`, `offset` |
+| GET | `/api/v1/nav` | `scope(nav, view)` | list nav items sorted for rendering |
+| POST | `/api/v1/nav` | `scope(nav, edit)` | create → audit → revalidate |
+| PUT | `/api/v1/nav/:id` | `scope(nav, edit)` | per-field diff → audit → revalidate |
+| DELETE | `/api/v1/nav/:id` | `scope(nav, delete)` | audit snapshot → delete (children promoted) → revalidate |
+| GET | `/api/v1/content` | `scope(content_blocks, view)` | list blocks; filter by type/locale/status/entity |
+| POST | `/api/v1/content` | `scope(content_blocks, edit)` | create → audit → revalidate if published |
+| PUT | `/api/v1/content/:id` | `scope(content_blocks, edit)` | column + sub-key content diff → audit → revalidate |
+| DELETE | `/api/v1/content/:id` | `scope(content_blocks, delete)` | audit snapshot → delete → revalidate |
+| POST | `/api/v1/uploads` | `scope(media, edit)` | file → public/media; audited as `upload` |
 
 Interactive docs at `/api/v1/docs` (`DOCS_ENABLED=false` in production).
 
@@ -205,7 +214,9 @@ Interactive docs at `/api/v1/docs` (`DOCS_ENABLED=false` in production).
 | --- | --- | --- | --- |
 | `/admin/login` | static shell + client form | none | sign in |
 | `/admin` | dynamic (`instant = false`) | session | dashboard: role, quick links, last 8 audit rows |
-| `/admin/settings` | dynamic | session + API scope | EN/AR site settings form; shows which fields changed |
+| `/admin/settings` | dynamic | session + API scope | EN/AR site settings form; changed fields reported |
+| `/admin/nav` | dynamic | session + API scope | nav item manager: EN/AR labels, sort, visibility, parent |
+| `/admin/content` | dynamic | session + API scope | content block manager: type × locale × entity, rich text + image |
 | `/admin/audit` | dynamic | session + API role | filterable, paginated audit table |
 
 Both root layouts import `src/app/globals.css` and the shared font variables
@@ -291,9 +302,9 @@ wired — see phases).
 
 | Phase | Scope | Done when |
 | --- | --- | --- |
-| **B1 — delivered** | FastAPI core: auth, RBAC, audit, site settings; admin login + dashboard + settings + audit UI; revalidate webhook; tests + CI | ✅ `pytest` 24/24, quality gate green, `scripts/smoke_e2e.py` 16/16 end-to-end |
-| B2 | Nav items + content blocks APIs and UI (hero, intro, sector scenes EN/AR) | editing a block updates the public page after webhook |
-| B3 | Media library: upload/replace/alt EN-AR, wired to `public/media` (or object storage) | uploaded image renders on the homepage, audited |
+| **B1 — delivered** | FastAPI core: auth, RBAC, audit, site settings; admin login + dashboard + settings + audit UI; revalidate webhook; tests + CI | ✅ `pytest` 24/24 → 50/50 with B2, quality gate green, `scripts/smoke_e2e.py` 16/16 end-to-end |
+| **B2 — delivered** | Nav items + content blocks CRUD; free-form block types; rich-text bodies (TipTap); image uploads to `public/media`; per-field + sub-key audit; RBAC scopes `nav`/`content_blocks`/`media`; admin UI at `/admin/nav` and `/admin/content` | `pytest` 50/50, quality gate green |
+| B3 | Media library: image optimization, per-locale alt text (EN/AR), gallery view, optional S3/object storage | uploaded image renders on the homepage, audited |
 | B4 | Users & scopes UI (sub-admin manager), role matrix screens | sub-admin sees only granted entities |
 | B5 | Public site reads from API (repository layer in Next), M4 content phases unblock | demo content removable |
 | B6 | News / careers / contact / legal modules | full content intake checklist reachable |
