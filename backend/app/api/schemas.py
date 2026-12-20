@@ -203,3 +203,33 @@ class UploadOut(BaseModel):
     filename: str
     size: int
     content_type: str
+
+
+# ---------------------------------------------------------------------- media
+
+
+class MediaOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    filename: str
+    url: str
+    original_name: str
+    content_type: str | None
+    size: int
+    alt_en: str | None
+    alt_ar: str | None
+    uploaded_by: str | None
+    updated_at: datetime
+
+
+class MediaPatch(BaseModel):
+    """Partial update — only the fields present are touched (exclude_unset)."""
+
+    alt_en: str | None = Field(default=None, max_length=512)
+    alt_ar: str | None = Field(default=None, max_length=512)
+
+
+class MediaUpdateResponse(BaseModel):
+    media: MediaOut
+    updated_fields: list[str]

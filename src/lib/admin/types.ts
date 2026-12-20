@@ -94,3 +94,21 @@ export interface UploadOut {
   size: number;
   content_type: string;
 }
+
+export interface Media {
+  id: string;
+  filename: string;
+  url: string;
+  original_name: string;
+  content_type: string | null;
+  size: number;
+  alt_en: string | null;
+  alt_ar: string | null;
+  uploaded_by: string | null;
+  updated_at: string;
+}
+
+export interface MediaUpdateResponse {
+  media: Media;
+  updated_fields: string[];
+}

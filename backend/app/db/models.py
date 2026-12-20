@@ -204,3 +204,28 @@ class ContentBlock(Base):
     )
     updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
     published_at: Mapped[datetime | None] = mapped_column(nullable=True)
+
+
+class Media(Base):
+    """An uploaded asset tracked in the media library.
+
+    Files land in `settings.media_path` (default `<repo>/public/media`),
+    served by Next.js at `/media/*`. The DB row tracks alt text per locale
+    (EN/AR) so content blocks and nav items can reference an image with
+    localized alt.
+    """
+
+    __tablename__ = "media"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    filename: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    url: Mapped[str] = mapped_column(String(512), unique=True)
+    original_name: Mapped[str] = mapped_column(String(255))
+    content_type: Mapped[str | None] = mapped_column(String(128))
+    size: Mapped[int] = mapped_column(Integer)
+    alt_en: Mapped[str | None] = mapped_column(Text)
+    alt_ar: Mapped[str | None] = mapped_column(Text)
+    uploaded_by: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="SET NULL")
+    )
+    updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)

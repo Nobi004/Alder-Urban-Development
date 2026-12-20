@@ -41,7 +41,7 @@ SEED_USERS = {
             ("site_settings", "", {"can_edit": True}),
             ("nav", "", {"can_edit": True}),
             ("content_blocks", "", {"can_edit": True}),
-            ("media", "", {"can_edit": True}),
+            ("media", "", {"can_edit": True, "can_view": True, "can_delete": True}),
         ],
     ),
     "stranger@alder.dev": ("No Grants", "editor", []),

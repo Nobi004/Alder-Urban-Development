@@ -205,6 +205,10 @@ contract.
 | PUT | `/api/v1/content/:id` | `scope(content_blocks, edit)` | column + sub-key content diff → audit → revalidate |
 | DELETE | `/api/v1/content/:id` | `scope(content_blocks, delete)` | audit snapshot → delete → revalidate |
 | POST | `/api/v1/uploads` | `scope(media, edit)` | file → public/media; audited as `upload` |
+| GET | `/api/v1/media` | `scope(media, view)` | list assets; filter by filename / content type |
+| PUT | `/api/v1/media/:id` | `scope(media, edit)` | update alt text (EN/AR) → audit → revalidate |
+| PUT | `/api/v1/media/:id/replace` | `scope(media, edit)` | swap file (old kept until commit succeeds) → audit → revalidate |
+| DELETE | `/api/v1/media/:id` | `scope(media, delete)` | audit snapshot → delete file + row → revalidate |
 
 Interactive docs at `/api/v1/docs` (`DOCS_ENABLED=false` in production).
 
@@ -217,6 +221,7 @@ Interactive docs at `/api/v1/docs` (`DOCS_ENABLED=false` in production).
 | `/admin/settings` | dynamic | session + API scope | EN/AR site settings form; changed fields reported |
 | `/admin/nav` | dynamic | session + API scope | nav item manager: EN/AR labels, sort, visibility, parent |
 | `/admin/content` | dynamic | session + API scope | content block manager: type × locale × entity, rich text + image |
+| `/admin/media` | dynamic | session + API scope | media library: list assets, per-locale alt text, replace, delete |
 | `/admin/audit` | dynamic | session + API role | filterable, paginated audit table |
 
 Both root layouts import `src/app/globals.css` and the shared font variables
@@ -302,9 +307,9 @@ wired — see phases).
 
 | Phase | Scope | Done when |
 | --- | --- | --- |
-| **B1 — delivered** | FastAPI core: auth, RBAC, audit, site settings; admin login + dashboard + settings + audit UI; revalidate webhook; tests + CI | ✅ `pytest` 24/24 → 50/50 with B2, quality gate green, `scripts/smoke_e2e.py` 16/16 end-to-end |
+| **B1 — delivered** | FastAPI core: auth, RBAC, audit, site settings; admin login + dashboard + settings + audit UI; revalidate webhook; tests + CI | ✅ `pytest` 24/24 → 59/59 with B3, quality gate green, `scripts/smoke_e2e.py` 16/16 end-to-end |
 | **B2 — delivered** | Nav items + content blocks CRUD; free-form block types; rich-text bodies (TipTap); image uploads to `public/media`; per-field + sub-key audit; RBAC scopes `nav`/`content_blocks`/`media`; admin UI at `/admin/nav` and `/admin/content` | `pytest` 50/50, quality gate green |
-| B3 | Media library: image optimization, per-locale alt text (EN/AR), gallery view, optional S3/object storage | uploaded image renders on the homepage, audited |
+| **B3 — delivered** | Media library: media model + CRUD routes, per-locale alt text (EN/AR), file replace (atomic), delete with disk cleanup, admin UI at `/admin/media`; image optimization + S3/object storage deferred | `pytest` 59/59, quality gate green |
 | B4 | Users & scopes UI (sub-admin manager), role matrix screens | sub-admin sees only granted entities |
 | B5 | Public site reads from API (repository layer in Next), M4 content phases unblock | demo content removable |
 | B6 | News / careers / contact / legal modules | full content intake checklist reachable |

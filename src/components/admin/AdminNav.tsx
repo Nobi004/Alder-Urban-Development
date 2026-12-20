@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/admin/settings", label: "Site settings" },
   { href: "/admin/nav", label: "Navigation" },
   { href: "/admin/content", label: "Content blocks" },
+  { href: "/admin/media", label: "Media library" },
   { href: "/admin/audit", label: "Audit log" },
 ] as const;
 

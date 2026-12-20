@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .api.routes import auth, audit, content, nav, uploads, settings as settings_routes
+from .api.routes import auth, audit, content, media, nav, uploads, settings as settings_routes
 from .core.config import DEV_JWT_SECRET, get_settings
 from .db import models  # noqa: F401  — registers tables on Base.metadata
 from .db.base import Base
@@ -63,6 +63,7 @@ def create_app() -> FastAPI:
     app.include_router(nav.router, prefix="/api/v1")
     app.include_router(content.router, prefix="/api/v1")
     app.include_router(uploads.router, prefix="/api/v1")
+    app.include_router(media.router, prefix="/api/v1")
 
     @app.get("/api/v1/health", tags=["health"])
     def health() -> dict[str, str]:
