@@ -233,3 +233,60 @@ class MediaPatch(BaseModel):
 class MediaUpdateResponse(BaseModel):
     media: MediaOut
     updated_fields: list[str]
+
+
+# ----------------------------------------------------------------------- users
+
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    name: str = Field(min_length=1, max_length=255)
+    role: Role = "editor"
+    password: str = Field(min_length=8, max_length=1024)
+
+
+class UserPatch(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=255)
+    role: Role | None = None
+    is_active: bool | None = None
+    password: str | None = Field(default=None, min_length=8, max_length=1024)
+
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    email: str
+    name: str
+    role: Role
+    is_active: bool
+    created_at: datetime
+    updated_at: datetime
+
+
+class UserScopeOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    user_id: str
+    entity_type: str
+    sector: str
+    can_view: bool
+    can_edit: bool
+    can_publish: bool
+    can_delete: bool
+
+
+class UserWithScopes(UserOut):
+    scopes: list[UserScopeOut] = []
+
+
+class ScopeGrant(BaseModel):
+    entity_type: str = Field(min_length=1, max_length=32)
+    sector: str = Field(default="", max_length=16)
+    can_view: bool = True
+    can_edit: bool = False
+    can_publish: bool = False
+    can_delete: bool = False
+
+
+class ScopeGrantResponse(BaseModel):
+    scopes: list[UserScopeOut]

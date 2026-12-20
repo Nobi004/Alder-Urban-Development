@@ -112,3 +112,60 @@ export interface MediaUpdateResponse {
   media: Media;
   updated_fields: string[];
 }
+
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  role: Role;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UserScope {
+  id: string;
+  user_id: string;
+  entity_type: string;
+  sector: string;
+  can_view: boolean;
+  can_edit: boolean;
+  can_publish: boolean;
+  can_delete: boolean;
+}
+
+export interface UserWithScopes extends User {
+  scopes: UserScope[];
+}
+
+export interface ScopeGrant {
+  entity_type: string;
+  sector: string;
+  can_view: boolean;
+  can_edit: boolean;
+  can_publish: boolean;
+  can_delete: boolean;
+}
+
+export interface UserUpdateResponse {
+  user: User;
+  updated_fields: string[];
+}
+
+export interface Media {
+  id: string;
+  filename: string;
+  url: string;
+  original_name: string;
+  content_type: string | null;
+  size: number;
+  alt_en: string | null;
+  alt_ar: string | null;
+  uploaded_by: string | null;
+  updated_at: string;
+}
+
+export interface MediaUpdateResponse {
+  media: Media;
+  updated_fields: string[];
+}

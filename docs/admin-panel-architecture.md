@@ -209,6 +209,15 @@ contract.
 | PUT | `/api/v1/media/:id` | `scope(media, edit)` | update alt text (EN/AR) → audit → revalidate |
 | PUT | `/api/v1/media/:id/replace` | `scope(media, edit)` | swap file (old kept until commit succeeds) → audit → revalidate |
 | DELETE | `/api/v1/media/:id` | `scope(media, delete)` | audit snapshot → delete file + row → revalidate |
+| GET | `/api/v1/users` | `role(super_admin)` | list all admin users |
+| POST | `/api/v1/users` | `role(super_admin)` | create user → audit |
+| GET | `/api/v1/users/:id` | `role(super_admin)` | get user with scopes |
+| PUT | `/api/v1/users/:id` | `role(super_admin)` | update user (name, role, is_active) → per-field audit |
+| DELETE | `/api/v1/users/:id` | `role(super_admin)` | deactivate user (audited, can't deactivate self or last super_admin) |
+| GET | `/api/v1/users/:id/scopes` | `role(super_admin)` | list user's scopes |
+| PUT | `/api/v1/users/:id/scopes` | `role(super_admin)` | replace all scopes → audit |
+| POST | `/api/v1/users/:id/scopes` | `role(super_admin)` | grant one scope → audit |
+| DELETE | `/api/v1/users/:id/scopes/:id` | `role(super_admin)` | revoke one scope → audit |
 
 Interactive docs at `/api/v1/docs` (`DOCS_ENABLED=false` in production).
 
@@ -222,6 +231,7 @@ Interactive docs at `/api/v1/docs` (`DOCS_ENABLED=false` in production).
 | `/admin/nav` | dynamic | session + API scope | nav item manager: EN/AR labels, sort, visibility, parent |
 | `/admin/content` | dynamic | session + API scope | content block manager: type × locale × entity, rich text + image |
 | `/admin/media` | dynamic | session + API scope | media library: list assets, per-locale alt text, replace, delete |
+| `/admin/users` | dynamic | session + role(super_admin) | user manager: create/edit/deactivate users, grant/revoke scopes |
 | `/admin/audit` | dynamic | session + API role | filterable, paginated audit table |
 
 Both root layouts import `src/app/globals.css` and the shared font variables
@@ -307,10 +317,10 @@ wired — see phases).
 
 | Phase | Scope | Done when |
 | --- | --- | --- |
-| **B1 — delivered** | FastAPI core: auth, RBAC, audit, site settings; admin login + dashboard + settings + audit UI; revalidate webhook; tests + CI | ✅ `pytest` 24/24 → 59/59 with B3, quality gate green, `scripts/smoke_e2e.py` 16/16 end-to-end |
+| **B1 — delivered** | FastAPI core: auth, RBAC, audit, site settings; admin login + dashboard + settings + audit UI; revalidate webhook; tests + CI | ✅ `pytest` 24/24 → 74/74 with B4, quality gate green, `scripts/smoke_e2e.py` 16/16 end-to-end |
 | **B2 — delivered** | Nav items + content blocks CRUD; free-form block types; rich-text bodies (TipTap); image uploads to `public/media`; per-field + sub-key audit; RBAC scopes `nav`/`content_blocks`/`media`; admin UI at `/admin/nav` and `/admin/content` | `pytest` 50/50, quality gate green |
 | **B3 — delivered** | Media library: media model + CRUD routes, per-locale alt text (EN/AR), file replace (atomic), delete with disk cleanup, admin UI at `/admin/media`; image optimization + S3/object storage deferred | `pytest` 59/59, quality gate green |
-| B4 | Users & scopes UI (sub-admin manager), role matrix screens | sub-admin sees only granted entities |
+| **B4 — delivered** | Users & scopes UI: user CRUD (create/edit/deactivate), per-entity per-sector scope grants, super_admin-only, self-deactivation and last-super_admin protection, admin UI at `/admin/users` | `pytest` 74/74, quality gate green |
 | B5 | Public site reads from API (repository layer in Next), M4 content phases unblock | demo content removable |
 | B6 | News / careers / contact / legal modules | full content intake checklist reachable |
 | B7 | Content versions + rollback UI; audit export | any version restorable |
