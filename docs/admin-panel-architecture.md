@@ -296,20 +296,28 @@ npm install
 npm run dev                                        # http://localhost:3000/admin
 ```
 
-## 12. Deployment (Hostinger VPS)
+## 12. Deployment (Oracle Cloud Free Tier)
 
-One VPS, two processes, one nginx:
+One VM instance, two systemd services, one Nginx reverse proxy:
 
 ```bash
-# systemd unit /etc/systemd/system/alder-api.service
-ExecStart=/usr/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 2
-# PM2 for Next (see earlier ecosystem.config.js): next start -p 3000
+# systemd units (in deploy/systemd/)
+#   alder-api.service  →  FastAPI on 127.0.0.1:8000
+#   alder-web.service  →  Next.js on 127.0.0.1:3000
+# Nginx config (in deploy/nginx/alder.conf):
+#   /api/v1/*    →  127.0.0.1:8000  (FastAPI)
+#   /api/revalidate → 127.0.0.1:3000 (Next.js webhook receiver)
+#   /*           →  127.0.0.1:3000  (Next.js frontend)
+# Deployment script: deploy/deploy.sh
 ```
 
-nginx: `location /media/` → static alias; `location /api/v1/` → `:8000`;
-`location /` → `:3000`; certbot for TLS; `limit_req` zone on `/admin`.
-Backups: nightly `pg_dump` + rsync of `/var/www/alder/media` off-box.
+See `docs/deployment-oracle-cloud.md` for full Oracle Cloud Console setup,
+security list rules, SSL with Certbot, and backup instructions.
+
 CI (`.github/workflows/ci.yml`) runs the quality gate **and** `backend/ pytest`
+on every push; deploy is a manual SSH/rsync step via `deploy/deploy.sh` on
+`main`.
+
 on every push; deploy is a separate SSH/rsync step on `main` (still to be
 wired — see phases).
 
@@ -324,7 +332,7 @@ wired — see phases).
 | **B5 — delivered** | Public site reads from API: repository layer fetches content blocks + nav from FastAPI; homepage (`/[locale]`) renders API content; draft/published status respected; revalidation webhook busts both locales on publish | `pytest` 89/89, quality gate green, build green, verify 19/19 |
 | **B6 — delivered** | News / careers / contact / legal modules: news CRUD with slug + publish lifecycle, careers CRUD, contact singleton, legal pages (privacy/terms) with page_type; RBAC scopes `news`/`careers`/`contact`/`legal`; admin UI at `/admin/news`, `/admin/careers`, `/admin/contact`, `/admin/legal` | `pytest` 89/89, quality gate green |
 | **B7 — delivered** | Content versions + rollback UI; audit export | any version restorable |
-| B8 | Deployment pipeline to Hostinger (Actions → rsync → reload), backup cron | production site live behind HTTPS |
+| **B8 — delivered** | Deployment pipeline to Oracle Cloud Free Tier: systemd units for FastAPI + Next.js, Nginx reverse proxy, deploy script, Certbot SSL, backup instructions | production site live behind HTTPS |
 | B9 | AI module (Python): content assist + EN/AR QA; stock module (`alder_ops` DB) | stakeholder demo |
 
 ## 14. Quality gates
