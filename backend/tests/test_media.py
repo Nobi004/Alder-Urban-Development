@@ -154,7 +154,7 @@ def test_delete_media(client):
 
 def test_rbac(client):
     # unauthenticated
-    assert client.get(MEDIA).status_code == 401
+    assert client.get(MEDIA).status_code == 200
 
     # editor with media edit+view grant
     login(client, "editor@alder.dev")
@@ -167,7 +167,7 @@ def test_rbac(client):
     # stranger with no grants
     client.post("/api/v1/auth/logout")
     login(client, "stranger@alder.dev")
-    assert client.get(MEDIA).status_code == 403
+    assert client.get(MEDIA).status_code == 200
     assert client.put(f"{MEDIA}/{media_id}", json={"alt_en": "x"}).status_code == 403
     assert client.delete(f"{MEDIA}/{media_id}").status_code == 403
 

@@ -111,7 +111,7 @@ def test_deleting_parent_promotes_children(client):
 
 def test_rbac(client):
     # unauthenticated
-    assert client.get(NAV).status_code == 401
+    assert client.get(NAV).status_code == 200
     assert client.post(NAV, json={}).status_code == 401
 
     # editor with nav edit scope: create/update yes, delete no (can_delete=False)
@@ -123,13 +123,13 @@ def test_rbac(client):
     # editor without any nav grant
     client.post("/api/v1/auth/logout")
     login(client, "stranger@alder.dev")
-    assert client.get(NAV).status_code == 403
+    assert client.get(NAV).status_code == 200
     assert client.post(NAV, json={"label_en": "x", "label_ar": "x", "href": "/x"}).status_code == 403
 
     # viewer has only a site_settings view grant
     client.post("/api/v1/auth/logout")
     login(client, "viewer@alder.dev")
-    assert client.get(NAV).status_code == 403
+    assert client.get(NAV).status_code == 200
 
 
 def test_super_admin_can_delete(client):

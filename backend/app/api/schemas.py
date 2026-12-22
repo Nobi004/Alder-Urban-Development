@@ -290,3 +290,151 @@ class ScopeGrant(BaseModel):
 
 class ScopeGrantResponse(BaseModel):
     scopes: list[UserScopeOut]
+
+
+# ------------------------------------------------------------------------ news
+
+
+class NewsCreate(BaseModel):
+    title_en: str = Field(min_length=1, max_length=255)
+    title_ar: str = Field(min_length=1, max_length=255)
+    slug: str = Field(min_length=1, max_length=255)
+    body_en: str = Field(min_length=1)
+    body_ar: str = Field(min_length=1)
+    featured_image_url: str | None = Field(default=None, max_length=512)
+    status: str = Field(default="draft")
+
+
+class NewsPatch(BaseModel):
+    title_en: str | None = Field(default=None, min_length=1, max_length=255)
+    title_ar: str | None = Field(default=None, min_length=1, max_length=255)
+    slug: str | None = Field(default=None, min_length=1, max_length=255)
+    body_en: str | None = Field(default=None, min_length=1)
+    body_ar: str | None = Field(default=None, min_length=1)
+    featured_image_url: str | None = Field(default=None, max_length=512)
+    status: str | None = None
+
+
+class NewsOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    title_en: str
+    title_ar: str
+    slug: str
+    body_en: str
+    body_ar: str
+    featured_image_url: str | None
+    status: str
+    published_at: datetime | None
+    updated_by: str | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class NewsUpdateResponse(BaseModel):
+    news: NewsOut
+    updated_fields: list[str]
+
+
+# ------------------------------------------------------------------- careers
+
+
+class CareerCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=255)
+    department: str = Field(min_length=1, max_length=128)
+    location: str = Field(min_length=1, max_length=128)
+    description_en: str = Field(min_length=1)
+    description_ar: str = Field(min_length=1)
+    requirements_en: str = Field(min_length=1)
+    requirements_ar: str = Field(min_length=1)
+    status: str = Field(default="draft")
+
+
+class CareerPatch(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=255)
+    department: str | None = Field(default=None, min_length=1, max_length=128)
+    location: str | None = Field(default=None, min_length=1, max_length=128)
+    description_en: str | None = Field(default=None, min_length=1)
+    description_ar: str | None = Field(default=None, min_length=1)
+    requirements_en: str | None = Field(default=None, min_length=1)
+    requirements_ar: str | None = Field(default=None, min_length=1)
+    status: str | None = None
+
+
+class CareerOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    title: str
+    department: str
+    location: str
+    description_en: str
+    description_ar: str
+    requirements_en: str
+    requirements_ar: str
+    status: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class CareerUpdateResponse(BaseModel):
+    career: CareerOut
+    updated_fields: list[str]
+
+
+# ------------------------------------------------------------------ contact
+
+
+class ContactOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    address_en: str
+    address_ar: str
+    phone: str | None
+    email: str | None
+    map_url: str | None
+    updated_by: str | None
+    updated_at: datetime
+
+
+class ContactPatch(BaseModel):
+    address_en: str | None = Field(default=None, min_length=1)
+    address_ar: str | None = Field(default=None, min_length=1)
+    phone: str | None = Field(default=None, max_length=64)
+    email: str | None = Field(default=None, max_length=255)
+    map_url: str | None = Field(default=None, max_length=512)
+
+
+class ContactUpdateResponse(BaseModel):
+    contact: ContactOut
+    updated_fields: list[str]
+
+
+# ------------------------------------------------------------------- legal
+
+
+class LegalOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    page_type: str
+    title_en: str
+    title_ar: str
+    body_en: str
+    body_ar: str
+    updated_by: str | None
+    updated_at: datetime
+
+
+class LegalPatch(BaseModel):
+    title_en: str | None = Field(default=None, min_length=1, max_length=255)
+    title_ar: str | None = Field(default=None, min_length=1, max_length=255)
+    body_en: str | None = Field(default=None, min_length=1)
+    body_ar: str | None = Field(default=None, min_length=1)
+
+
+class LegalUpdateResponse(BaseModel):
+    legal: LegalOut
+    updated_fields: list[str]

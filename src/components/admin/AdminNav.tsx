@@ -10,6 +10,10 @@ const LINKS = [
   { href: "/admin/content", label: "Content blocks" },
   { href: "/admin/media", label: "Media library" },
   { href: "/admin/users", label: "Users" },
+  { href: "/admin/news", label: "News" },
+  { href: "/admin/careers", label: "Careers" },
+  { href: "/admin/contact", label: "Contact" },
+  { href: "/admin/legal", label: "Legal" },
   { href: "/admin/audit", label: "Audit log" },
 ] as const;
 

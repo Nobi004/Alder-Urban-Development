@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 
 import { SESSION_COOKIE } from "./lib/admin/constants";
+import { ADMIN_DEV_MODE } from "./lib/admin/constants";
 import { routing } from "./i18n/routing";
 
 const intlMiddleware = createMiddleware(routing);
@@ -17,6 +18,8 @@ const intlMiddleware = createMiddleware(routing);
  *     (which cannot change the status code). The panel layout re-validates
  *     the token against FastAPI, and FastAPI authorises every API call —
  *     this check is UX, not security.
+ *     When ADMIN_DEV_MODE is true, this guard is skipped entirely so you can
+ *     browse /admin without signing in (local testing only).
  *  2. **next-intl locale handling** for the public site:
  *       `/`       -> 307 `/en`   (deterministic, no browser-language detection)
  *       `/ar`     -> passthrough
@@ -38,6 +41,9 @@ export default function proxy(request: NextRequest) {
     }
     const token = request.cookies.get(SESSION_COOKIE)?.value;
     if (!token) {
+      if (ADMIN_DEV_MODE) {
+        return NextResponse.next();
+      }
       return NextResponse.redirect(new URL("/admin/login", request.nextUrl));
     }
     return NextResponse.next();

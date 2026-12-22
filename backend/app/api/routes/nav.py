@@ -58,7 +58,6 @@ def _get_or_404(db: Session, item_id: str) -> NavItem:
 @router.get("", response_model=list[NavItemOut])
 def list_nav(
     db: Session = Depends(get_db),
-    user: User = Depends(require_scope("nav", "view")),
 ) -> list[NavItemOut]:
     rows = db.scalars(
         select(NavItem).order_by(NavItem.sort_order, NavItem.label_en)

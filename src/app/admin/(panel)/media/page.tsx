@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 import { AdminApiError, adminFetch } from "@/lib/admin/api";
 import { getCurrentAdmin } from "@/lib/admin/session";
@@ -75,10 +76,12 @@ export default async function MediaPage() {
               >
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
-                    <img
+                    <Image
                       src={m.url}
                       alt={m.alt_en ?? m.original_name}
-                      className="rounded border border-ink-100 w-16 h-16 object-cover"
+                      width={64}
+                      height={64}
+                      className="rounded border border-ink-100 object-cover"
                     />
                     <span className="text-xs text-ink-500 uppercase">
                       {m.content_type?.split("/").pop() ?? ""}

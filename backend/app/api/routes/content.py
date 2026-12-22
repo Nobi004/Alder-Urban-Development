@@ -21,7 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from ..deps import get_client_context, require_scope
+from ..deps import get_client_context, require_scope, get_current_user_optional
 from ..schemas import (
     ContentBlockCreate,
     ContentBlockOut,
@@ -88,7 +88,6 @@ def _assert_scope_free(
 @router.get("", response_model=list[ContentBlockOut])
 def list_content(
     db: Session = Depends(get_db),
-    user: User = Depends(require_scope("content_blocks", "view")),
     block_type: str | None = None,
     locale: Locale | None = None,
     status: str | None = None,

@@ -152,20 +152,81 @@ export interface UserUpdateResponse {
   updated_fields: string[];
 }
 
-export interface Media {
+// ------------------------------------------------------------------------ news
+
+export interface News {
   id: string;
-  filename: string;
-  url: string;
-  original_name: string;
-  content_type: string | null;
-  size: number;
-  alt_en: string | null;
-  alt_ar: string | null;
-  uploaded_by: string | null;
+  title_en: string;
+  title_ar: string;
+  slug: string;
+  body_en: string;
+  body_ar: string;
+  featured_image_url: string | null;
+  status: "draft" | "published";
+  published_at: string | null;
+  updated_by: string | null;
+  created_at: string;
   updated_at: string;
 }
 
-export interface MediaUpdateResponse {
-  media: Media;
+export interface NewsUpdateResponse {
+  news: News;
+  updated_fields: string[];
+}
+
+// ------------------------------------------------------------------- careers
+
+export interface Career {
+  id: string;
+  title: string;
+  department: string;
+  location: string;
+  description_en: string;
+  description_ar: string;
+  requirements_en: string;
+  requirements_ar: string;
+  status: "draft" | "published";
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CareerUpdateResponse {
+  career: Career;
+  updated_fields: string[];
+}
+
+// ------------------------------------------------------------------ contact
+
+export interface Contact {
+  id: string;
+  address_en: string;
+  address_ar: string;
+  phone: string | null;
+  email: string | null;
+  map_url: string | null;
+  updated_by: string | null;
+  updated_at: string;
+}
+
+export interface ContactUpdateResponse {
+  contact: Contact;
+  updated_fields: string[];
+}
+
+// ------------------------------------------------------------------- legal
+
+export interface Legal {
+  id: string;
+  page_type: string;
+  title_en: string;
+  title_ar: string;
+  body_en: string;
+  body_ar: string;
+  updated_by: string | null;
+  updated_at: string;
+}
+
+export interface LegalUpdateResponse {
+  legal: Legal;
   updated_fields: string[];
 }

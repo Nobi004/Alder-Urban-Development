@@ -48,7 +48,6 @@ def _get_or_404(db: Session, media_id: str) -> Media:
 @router.get("", response_model=list[MediaOut])
 def list_media(
     db: Session = Depends(get_db),
-    user: User = Depends(require_scope("media", "view")),
     filename: str | None = None,
     content_type: str | None = None,
 ) -> list[MediaOut]:

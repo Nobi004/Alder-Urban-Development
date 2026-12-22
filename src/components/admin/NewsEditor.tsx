@@ -1,0 +1,389 @@
+"use client";
+
+import { useState } from "react";
+
+import type { News, NewsUpdateResponse } from "@/lib/admin/types";
+
+const INPUT =
+  "w-full rounded border border-ink-100 bg-paper px-3 py-2 text-sm text-ink-900 focus:border-gold-600 focus:outline-none disabled:opacity-60";
+const LABEL = "mb-1 block text-xs font-medium tracking-label text-ink-500";
+
+function newNews() {
+  return {
+    id: "",
+    title_en: "",
+    title_ar: "",
+    slug: "",
+    body_en: "",
+    body_ar: "",
+    featured_image_url: null,
+    status: "draft" as const,
+    published_at: null,
+    updated_by: null,
+    created_at: "",
+    updated_at: "",
+  };
+}
+
+type Status =
+  | { kind: "idle" }
+  | { kind: "saving" }
+  | { kind: "saved"; message: string }
+  | { kind: "error"; message: string };
+
+interface NewsEditorProps {
+  canManage: boolean;
+}
+
+export function NewsEditor({
+  canManage,
+}: NewsEditorProps) {
+  const [editing, setEditing] = useState<News | null>(null);
+  const [draft, setDraft] = useState<News | null>(null);
+  const [status, setStatus] = useState<Status>({ kind: "idle" });
+
+  const busy = status.kind === "saving";
+
+  function startCreate() {
+    setDraft(newNews());
+    setStatus({ kind: "idle" });
+  }
+
+  async function handleSave() {
+    if (!draft) return;
+    setStatus({ kind: "saving" });
+    try {
+      const res = await fetch(
+        draft.id ? `/api/v1/news/${draft.id}` : "/api/v1/news",
+        {
+          method: draft.id ? "PUT" : "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            title_en: draft.title_en,
+            title_ar: draft.title_ar,
+            slug: draft.slug,
+            body_en: draft.body_en,
+            body_ar: draft.body_ar,
+            featured_image_url: draft.featured_image_url || null,
+            status: draft.status,
+          }),
+        },
+      );
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as {
+          detail?: unknown;
+        } | null;
+        setStatus({
+          kind: "error",
+          message:
+            typeof data?.detail === "string" ? data.detail : "Save failed",
+        });
+        return;
+      }
+      const body = (await res.json()) as NewsUpdateResponse;
+      setStatus({ kind: "saved", message: `Saved ${body.updated_fields.join(", ")}` });
+      window.location.reload();
+    } catch {
+      setStatus({
+        kind: "error",
+        message: "Cannot reach the admin API — is the backend running?",
+      });
+    }
+  }
+
+  async function handleDelete() {
+    if (!editing) return;
+    if (!window.confirm(`Delete "${editing.title_en}"? This is audited.`)) return;
+    try {
+      const res = await fetch(`/api/v1/news/${editing.id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        setStatus({ kind: "error", message: "Delete failed" });
+        return;
+      }
+      setEditing(null);
+      setDraft(null);
+      window.location.reload();
+    } catch {
+      setStatus({ kind: "error", message: "Cannot reach the admin API" });
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Create form */}
+      {!editing && canManage ? (
+        <>
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-xl text-ink-950">Create article</h2>
+            <button
+              type="button"
+              onClick={startCreate}
+              disabled={busy || !canManage}
+              className="rounded border border-ink-100 px-3 py-1.5 text-xs text-ink-700 transition-colors hover:bg-ink-100 disabled:opacity-60"
+            >
+              Add article
+            </button>
+          </div>
+
+          {draft ? (
+            <form onSubmit={(e) => { e.preventDefault(); handleSave(); }} className="rounded-lg border border-ink-100 bg-white p-6 space-y-4">
+              <div className="grid gap-4 sm:grid-cols-4">
+                <div>
+                  <label className={LABEL}>Title (EN)</label>
+                  <input
+                    className={INPUT}
+                    value={draft.title_en}
+                    onChange={(e) => setDraft({ ...draft, title_en: e.target.value })}
+                    placeholder="Alder launches new project"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className={LABEL}>Title (AR)</label>
+                  <input
+                    className={INPUT}
+                    dir="rtl"
+                    value={draft.title_ar}
+                    onChange={(e) => setDraft({ ...draft, title_ar: e.target.value })}
+                    placeholder="ألدر تطلق مشروعًا جديدًا"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className={LABEL}>Slug</label>
+                  <input
+                    className={INPUT}
+                    value={draft.slug}
+                    onChange={(e) => setDraft({ ...draft, slug: e.target.value })}
+                    placeholder="alder-launches-new-project"
+                    required
+                  />
+                </div>
+                <div className="flex items-end">
+                  <label className="mr-2 {LABEL}">Status</label>
+                  <select
+                    className={INPUT}
+                    value={draft.status}
+                    onChange={(e) => setDraft({ ...draft, status: e.target.value as "draft" | "published" })}
+                    disabled={!canManage}
+                  >
+                    <option value="draft">Draft</option>
+                    <option value="published">Published</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className={LABEL}>Body (EN)</label>
+                <textarea
+                  className={INPUT}
+                  rows={4}
+                  value={draft.body_en}
+                  onChange={(e) => setDraft({ ...draft, body_en: e.target.value })}
+                  placeholder="Write the article body…"
+                  required
+                />
+              </div>
+              <div>
+                <label className={LABEL}>Body (AR)</label>
+                <textarea
+                  className={INPUT}
+                  rows={4}
+                  dir="rtl"
+                  value={draft.body_ar}
+                  onChange={(e) => setDraft({ ...draft, body_ar: e.target.value })}
+                  placeholder="اكتب نص المقالة…"
+                  required
+                />
+              </div>
+              <div>
+                <label className={LABEL}>Featured image URL</label>
+                <input
+                  className={INPUT}
+                  value={draft.featured_image_url ?? ""}
+                  onChange={(e) => setDraft({ ...draft, featured_image_url: e.target.value || null })}
+                  placeholder="/media/…"
+                />
+              </div>
+
+              <div className="flex items-center gap-4 pt-4 border-t border-ink-100">
+                <button
+                  type="submit"
+                  disabled={busy || !canManage}
+                  className="rounded bg-ink-950 px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-ink-700 disabled:opacity-60"
+                >
+                  {busy ? "Saving…" : "Save article"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setDraft(null); setStatus({ kind: "idle" }); }}
+                  className="rounded border border-ink-100 px-4 py-2 text-sm text-ink-700 hover:bg-ink-50"
+                >
+                  Cancel
+                </button>
+                {status.kind === "saved" ? (
+                  <p role="status" className="text-sm text-gold-600">{status.message}</p>
+                ) : null}
+                {status.kind === "error" ? (
+                  <p role="alert" className="text-sm text-gold-600">{status.message}</p>
+                ) : null}
+              </div>
+            </form>
+          ) : null}
+        </>
+      ) : (
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-xl text-ink-950">News</h2>
+          {canManage && !editing ? (
+            <button
+              type="button"
+              onClick={startCreate}
+              disabled={busy}
+              className="rounded border border-ink-100 px-3 py-1.5 text-xs text-ink-700 transition-colors hover:bg-ink-100 disabled:opacity-60"
+            >
+              Create article
+            </button>
+          ) : null}
+        </div>
+      )}
+
+      {/* Edit panel */}
+      {editing && canManage ? (
+        <div className="rounded-lg border border-ink-100 bg-white p-6 space-y-6">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-xl text-ink-950">Edit article</h2>
+            <button
+              type="button"
+              onClick={() => { setEditing(null); setDraft(null); }}
+              className="text-xs text-ink-500 hover:text-ink-900"
+            >
+              Done
+            </button>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-4">
+            <div>
+              <label className={LABEL}>Title (EN)</label>
+              <input
+                className={INPUT}
+                value={draft?.title_en ?? ""}
+                onChange={(e) => setDraft(draft ? { ...draft, title_en: e.target.value } : null)}
+                disabled={!canManage}
+              />
+            </div>
+            <div>
+              <label className={LABEL}>Title (AR)</label>
+              <input
+                className={INPUT}
+                dir="rtl"
+                value={draft?.title_ar ?? ""}
+                onChange={(e) => setDraft(draft ? { ...draft, title_ar: e.target.value } : null)}
+                disabled={!canManage}
+              />
+            </div>
+            <div>
+              <label className={LABEL}>Slug</label>
+              <input
+                className={INPUT}
+                value={draft?.slug ?? ""}
+                onChange={(e) => setDraft(draft ? { ...draft, slug: e.target.value } : null)}
+                disabled={!canManage}
+              />
+            </div>
+            <div className="flex items-end">
+              <label className={LABEL}>Status</label>
+              <select
+                className={INPUT}
+                value={draft?.status ?? "draft"}
+                onChange={(e) => setDraft(draft ? { ...draft, status: e.target.value as "draft" | "published" } : null)}
+                disabled={!canManage}
+              >
+                <option value="draft">Draft</option>
+                <option value="published">Published</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className={LABEL}>Body (EN)</label>
+            <textarea
+              className={INPUT}
+              rows={4}
+              value={draft?.body_en ?? ""}
+              onChange={(e) => setDraft(draft ? { ...draft, body_en: e.target.value } : null)}
+              disabled={!canManage}
+            />
+          </div>
+          <div>
+            <label className={LABEL}>Body (AR)</label>
+            <textarea
+              className={INPUT}
+              rows={4}
+              dir="rtl"
+              value={draft?.body_ar ?? ""}
+              onChange={(e) => setDraft(draft ? { ...draft, body_ar: e.target.value } : null)}
+              disabled={!canManage}
+            />
+          </div>
+          <div>
+            <label className={LABEL}>Featured image URL</label>
+            <input
+              className={INPUT}
+              value={draft?.featured_image_url ?? ""}
+              onChange={(e) => setDraft(draft ? { ...draft, featured_image_url: e.target.value || null } : null)}
+              disabled={!canManage}
+            />
+          </div>
+
+          <div className="flex items-center justify-between pt-4 border-t border-ink-100">
+            <span className="text-xs tracking-label text-ink-500">Changes are saved and audited.</span>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={busy || !canManage}
+              className="rounded bg-ink-950 px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-ink-700 disabled:opacity-60"
+            >
+              {busy ? "Saving…" : "Save article"}
+            </button>
+            {editing.status !== "published" ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setDraft(draft ? { ...draft, status: "published" } : null);
+                  handleSave();
+                }}
+                disabled={busy || !canManage}
+                className="rounded border border-gold-600 px-4 py-2 text-xs text-gold-600 hover:bg-gold-50 disabled:opacity-60"
+              >
+                Publish now
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={handleDelete}
+              disabled={busy || !canManage}
+              className="rounded border border-gold-600 px-4 py-2 text-xs text-gold-600 hover:bg-gold-50 disabled:opacity-60"
+            >
+              Delete
+            </button>
+          </div>
+
+          {status.kind === "saved" ? (
+            <p role="status" className="text-sm text-gold-600">{status.message}</p>
+          ) : null}
+          {status.kind === "error" ? (
+            <p role="alert" className="text-sm text-gold-600">{status.message}</p>
+          ) : null}
+        </div>
+      ) : null}
+
+      <style jsx>{`
+        textarea[dir="rtl"] {
+          direction: rtl;
+        }
+      `}</style>
+    </div>
+  );
+}

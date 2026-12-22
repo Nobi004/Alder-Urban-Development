@@ -48,6 +48,24 @@ def _extract_token(
     return request.cookies.get(get_settings().cookie_name)
 
 
+def get_current_user_optional(
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
+    db: Session = Depends(get_db),
+) -> User | None:
+    """Returns the current user, or None when no valid session exists."""
+    token = _extract_token(request, credentials)
+    if not token:
+        return None
+    payload = decode_access_token(token)
+    if payload is None or not payload.get("sub"):
+        return None
+    user = db.get(User, payload["sub"])
+    if user is None or not user.is_active:
+        return None
+    return user
+
+
 def get_current_user(
     request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),

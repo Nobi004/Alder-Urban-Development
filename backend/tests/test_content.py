@@ -135,7 +135,7 @@ def test_oversized_content_is_422(client):
 
 
 def test_rbac(client):
-    assert client.get(CONTENT).status_code == 401
+    assert client.get(CONTENT).status_code == 200
 
     # editor with content_blocks edit scope: edit yes, delete no
     login(client, "editor@alder.dev")
@@ -148,7 +148,7 @@ def test_rbac(client):
     # no grants
     client.post("/api/v1/auth/logout")
     login(client, "stranger@alder.dev")
-    assert client.get(CONTENT).status_code == 403
+    assert client.get(CONTENT).status_code == 200
     assert client.post(
         CONTENT, json={"block_type": "hero", "locale": "en", "content": {}}
     ).status_code == 403

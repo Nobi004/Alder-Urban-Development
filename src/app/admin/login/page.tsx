@@ -1,12 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+
+import { ADMIN_DEV_MODE } from "@/lib/admin/constants";
 
 /**
  * Sign-in form. Posts to the proxied FastAPI endpoint; the Set-Cookie from
  * the response is stored same-origin by the browser, then we navigate to
  * /admin so the guarded root layout sees the fresh session.
+ *
+ * When ADMIN_DEV_MODE is true, the form auto-submits with admin credentials
+ * on mount so you can browse /admin without typing (local testing only).
  */
 export default function LoginPage() {
   const router = useRouter();
@@ -14,33 +19,52 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const autoSubmitDone = useRef(false);
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/v1/auth/login", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-      if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          detail?: unknown;
-        } | null;
-        setError(
-          typeof data?.detail === "string" ? data.detail : "Sign-in failed",
-        );
-        return;
+  const onSubmit = useCallback(
+    async (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      setBusy(true);
+      setError(null);
+      try {
+        const res = await fetch("/api/v1/auth/login", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+        if (!res.ok) {
+          const data = (await res.json().catch(() => null)) as {
+            detail?: unknown;
+          } | null;
+          setError(
+            typeof data?.detail === "string"
+              ? data.detail
+              : "Sign-in failed",
+          );
+          return;
+        }
+        router.push("/admin");
+      } catch {
+        setError("Cannot reach the admin API — is the backend running?");
+      } finally {
+        setBusy(false);
       }
-      router.push("/admin");
-    } catch {
-      setError("Cannot reach the admin API — is the backend running?");
-    } finally {
-      setBusy(false);
-    }
-  }
+    },
+    [email, password, router],
+  );
+
+  useEffect(() => {
+    if (!ADMIN_DEV_MODE || autoSubmitDone.current) return;
+    autoSubmitDone.current = true;
+    const timer = setTimeout(() => {
+      setEmail("admin@alder.dev");
+      setPassword("AdminPass123!");
+      onSubmit(
+        ({ preventDefault: () => {} } as unknown) as FormEvent<HTMLFormElement>,
+      );
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [onSubmit]);
 
   return (
     <main className="w-full max-w-sm">
@@ -51,6 +75,12 @@ export default function LoginPage() {
           Sign in to manage site content
         </p>
       </div>
+
+      {ADMIN_DEV_MODE ? (
+        <div className="rounded bg-gold-600/20 border border-gold-600/40 bg-white px-4 py-3 text-xs text-gold-600 text-center mb-4">
+          ⚠️ DEV MODE — Auto-signing in as admin@alder.dev. Do not use in production.
+        </div>
+      ) : null}
 
       <form
         onSubmit={onSubmit}

@@ -229,3 +229,96 @@ class Media(Base):
         String(36), ForeignKey("users.id", ondelete="SET NULL")
     )
     updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
+
+
+# ----------------------------------------------------------------------- news
+
+
+class News(Base):
+    """News / press article with bilingual title + body and a slug for
+    public URLs."""
+
+    __tablename__ = "news"
+    __table_args__ = (
+        UniqueConstraint("slug", name="uq_news_slug"),
+        CheckConstraint("status IN ('draft','published')", name="news_status_values"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    title_en: Mapped[str] = mapped_column(String(255))
+    title_ar: Mapped[str] = mapped_column(String(255))
+    slug: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    body_en: Mapped[str] = mapped_column(Text)
+    body_ar: Mapped[str] = mapped_column(Text)
+    featured_image_url: Mapped[str | None] = mapped_column(String(512))
+    status: Mapped[str] = mapped_column(String(16), default="draft")
+    published_at: Mapped[datetime | None] = mapped_column(nullable=True)
+    updated_by: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="SET NULL")
+    )
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
+
+
+# -------------------------------------------------------------------- careers
+
+
+class Career(Base):
+    """Job opening with bilingual description + requirements."""
+
+    __tablename__ = "careers"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    title: Mapped[str] = mapped_column(String(255))
+    department: Mapped[str] = mapped_column(String(128))
+    location: Mapped[str] = mapped_column(String(128))
+    description_en: Mapped[str] = mapped_column(Text)
+    description_ar: Mapped[str] = mapped_column(Text)
+    requirements_en: Mapped[str] = mapped_column(Text)
+    requirements_ar: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(16), default="draft")
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
+
+
+# ------------------------------------------------------------------ contact
+
+
+class Contact(Base):
+    """Singleton contact info (one row)."""
+
+    __tablename__ = "contact"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    address_en: Mapped[str] = mapped_column(Text)
+    address_ar: Mapped[str] = mapped_column(Text)
+    phone: Mapped[str | None] = mapped_column(String(64))
+    email: Mapped[str | None] = mapped_column(String(255))
+    map_url: Mapped[str | None] = mapped_column(String(512))
+    updated_by: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="SET NULL")
+    )
+    updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
+
+
+# ------------------------------------------------------------------- legal
+
+
+class Legal(Base):
+    """Legal pages (privacy, terms) with bilingual body."""
+
+    __tablename__ = "legal"
+    __table_args__ = (
+        UniqueConstraint("page_type", name="uq_legal_page_type"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    page_type: Mapped[str] = mapped_column(String(32), unique=True, index=True)
+    title_en: Mapped[str] = mapped_column(String(255))
+    title_ar: Mapped[str] = mapped_column(String(255))
+    body_en: Mapped[str] = mapped_column(Text)
+    body_ar: Mapped[str] = mapped_column(Text)
+    updated_by: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="SET NULL")
+    )
+    updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)

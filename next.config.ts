@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
   /**
    * Next.js 16 defaults this project to Cache Components + Partial Prefetching.
    * Static prerendering of `/en` and `/ar` is provided by `generateStaticParams`

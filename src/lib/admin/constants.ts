@@ -10,3 +10,6 @@ export const FASTAPI_INTERNAL =
 
 /** API base for *browser* fetches — same origin, proxied by the Next rewrite. */
 export const API_BASE = "/api/v1";
+
+/** Dev mode: skips the login redirect (local testing only, never production). */
+export const ADMIN_DEV_MODE = process.env.NEXT_PUBLIC_ADMIN_DEV_MODE === "true";
