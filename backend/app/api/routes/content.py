@@ -12,6 +12,8 @@ Design notes
 * Audit: top-level field changes get one row each; `content` diffs
   sub-key by sub-key with `field_path='content.<key>'`, so "who changed
   which line of the block" stays answerable.
+* Versioning: every successful PUT snapshots the *previous* state into
+  `content_versions` before applying changes, so editors can roll back.
 * Revalidate: only when the block is (or becomes) published — draft edits
   have no public effect.
 """
@@ -21,17 +23,19 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from ..deps import get_client_context, require_scope, get_current_user_optional
+from ..deps import get_client_context, require_role, require_scope
 from ..schemas import (
     ContentBlockCreate,
     ContentBlockOut,
     ContentBlockPatch,
     ContentBlockUpdateResponse,
+    ContentVersionListResponse,
+    ContentVersionOut,
     Locale,
     OkResponse,
 )
 from ...db.base import utcnow
-from ...db.models import BLOCK_STATUSES, ContentBlock, User
+from ...db.models import BLOCK_STATUSES, ContentBlock, ContentVersion, User
 from ...db.session import get_db
 from ...services.audit import log_action
 from ...services.revalidate import notify_next_revalidate
@@ -58,6 +62,36 @@ def _dump(row: ContentBlock) -> dict:
         "status": row.status,
         "content": row.content,
     }
+
+
+def _snapshot_version(
+    db: Session,
+    row: ContentBlock,
+    user: User,
+) -> None:
+    """Write the current state of a content block as a new version row.
+
+    Called *before* applying changes so the version captures the pre-edit
+    state. Version numbers increment per content block.
+    """
+    max_version = db.scalar(
+        select(ContentVersion.version_number)
+        .where(ContentVersion.content_block_id == row.id)
+        .order_by(ContentVersion.version_number.desc())
+    )
+    next_version = (max_version or 0) + 1
+
+    version = ContentVersion(
+        content_block_id=row.id,
+        version_number=next_version,
+        block_type=row.block_type,
+        entity_id=row.entity_id,
+        locale=row.locale,
+        content=dict(row.content or {}),
+        status=row.status,
+        created_by=user.id,
+    )
+    db.add(version)
 
 
 def _get_or_404(db: Session, block_id: str) -> ContentBlock:
@@ -171,6 +205,9 @@ def update_content(
     if not changes:
         return ContentBlockUpdateResponse(block=_out(row), updated_fields=[])
 
+    # --- snapshot previous state as a version before mutating -------------
+    _snapshot_version(db, row, user)
+
     was_published = row.status == "published"
     ip, user_agent = get_client_context(request)
     updated_fields: list[str] = []
@@ -253,6 +290,89 @@ def update_content(
 
     return ContentBlockUpdateResponse(
         block=_out(row), updated_fields=updated_fields
+    )
+
+
+@router.get("/{block_id}/versions", response_model=ContentVersionListResponse)
+def list_versions(
+    block_id: str,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_role("super_admin")),
+) -> ContentVersionListResponse:
+    _get_or_404(db, block_id)
+    rows = db.scalars(
+        select(ContentVersion)
+        .where(ContentVersion.content_block_id == block_id)
+        .order_by(ContentVersion.version_number.desc())
+    ).all()
+    return ContentVersionListResponse(
+        versions=[ContentVersionOut.model_validate(r) for r in rows]
+    )
+
+
+@router.post(
+    "/{block_id}/versions/{version_number}/restore",
+    response_model=ContentBlockUpdateResponse,
+)
+def restore_version(
+    block_id: str,
+    version_number: int,
+    request: Request,
+    background: BackgroundTasks,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_scope("content_blocks", "edit")),
+) -> ContentBlockUpdateResponse:
+    row = _get_or_404(db, block_id)
+
+    version = db.scalar(
+        select(ContentVersion).where(
+            ContentVersion.content_block_id == block_id,
+            ContentVersion.version_number == version_number,
+        )
+    )
+    if version is None:
+        raise HTTPException(status_code=404, detail="Version not found")
+
+    # Snapshot the current state before overwriting (so it's recoverable).
+    _snapshot_version(db, row, user)
+
+    ip, user_agent = get_client_context(request)
+    old_value = _dump(row)
+
+    # Restore the versioned state onto the current row.
+    row.block_type = version.block_type
+    row.entity_id = version.entity_id
+    row.locale = version.locale
+    row.content = dict(version.content)
+    row.status = version.status
+    row.updated_by = user.id
+    row.updated_at = utcnow()
+    if version.status == "published":
+        row.published_at = utcnow()
+    else:
+        row.published_at = None
+
+    log_action(
+        db,
+        actor_id=user.id,
+        actor_email=user.email,
+        entity_type="content_blocks",
+        entity_id=row.id,
+        action="restore",
+        field_path=None,
+        old_value=old_value,
+        new_value=_dump(row),
+        ip_address=ip,
+        user_agent=user_agent,
+    )
+    db.commit()
+
+    now_published = row.status == "published"
+    if now_published:
+        background.add_task(notify_next_revalidate, _PUBLIC_PATHS)
+
+    return ContentBlockUpdateResponse(
+        block=_out(row), updated_fields=["restore"]
     )
 
 

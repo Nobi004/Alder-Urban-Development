@@ -158,3 +158,108 @@ def test_super_admin_bypass(client):
     login(client, "super@alder.dev")  # no scope rows at all
     block = _create(client)
     assert client.delete(f"{CONTENT}/{block['id']}").status_code == 200
+
+
+# --------------------------------------------------------------------- versions
+
+
+def test_version_created_on_update(client):
+    login(client, "super@alder.dev")
+    block = _create(client, content={"heading": "v1"})
+
+    # First update creates version 1 (snapshot of v1 state)
+    resp = client.put(
+        f"{CONTENT}/{block['id']}",
+        json={"content": {"heading": "v2"}},
+    )
+    assert resp.status_code == 200, resp.text
+
+    # Second update creates version 2 (snapshot of v2 state)
+    resp = client.put(
+        f"{CONTENT}/{block['id']}",
+        json={"content": {"heading": "v3"}},
+    )
+    assert resp.status_code == 200, resp.text
+
+    versions = client.get(f"{CONTENT}/{block['id']}/versions").json()
+    assert len(versions["versions"]) == 2
+    # versions are ordered descending: version 2 first, then version 1
+    # version 2 = snapshot of {"heading": "v2"}
+    assert versions["versions"][0]["content"]["heading"] == "v2"
+    assert versions["versions"][0]["version_number"] == 2
+    # version 1 = snapshot of {"heading": "v1"}
+    assert versions["versions"][1]["content"]["heading"] == "v1"
+    assert versions["versions"][1]["version_number"] == 1
+
+
+def test_restore_version(client):
+    login(client, "super@alder.dev")
+    block = _create(client, content={"heading": "original"})
+
+    # Update to v2
+    client.put(
+        f"{CONTENT}/{block['id']}",
+        json={"content": {"heading": "updated"}},
+    )
+
+    # Get versions
+    versions = client.get(f"{CONTENT}/{block['id']}/versions").json()
+    assert len(versions["versions"]) == 1
+    version_number = versions["versions"][0]["version_number"]
+
+    # Restore version 1
+    resp = client.post(
+        f"{CONTENT}/{block['id']}/versions/{version_number}/restore",
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["block"]["content"]["heading"] == "original"
+
+    # Restoring creates a new version (snapshot of pre-restore state)
+    versions_after = client.get(f"{CONTENT}/{block['id']}/versions").json()
+    assert len(versions_after["versions"]) == 2
+
+
+def test_version_404_when_not_found(client):
+    login(client, "super@alder.dev")
+    block = _create(client)
+
+    resp = client.post(f"{CONTENT}/{block['id']}/versions/999/restore")
+    assert resp.status_code == 404
+
+
+def test_versions_require_super_admin(client):
+    login(client, "editor@alder.dev")
+    block = _create(client)
+    client.put(
+        f"{CONTENT}/{block['id']}",
+        json={"content": {"heading": "updated"}},
+    )
+
+    resp = client.get(f"{CONTENT}/{block['id']}/versions")
+    assert resp.status_code == 403
+
+
+# --------------------------------------------------------------------- audit export
+
+
+AUDIT_EXPORT = "/api/v1/audit/export"
+
+
+def test_audit_export_csv(client):
+    login(client, "super@alder.dev")
+    _create(client)
+
+    resp = client.get(AUDIT_EXPORT)
+    assert resp.status_code == 200, resp.text
+    assert "text/csv" in resp.headers["content-type"]
+    assert "attachment; filename=audit_export.csv" in resp.headers["content-disposition"]
+
+    content = resp.text
+    assert "id,occurred_at,actor_id,actor_email" in content
+    assert "content_blocks" in content
+
+
+def test_audit_export_requires_super_admin(client):
+    login(client, "editor@alder.dev")
+    resp = client.get(AUDIT_EXPORT)
+    assert resp.status_code == 403

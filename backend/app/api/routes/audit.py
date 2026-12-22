@@ -7,8 +7,12 @@ do, what happened to this record, what happened around this date.
 from datetime import datetime, time, timedelta, timezone
 
 from fastapi import APIRouter, Depends, Query
+from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+
+import csv
+import io
 
 from ..deps import require_role
 from ..schemas import AuditEntryOut, AuditPage
@@ -61,4 +65,86 @@ def list_audit(
         total=total,
         limit=limit,
         offset=offset,
+    )
+
+
+@router.get("/export", response_class=StreamingResponse)
+def export_audit(
+    db: Session = Depends(get_db),
+    user=Depends(require_role("super_admin")),
+    action: str | None = Query(default=None, max_length=16),
+    entity_type: str | None = Query(default=None, max_length=64),
+    actor: str | None = Query(default=None, max_length=255),
+    date_from: datetime | None = None,
+    date_to: datetime | None = None,
+) -> StreamingResponse:
+    """Export audit trail as CSV — super_admin only."""
+    filters = []
+    if action:
+        filters.append(AuditLog.action == action)
+    if entity_type:
+        filters.append(AuditLog.entity_type == entity_type)
+    if actor:
+        filters.append(AuditLog.actor_email.ilike(f"%{actor}%"))
+    if date_from:
+        start = datetime.combine(date_from.date(), time.min, tzinfo=timezone.utc)
+        filters.append(AuditLog.occurred_at >= start)
+    if date_to:
+        end = datetime.combine(date_to.date(), time.min, tzinfo=timezone.utc) + timedelta(days=1)
+        filters.append(AuditLog.occurred_at < end)
+
+    rows = db.scalars(
+        select(AuditLog)
+        .where(*filters)
+        .order_by(AuditLog.occurred_at.desc(), AuditLog.id.desc())
+    ).all()
+
+    def iter_csv():
+        buffer = io.StringIO()
+        writer = csv.writer(buffer)
+        writer.writerow(
+            [
+                "id",
+                "occurred_at",
+                "actor_id",
+                "actor_email",
+                "entity_type",
+                "entity_id",
+                "action",
+                "field_path",
+                "old_value",
+                "new_value",
+                "ip_address",
+                "user_agent",
+            ]
+        )
+        yield buffer.getvalue()
+        buffer.seek(0)
+        buffer.truncate(0)
+
+        for row in rows:
+            writer.writerow(
+                [
+                    row.id,
+                    row.occurred_at.isoformat() if row.occurred_at else "",
+                    row.actor_id or "",
+                    row.actor_email,
+                    row.entity_type,
+                    row.entity_id or "",
+                    row.action,
+                    row.field_path or "",
+                    row.old_value if row.old_value is not None else "",
+                    row.new_value if row.new_value is not None else "",
+                    row.ip_address or "",
+                    row.user_agent or "",
+                ]
+            )
+            yield buffer.getvalue()
+            buffer.seek(0)
+            buffer.truncate(0)
+
+    return StreamingResponse(
+        iter_csv(),
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=audit_export.csv"},
     )

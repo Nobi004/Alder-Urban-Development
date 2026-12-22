@@ -4,6 +4,7 @@ import { AdminApiError, adminFetch } from "@/lib/admin/api";
 import { getCurrentAdmin } from "@/lib/admin/session";
 import type { AuditEntry, AuditPage } from "@/lib/admin/types";
 import { SessionExpired } from "@/components/admin/SessionExpired";
+import { AuditExportButton } from "@/components/admin/AuditExportButton";
 
 export const instant = false;
 
@@ -89,6 +90,10 @@ export default async function AuditLogPage({
           Every recorded action, newest first. Rows are append-only — the
           database itself rejects edits and deletions.
         </p>
+      </div>
+
+      <div className="flex items-end gap-4">
+        <AuditExportButton />
       </div>
 
       <form

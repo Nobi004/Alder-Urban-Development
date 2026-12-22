@@ -8,6 +8,7 @@ import type {
 } from "@/lib/admin/types";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { ImageUploader } from "@/components/admin/ImageUploader";
+import { VersionsPanel } from "@/components/admin/VersionsPanel";
 
 const INPUT =
   "w-full rounded border border-ink-100 bg-paper px-3 py-2 text-sm text-ink-900 focus:border-gold-600 focus:outline-none disabled:opacity-60";
@@ -259,6 +260,19 @@ export function BlockEditor({
             ) : null}
           </div>
         </form>
+      ) : null}
+
+      {/* Versions panel when editing an existing block */}
+      {editing && canEdit && draft?.id ? (
+        <VersionsPanel
+          blockId={editing.id}
+          onRestored={() => {
+            setEditing(null);
+            setDraft(null);
+            window.location.reload();
+          }}
+          canManage={canEdit}
+        />
       ) : null}
     </div>
   );

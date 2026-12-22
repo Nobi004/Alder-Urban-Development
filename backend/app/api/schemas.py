@@ -438,3 +438,25 @@ class LegalPatch(BaseModel):
 class LegalUpdateResponse(BaseModel):
     legal: LegalOut
     updated_fields: list[str]
+
+
+# ------------------------------------------------------------------ versions
+
+
+class ContentVersionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    content_block_id: str
+    version_number: int
+    block_type: str
+    entity_id: str
+    locale: Locale
+    content: dict[str, Any]
+    status: BlockStatus
+    created_by: str | None
+    created_at: datetime
+
+
+class ContentVersionListResponse(BaseModel):
+    versions: list[ContentVersionOut]

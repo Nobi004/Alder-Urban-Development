@@ -322,3 +322,46 @@ class Legal(Base):
         String(36), ForeignKey("users.id", ondelete="SET NULL")
     )
     updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
+
+
+# ----------------------------------------------------------------- content versions
+
+
+class ContentVersion(Base):
+    """Immutable snapshot of a content block at a point in time.
+
+    Every successful PUT on a content block writes a version row capturing
+    the *previous* state, so editors can roll back to any earlier published
+    or draft state. Versions are append-only — the same immutability
+    listeners as audit_logs apply.
+    """
+
+    __tablename__ = "content_versions"
+    __table_args__ = (
+        Index("ix_content_version_block_version", "content_block_id", "version_number"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    content_block_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("content_blocks.id", ondelete="CASCADE"), index=True
+    )
+    version_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    block_type: Mapped[str] = mapped_column(String(32))
+    entity_id: Mapped[str] = mapped_column(String(64))
+    locale: Mapped[str] = mapped_column(String(2))
+    content: Mapped[dict] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String(16))
+    created_by: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="SET NULL")
+    )
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+
+@sa_event.listens_for(ContentVersion, "before_update")
+def _content_version_is_append_only(mapper, connection, target) -> None:  # noqa: ANN001
+    raise InvalidRequestError("content_versions is append-only: UPDATE is not allowed")
+
+
+@sa_event.listens_for(ContentVersion, "before_delete")
+def _content_version_cannot_be_deleted(mapper, connection, target) -> None:  # noqa: ANN001
+    raise InvalidRequestError("content_versions is append-only: DELETE is not allowed")

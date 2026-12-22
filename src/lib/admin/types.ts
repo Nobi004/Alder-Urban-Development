@@ -230,3 +230,28 @@ export interface LegalUpdateResponse {
   legal: Legal;
   updated_fields: string[];
 }
+
+// ------------------------------------------------------------------ versions
+
+export interface ContentVersion {
+  id: string;
+  content_block_id: string;
+  version_number: number;
+  block_type: string;
+  entity_id: string;
+  locale: "en" | "ar";
+  content: unknown;
+  status: "draft" | "published";
+  created_by: string | null;
+  created_at: string;
+}
+
+export interface ContentVersionListResponse {
+  versions: ContentVersion[];
+}
+
+// ------------------------------------------------------------------ audit export
+
+export interface AuditExportResponse {
+  csv: string;
+}

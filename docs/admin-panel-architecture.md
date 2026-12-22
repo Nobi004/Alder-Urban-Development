@@ -317,13 +317,13 @@ wired — see phases).
 
 | Phase | Scope | Done when |
 | --- | --- | --- |
-| **B1 — delivered** | FastAPI core: auth, RBAC, audit, site settings; admin login + dashboard + settings + audit UI; revalidate webhook; tests + CI | ✅ `pytest` 24/24 → 89/89 with B6, quality gate green, `scripts/smoke_e2e.py` 16/16 end-to-end |
+| **B1 — delivered** | FastAPI core: auth, RBAC, audit, site settings; admin login + dashboard + settings + audit UI; revalidate webhook; tests + CI | ✅ `pytest` 24/24 → 89/89 with B6 → 95/95 with B7, quality gate green, `scripts/smoke_e2e.py` 16/16 end-to-end |
 | **B2 — delivered** | Nav items + content blocks CRUD; free-form block types; rich-text bodies (TipTap); image uploads to `public/media`; per-field + sub-key audit; RBAC scopes `nav`/`content_blocks`/`media`; admin UI at `/admin/nav` and `/admin/content` | `pytest` 50/50, quality gate green |
 | **B3 — delivered** | Media library: media model + CRUD routes, per-locale alt text (EN/AR), file replace (atomic), delete with disk cleanup, admin UI at `/admin/media`; image optimization + S3/object storage deferred | `pytest` 59/59, quality gate green |
 | **B4 — delivered** | Users & scopes UI: user CRUD (create/edit/deactivate), per-entity per-sector scope grants, super_admin-only, self-deactivation and last-super_admin protection, admin UI at `/admin/users` | `pytest` 74/74, quality gate green |
 | **B5 — delivered** | Public site reads from API: repository layer fetches content blocks + nav from FastAPI; homepage (`/[locale]`) renders API content; draft/published status respected; revalidation webhook busts both locales on publish | `pytest` 89/89, quality gate green, build green, verify 19/19 |
 | **B6 — delivered** | News / careers / contact / legal modules: news CRUD with slug + publish lifecycle, careers CRUD, contact singleton, legal pages (privacy/terms) with page_type; RBAC scopes `news`/`careers`/`contact`/`legal`; admin UI at `/admin/news`, `/admin/careers`, `/admin/contact`, `/admin/legal` | `pytest` 89/89, quality gate green |
-| B7 | Content versions + rollback UI; audit export | any version restorable |
+| **B7 — delivered** | Content versions + rollback UI; audit export | any version restorable |
 | B8 | Deployment pipeline to Hostinger (Actions → rsync → reload), backup cron | production site live behind HTTPS |
 | B9 | AI module (Python): content assist + EN/AR QA; stock module (`alder_ops` DB) | stakeholder demo |
 
