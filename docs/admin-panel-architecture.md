@@ -271,13 +271,13 @@ loop is built and testable now.
 | Var | Default | Purpose |
 | --- | --- | --- |
 | `ENVIRONMENT` | `development` | `production` enables the JWT-secret guard |
-| `DATABASE_URL` | `sqlite:///./alder_dev.db` | prod: `postgresql+psycopg://…` |
+| `DATABASE_URL` | `sqlite:///./alder_dev.db` | prod: `postgresql+psycopg://…`; Render: `sqlite:///./alder_dev.db` |
 | `JWT_SECRET` | dev placeholder | **must** be set in production |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `480` | session length |
 | `COOKIE_SECURE` | `false` | `true` behind HTTPS |
 | `NEXT_REVALIDATE_URL` | `http://127.0.0.1:3000/api/revalidate` | empty disables webhook |
 | `REVALIDATE_SECRET` | *(empty)* | must match Next side |
-| `CORS_ORIGINS` | `http://localhost:3000` | only for direct cross-origin access |
+| `CORS_ORIGINS` | `http://localhost:3000` | set to your Vercel domain in production |
 | `DOCS_ENABLED` | `true` | off in production |
 
 ## 11. Local development
@@ -296,27 +296,65 @@ npm install
 npm run dev                                        # http://localhost:3000/admin
 ```
 
-## 12. Deployment (Oracle Cloud Free Tier)
+## 12. Deployment — Render (backend) + Vercel (frontend)
 
-One VM instance, two systemd services, one Nginx reverse proxy:
+Backend and frontend deploy separately. The frontend proxies `/api/v1/*` to
+the Render backend; the backend calls the Next.js `/api/revalidate` webhook
+to purge cached pages after content changes.
 
-```bash
-# systemd units (in deploy/systemd/)
-#   alder-api.service  →  FastAPI on 127.0.0.1:8000
-#   alder-web.service  →  Next.js on 127.0.0.1:3000
-# Nginx config (in deploy/nginx/alder.conf):
-#   /api/v1/*    →  127.0.0.1:8000  (FastAPI)
-#   /api/revalidate → 127.0.0.1:3000 (Next.js webhook receiver)
-#   /*           →  127.0.0.1:3000  (Next.js frontend)
-# Deployment script: deploy/deploy.sh
-```
+### Backend on Render
 
-See `docs/deployment-oracle-cloud.md` for full Oracle Cloud Console setup,
-security list rules, SSL with Certbot, and backup instructions.
+1. Create a new **Web Service** on Render, connect this repo.
+2. Runtime: **Python 3**, Build command:
+   `pip install -r backend/requirements.txt`
+   Start command: `cd backend && python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+3. Add a **PostgreSQL** database (or use SQLite with ephemeral disk — data
+   resets on redeploy).
+4. Set environment variables (match `backend/.env.example`):
+   - `ENVIRONMENT=production`
+   - `DATABASE_URL` (from Render DB, or `sqlite:///./alder_dev.db`)
+   - `JWT_SECRET` (generate: `openssl rand -base64 48`)
+   - `COOKIE_SECURE=true`
+   - `NEXT_REVALIDATE_URL=https://your-frontend.vercel.app/api/revalidate`
+   - `REVALIDATE_SECRET` (match Next.js side)
+   - `CORS_ORIGINS=https://your-frontend.vercel.app`
+   - `DOCS_ENABLED=false`
+
+### Frontend on Vercel
+
+1. Connect this repo to Vercel. Framework preset: Next.js.
+2. Build command: `npm run build` (auto-detected).
+3. Set environment variables (match `root .env.example`):
+   - `NEXT_PUBLIC_SITE_URL=https://your-frontend.vercel.app`
+   - `FASTAPI_URL=https://your-backend.onrender.com`
+   - `FASTAPI_INTERNAL_URL=https://your-backend.onrender.com`
+   - `REVALIDATE_SECRET` (match backend side)
+   - `ADMIN_DEV_MODE=false`
+
+4. The `/api/v1/*` rewrite in `next.config.ts` forwards browser requests to
+   the Render backend. The `alder_session` cookie is set same-origin on the
+   Vercel domain, so auth works across domains.
+
+### Fallback behaviour
+
+- **Public site**: When FastAPI is unreachable, pages render demo content
+  from `messages/*.json` translations instead of crashing.
+- **Admin panel**: When FastAPI is unreachable, shows a "Backend not
+  configured" message with required env vars listed.
+
+### Files
+
+- `render.yaml` — Render service definition (optional one-click deploy)
+- `vercel.json` — Vercel build configuration
+- `backend/.env.example` — backend env template
+- `.env.example` — frontend env template
+- `deploy/` — Oracle Cloud deployment files (kept for reference, not used
+  for Render/Vercel)
 
 CI (`.github/workflows/ci.yml`) runs the quality gate **and** `backend/ pytest`
-on every push; deploy is a manual SSH/rsync step via `deploy/deploy.sh` on
-`main`.
+on every push; deploy to Render/Vercel is via their respective Git
+integrations or CLI.
+
 
 on every push; deploy is a separate SSH/rsync step on `main` (still to be
 wired — see phases).
@@ -332,7 +370,7 @@ wired — see phases).
 | **B5 — delivered** | Public site reads from API: repository layer fetches content blocks + nav from FastAPI; homepage (`/[locale]`) renders API content; draft/published status respected; revalidation webhook busts both locales on publish | `pytest` 89/89, quality gate green, build green, verify 19/19 |
 | **B6 — delivered** | News / careers / contact / legal modules: news CRUD with slug + publish lifecycle, careers CRUD, contact singleton, legal pages (privacy/terms) with page_type; RBAC scopes `news`/`careers`/`contact`/`legal`; admin UI at `/admin/news`, `/admin/careers`, `/admin/contact`, `/admin/legal` | `pytest` 89/89, quality gate green |
 | **B7 — delivered** | Content versions + rollback UI; audit export | any version restorable |
-| **B8 — delivered** | Deployment pipeline to Oracle Cloud Free Tier: systemd units for FastAPI + Next.js, Nginx reverse proxy, deploy script, Certbot SSL, backup instructions | production site live behind HTTPS |
+| **B8 — delivered** | Deployment pipeline: FastAPI on Render + Next.js on Vercel; render.yaml + vercel.json; fallback demo content when backend unreachable; admin maintenance screen when backend missing | production site live behind HTTPS |
 | B9 | AI module (Python): content assist + EN/AR QA; stock module (`alder_ops` DB) | stakeholder demo |
 
 ## 14. Quality gates

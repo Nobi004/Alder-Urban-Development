@@ -19,9 +19,18 @@ import "../../globals.css";
  *
  * In ADMIN_DEV_MODE, a mock super_admin session is used so you can browse
  * /admin without signing in (local testing only).
+ * If the FastAPI backend is unreachable (e.g. not configured on this
+ * deployment), renders a maintenance screen.
  */
 export default async function PanelLayout({ children }: { children: ReactNode }) {
-  const user = await getCurrentAdmin();
+  let user: Awaited<ReturnType<typeof getCurrentAdmin>> | null = null;
+  let backendUnreachable = false;
+
+  try {
+    user = await getCurrentAdmin();
+  } catch {
+    backendUnreachable = true;
+  }
 
   // Dev mode: bypass auth entirely with a mock super_admin session.
   if (ADMIN_DEV_MODE && !user) {
@@ -78,7 +87,11 @@ export default async function PanelLayout({ children }: { children: ReactNode })
     return (
       <html lang="en" dir="ltr" className={fontVariables}>
         <body className="flex min-h-screen items-center justify-center bg-paper px-4 text-ink-900 antialiased">
-          <SessionExpired />
+          {backendUnreachable ? (
+            <BackendUnreachable />
+          ) : (
+            <SessionExpired />
+          )}
         </body>
       </html>
     );
@@ -124,4 +137,32 @@ export default async function PanelLayout({ children }: { children: ReactNode })
       </body>
     </html>
     );
+}
+
+/**
+ * Shown when the FastAPI backend is unreachable (e.g. not configured on this
+ * deployment). Tells the admin what to do next.
+ */
+function BackendUnreachable() {
+  return (
+    <div className="max-w-sm text-center">
+      <p className="text-xs tracking-label text-gold-600">Alder</p>
+      <h1 className="font-display text-3xl text-ink-950">Backend not configured</h1>
+      <p className="mt-2 max-w-xs text-sm text-ink-500 mx-auto">
+        The FastAPI backend is not reachable from this deployment. Set
+        FASTAPI_URL and FASTAPI_INTERNAL_URL environment variables to point
+        at your running backend (e.g. on Render), then redeploy.
+      </p>
+      <div className="mt-6 text-left">
+        <p className="text-xs tracking-label text-ink-500 mb-2">Required env vars:</p>
+        <ul className="text-left text-xs text-ink-500 space-y-1 list-disc pl-4">
+          <li>FASTAPI_URL</li>
+          <li>FASTAPI_INTERNAL_URL</li>
+          <li>REVALIDATE_SECRET</li>
+          <li>JWT_SECRET</li>
+          <li>DATABASE_URL</li>
+        </ul>
+      </div>
+    </div>
+  );
 }

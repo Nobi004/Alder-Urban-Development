@@ -28,7 +28,15 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Home" });
 
-  const content = await getContentPage(locale);
+  // Fetch content from FastAPI; fall back to empty content (translations
+  // provide the demo copy) when the backend is unreachable so the public
+  // site never looks broken.
+  let content;
+  try {
+    content = await getContentPage(locale);
+  } catch {
+    content = { hero: null, intro: null, sectorScenes: {} };
+  }
 
   const bandProps = (id: string) => ({
     id,
