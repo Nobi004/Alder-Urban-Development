@@ -460,3 +460,136 @@ class ContentVersionOut(BaseModel):
 
 class ContentVersionListResponse(BaseModel):
     versions: list[ContentVersionOut]
+
+
+# ------------------------------------------------------------------------ ai
+
+
+class AIAssistRequest(BaseModel):
+    block_type: str = Field(min_length=1, max_length=32)
+    locale: Locale
+    current_content: str
+    instruction: str = Field(min_length=1)
+
+
+class AIAssistResponse(BaseModel):
+    result: str
+
+
+class AIQARequest(BaseModel):
+    en_content: str
+    ar_content: str
+    block_type: str = Field(min_length=1, max_length=32)
+
+
+class AIQAResponse(BaseModel):
+    result: str
+
+
+class AIProvidersResponse(BaseModel):
+    providers: list[dict[str, str]]
+
+
+class AISettingsRequest(BaseModel):
+    api_key: str = Field(min_length=1)
+
+
+class AISettingsResponse(BaseModel):
+    ok: bool = True
+    message: str
+
+
+# ------------------------------------------------------------------------ stock
+
+
+class StockItemCreate(BaseModel):
+    sku: str = Field(min_length=1, max_length=64)
+    name: str = Field(min_length=1, max_length=255)
+    description: str | None = Field(default=None, max_length=1024)
+    category: str = Field(default="general", max_length=64)
+    unit: str = Field(default="units", max_length=32)
+    quantity: int = Field(default=0)
+    reorder_point: int = Field(default=0)
+    location_id: str | None = Field(default=None, max_length=36)
+
+
+class StockItemPatch(BaseModel):
+    sku: str | None = Field(default=None, min_length=1, max_length=64)
+    name: str | None = Field(default=None, min_length=1, max_length=255)
+    description: str | None = Field(default=None, max_length=1024)
+    category: str | None = Field(default=None, max_length=64)
+    unit: str | None = Field(default=None, max_length=32)
+    quantity: int | None = None
+    reorder_point: int | None = None
+    location_id: str | None = Field(default=None, max_length=36)
+
+
+class StockItemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    sku: str
+    name: str
+    description: str | None
+    category: str
+    unit: str
+    quantity: int
+    reorder_point: int
+    location_id: str | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class StockMovementCreate(BaseModel):
+    item_id: str = Field(min_length=1, max_length=36)
+    movement_type: str = Field(min_length=1, max_length=16)  # in, out, adjustment
+    quantity_change: int
+    reason: str | None = Field(default=None, max_length=1024)
+    reference: str | None = Field(default=None, max_length=255)
+
+
+class StockMovementOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    item_id: str
+    movement_type: str
+    quantity_change: int
+    quantity_before: int
+    quantity_after: int
+    reason: str | None
+    reference: str | None
+    user_id: str | None
+    user_email: str | None
+    created_at: datetime
+
+
+class StockAdjustmentCreate(BaseModel):
+    item_id: str = Field(min_length=1, max_length=36)
+    new_quantity: int
+    reason: str = Field(min_length=1, max_length=1024)
+
+
+class StockAdjustmentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    item_id: str
+    old_quantity: int
+    new_quantity: int
+    reason: str
+    user_id: str | None
+    user_email: str | None
+    created_at: datetime
+
+
+class StockLowStockOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    sku: str
+    name: str
+    quantity: int
+    reorder_point: int
+    unit: str
+

@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import type { Career, CareerUpdateResponse } from "@/lib/admin/types";
+import { AIAssistButton } from "@/components/admin/AIAssistButton";
 
 const INPUT =
   "w-full rounded border border-ink-100 bg-paper px-3 py-2 text-sm text-ink-900 focus:border-gold-600 focus:outline-none disabled:opacity-60";
@@ -32,10 +33,12 @@ type Status =
 
 interface CareerEditorProps {
   canManage: boolean;
+  disabled?: boolean;
 }
 
 export function CareerEditor({
   canManage,
+  disabled = false,
 }: CareerEditorProps) {
   const [editing, setEditing] = useState<Career | null>(null);
   const [draft, setDraft] = useState<Career | null>(null);
@@ -179,55 +182,103 @@ export function CareerEditor({
 
               <div>
                 <label className={LABEL}>Description (EN)</label>
-                <textarea
-                  className={INPUT}
-                  rows={4}
-                  value={draft.description_en}
-                  onChange={(e) =>
-                    setDraft({ ...draft, description_en: e.target.value })
-                  }
-                  required
-                />
+                <div className="flex items-center gap-2">
+                  <textarea
+                    className={INPUT}
+                    rows={4}
+                    value={draft.description_en}
+                    onChange={(e) =>
+                      setDraft({ ...draft, description_en: e.target.value })
+                    }
+                    required
+                    disabled={!canManage}
+                  />
+                  <AIAssistButton
+                    contentType="careers"
+                    currentText={draft.description_en}
+                    locale="en"
+                    onResult={(result) =>
+                      setDraft({ ...draft, description_en: result })
+                    }
+                    disabled={disabled || !canManage}
+                  />
+                </div>
               </div>
               <div>
                 <label className={LABEL}>Description (AR)</label>
-                <textarea
-                  className={INPUT}
-                  rows={4}
-                  dir="rtl"
-                  value={draft.description_ar}
-                  onChange={(e) =>
-                    setDraft({ ...draft, description_ar: e.target.value })
-                  }
-                  required
-                />
+                <div className="flex items-center gap-2">
+                  <textarea
+                    className={INPUT}
+                    rows={4}
+                    dir="rtl"
+                    value={draft.description_ar}
+                    onChange={(e) =>
+                      setDraft({ ...draft, description_ar: e.target.value })
+                    }
+                    required
+                    disabled={!canManage}
+                  />
+                  <AIAssistButton
+                    contentType="careers"
+                    currentText={draft.description_ar}
+                    locale="ar"
+                    onResult={(result) =>
+                      setDraft({ ...draft, description_ar: result })
+                    }
+                    disabled={disabled || !canManage}
+                  />
+                </div>
               </div>
               <div>
                 <label className={LABEL}>Requirements (EN)</label>
-                <textarea
-                  className={INPUT}
-                  rows={4}
-                  value={draft.requirements_en}
-                  onChange={(e) =>
-                    setDraft({ ...draft, requirements_en: e.target.value })
-                  }
-                  required
-                />
+                <div className="flex items-center gap-2">
+                  <textarea
+                    className={INPUT}
+                    rows={4}
+                    value={draft.requirements_en}
+                    onChange={(e) =>
+                      setDraft({ ...draft, requirements_en: e.target.value })
+                    }
+                    required
+                    disabled={!canManage}
+                  />
+                  <AIAssistButton
+                    contentType="careers"
+                    currentText={draft.requirements_en}
+                    locale="en"
+                    onResult={(result) =>
+                      setDraft({ ...draft, requirements_en: result })
+                    }
+                    disabled={disabled || !canManage}
+                  />
+                </div>
               </div>
               <div>
                 <label className={LABEL}>Requirements (AR)</label>
-                <textarea
-                  className={INPUT}
-                  rows={4}
-                  dir="rtl"
-                  value={draft.requirements_ar}
-                  onChange={(e) =>
-                    setDraft({ ...draft, requirements_ar: e.target.value })
-                  }
-                  required
-                />
+                <div className="flex items-center gap-2">
+                  <textarea
+                    className={INPUT}
+                    rows={4}
+                    dir="rtl"
+                    value={draft.requirements_ar}
+                    onChange={(e) =>
+                      setDraft({ ...draft, requirements_ar: e.target.value })
+                    }
+                    required
+                    disabled={!canManage}
+                  />
+                  <AIAssistButton
+                    contentType="careers"
+                    currentText={draft.requirements_ar}
+                    locale="ar"
+                    onResult={(result) =>
+                      setDraft({ ...draft, requirements_ar: result })
+                    }
+                    disabled={disabled || !canManage}
+                  />
+                </div>
               </div>
-
+            
               <div className="flex items-center gap-4 pt-4 border-t border-ink-100">
                 <button
                   type="submit"

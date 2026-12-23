@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 
 import type { NavItem, NavItemUpdateResponse } from "@/lib/admin/types";
+import { AIAssistButton } from "@/components/admin/AIAssistButton";
 
 const INPUT =
   "w-full rounded border border-ink-100 bg-paper px-3 py-2 text-sm text-ink-900 focus:border-gold-600 focus:outline-none disabled:opacity-60";
@@ -33,12 +34,14 @@ interface NavEditorProps {
   initial: NavItem[];
   canEdit: boolean;
   canDelete: boolean;
+  disabled?: boolean;
 }
 
 export function NavEditor({
   initial,
   canEdit,
   canDelete,
+  disabled = false,
 }: NavEditorProps) {
   const [editing, setEditing] = useState<NavItem | null>(null);
   const [draft, setDraft] = useState<NavItem | null>(null);
@@ -124,28 +127,52 @@ export function NavEditor({
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
               <label className={LABEL}>Label (EN)</label>
-              <input
-                className={INPUT}
-                value={draft.label_en}
-                onChange={(e) =>
-                  setDraft({ ...draft, label_en: e.target.value })
-                }
-                placeholder="About"
-                required
-              />
+              <div className="flex items-center gap-2">
+                <input
+                  className={INPUT}
+                  value={draft.label_en}
+                  onChange={(e) =>
+                    setDraft({ ...draft, label_en: e.target.value })
+                  }
+                  placeholder="About"
+                  required
+                  disabled={!canEdit}
+                />
+                <AIAssistButton
+                  contentType="nav"
+                  currentText={draft.label_en}
+                  locale="en"
+                  onResult={(result) =>
+                    setDraft({ ...draft, label_en: result })
+                  }
+                  disabled={disabled || !canEdit}
+                />
+              </div>
             </div>
             <div>
               <label className={LABEL}>Label (AR)</label>
-              <input
-                className={INPUT}
-                dir="rtl"
-                value={draft.label_ar}
-                onChange={(e) =>
-                  setDraft({ ...draft, label_ar: e.target.value })
-                }
-                placeholder="من نحن"
-                required
-              />
+              <div className="flex items-center gap-2">
+                <input
+                  className={INPUT}
+                  dir="rtl"
+                  value={draft.label_ar}
+                  onChange={(e) =>
+                    setDraft({ ...draft, label_ar: e.target.value })
+                  }
+                  placeholder="من نحن"
+                  required
+                  disabled={!canEdit}
+                />
+                <AIAssistButton
+                  contentType="nav"
+                  currentText={draft.label_ar}
+                  locale="ar"
+                  onResult={(result) =>
+                    setDraft({ ...draft, label_ar: result })
+                  }
+                  disabled={disabled || !canEdit}
+                />
+              </div>
             </div>
             <div>
               <label className={LABEL}>Href</label>

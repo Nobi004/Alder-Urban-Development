@@ -84,7 +84,7 @@ class UserScope(Base):
         ),
         CheckConstraint(
             "entity_type IN ('site_settings','nav','content_blocks','hero','intro','sector','news',"
-            "'careers','contact','legal','media','users','audit')",
+            "'careers','contact','legal','media','users','audit','stock')",
             name="entity_values",
         ),
     )
@@ -163,6 +163,7 @@ class SiteSetting(Base):
         String(36), ForeignKey("users.id", ondelete="SET NULL")
     )
     updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
+    ai_api_key_encrypted: Mapped[str | None] = mapped_column(Text)
 
 
 class NavItem(Base):

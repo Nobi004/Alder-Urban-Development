@@ -12,6 +12,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .api.routes import (
+    ai,
     auth,
     audit,
     careers,
@@ -21,6 +22,7 @@ from .api.routes import (
     media,
     nav,
     news,
+    stock,
     uploads,
     users,
     settings as settings_routes,
@@ -29,6 +31,7 @@ from .core.config import DEV_JWT_SECRET, get_settings
 from .db import models  # noqa: F401  — registers tables on Base.metadata
 from .db.base import Base
 from .db.session import engine
+from .ops.session import init_stock_db
 
 logging.basicConfig(
     level=logging.INFO,
@@ -48,6 +51,7 @@ async def lifespan(app: FastAPI):
         # Production schema is managed by bootstrap/migrations, never auto-run.
     else:
         Base.metadata.create_all(bind=engine)
+        init_stock_db()
     yield
 
 
@@ -82,6 +86,8 @@ def create_app() -> FastAPI:
     app.include_router(careers.router, prefix="/api/v1")
     app.include_router(contact.router, prefix="/api/v1")
     app.include_router(legal.router, prefix="/api/v1")
+    app.include_router(ai.router, prefix="/api/v1")
+    app.include_router(stock.router, prefix="/api/v1")
 
     @app.get("/api/v1/health", tags=["health"])
     def health() -> dict[str, str]:

@@ -1,0 +1,180 @@
+"""AI content assist routes (B9).
+
+Endpoints:
+- POST /api/v1/ai/assist — AI content rewrite/generation
+- POST /api/v1/ai/qa — EN/AR content QA comparison
+- GET /api/v1/ai/providers — Available AI providers
+- POST /api/v1/ai/settings — Configure Groq API key
+- DELETE /api/v1/ai/settings — Clear Groq API key
+"""
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from sqlalchemy.orm import Session
+
+from ..deps import get_client_context, require_role, require_scope
+from ...db.session import get_db
+from ...db.models import User
+from ...services.audit import log_action
+from ...ai.service import get_ai_service
+
+router = APIRouter(prefix="/ai", tags=["ai"])
+
+
+@router.post("/assist")
+async def ai_assist(
+    request: Request,
+    background: BackgroundTasks,
+    block_type: str,
+    locale: str,
+    current_content: str,
+    instruction: str,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_scope("content_blocks", "edit")),
+) -> dict:
+    """AI assist — rewrite or generate content using Groq."""
+    service = get_ai_service(db)
+    if not service.is_configured:
+        raise HTTPException(
+            status_code=400,
+            detail="Groq API key not configured. Set it in /api/v1/ai/settings.",
+        )
+
+    try:
+        result = service.assist_content(
+            block_type=block_type,
+            locale=locale,
+            current_content=current_content,
+            instruction=instruction,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+    ip, user_agent = get_client_context(request)
+    log_action(
+        db,
+        actor_id=user.id,
+        actor_email=user.email,
+        entity_type="content_blocks",
+        entity_id=None,
+        action="ai_assist",
+        field_path=None,
+        old_value=None,
+        new_value={"block_type": block_type, "locale": locale},
+        ip_address=ip,
+        user_agent=user_agent,
+    )
+    db.commit()
+
+    return {"result": result}
+
+
+@router.post("/qa")
+async def ai_qa(
+    request: Request,
+    background: BackgroundTasks,
+    en_content: str,
+    ar_content: str,
+    block_type: str,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_scope("content_blocks", "view")),
+) -> dict:
+    """AI QA — compare EN and AR content for quality issues."""
+    service = get_ai_service(db)
+    if not service.is_configured:
+        raise HTTPException(
+            status_code=400,
+            detail="Groq API key not configured. Set it in /api/v1/ai/settings.",
+        )
+
+    try:
+        result = service.qa_compare(
+            en_content=en_content,
+            ar_content=ar_content,
+            block_type=block_type,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+    ip, user_agent = get_client_context(request)
+    log_action(
+        db,
+        actor_id=user.id,
+        actor_email=user.email,
+        entity_type="content_blocks",
+        entity_id=None,
+        action="ai_qa",
+        field_path=None,
+        old_value=None,
+        new_value={"block_type": block_type},
+        ip_address=ip,
+        user_agent=user_agent,
+    )
+    db.commit()
+
+    return {"result": result}
+
+
+@router.get("/providers")
+def ai_providers(db: Session = Depends(get_db)) -> dict:
+    """List available AI providers."""
+    service = get_ai_service(db)
+    return {"providers": service.get_providers()}
+
+
+@router.post("/settings")
+async def ai_settings(
+    request: Request,
+    api_key: str,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_role("super_admin")),
+) -> dict:
+    """Store Groq API key encrypted at rest. Super admin only."""
+    service = get_ai_service()
+    service.set_api_key(api_key)
+
+    ip, user_agent = get_client_context(request)
+    log_action(
+        db,
+        actor_id=user.id,
+        actor_email=user.email,
+        entity_type="users",
+        entity_id=user.id,
+        action="update",
+        field_path="ai_api_key",
+        old_value=None,
+        new_value="<redacted>",
+        ip_address=ip,
+        user_agent=user_agent,
+    )
+    db.commit()
+
+    return {"ok": True, "message": "API key saved"}
+
+
+@router.delete("/settings")
+async def ai_settings_delete(
+    request: Request,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_role("super_admin")),
+) -> dict:
+    """Clear stored Groq API key. Super admin only."""
+    service = get_ai_service()
+    service.clear_api_key()
+
+    ip, user_agent = get_client_context(request)
+    log_action(
+        db,
+        actor_id=user.id,
+        actor_email=user.email,
+        entity_type="users",
+        entity_id=user.id,
+        action="delete",
+        field_path="ai_api_key",
+        old_value="<redacted>",
+        new_value=None,
+        ip_address=ip,
+        user_agent=user_agent,
+    )
+    db.commit()
+
+    return {"ok": True, "message": "API key cleared"}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import type { News, NewsUpdateResponse } from "@/lib/admin/types";
+import { AIAssistButton } from "@/components/admin/AIAssistButton";
 
 const INPUT =
   "w-full rounded border border-ink-100 bg-paper px-3 py-2 text-sm text-ink-900 focus:border-gold-600 focus:outline-none disabled:opacity-60";
@@ -33,10 +34,12 @@ type Status =
 
 interface NewsEditorProps {
   canManage: boolean;
+  disabled?: boolean;
 }
 
 export function NewsEditor({
   canManage,
+  disabled = false,
 }: NewsEditorProps) {
   const [editing, setEditing] = useState<News | null>(null);
   const [draft, setDraft] = useState<News | null>(null);
@@ -112,7 +115,6 @@ export function NewsEditor({
 
   return (
     <div className="space-y-6">
-      {/* Create form */}
       {!editing && canManage ? (
         <>
           <div className="flex items-center justify-between">
@@ -132,24 +134,44 @@ export function NewsEditor({
               <div className="grid gap-4 sm:grid-cols-4">
                 <div>
                   <label className={LABEL}>Title (EN)</label>
-                  <input
-                    className={INPUT}
-                    value={draft.title_en}
-                    onChange={(e) => setDraft({ ...draft, title_en: e.target.value })}
-                    placeholder="Alder launches new project"
-                    required
-                  />
+                  <div className="flex items-center gap-2">
+                    <input
+                      className={INPUT}
+                      value={draft.title_en}
+                      onChange={(e) => setDraft({ ...draft, title_en: e.target.value })}
+                      placeholder="Alder launches new project"
+                      required
+                      disabled={!canManage}
+                    />
+                    <AIAssistButton
+                      contentType="news"
+                      currentText={draft.title_en}
+                      locale="en"
+                      onResult={(result) => setDraft({ ...draft, title_en: result })}
+                      disabled={disabled || !canManage}
+                    />
+                  </div>
                 </div>
                 <div>
                   <label className={LABEL}>Title (AR)</label>
-                  <input
-                    className={INPUT}
-                    dir="rtl"
-                    value={draft.title_ar}
-                    onChange={(e) => setDraft({ ...draft, title_ar: e.target.value })}
-                    placeholder="ألدر تطلق مشروعًا جديدًا"
-                    required
-                  />
+                  <div className="flex items-center gap-2">
+                    <input
+                      className={INPUT}
+                      dir="rtl"
+                      value={draft.title_ar}
+                      onChange={(e) => setDraft({ ...draft, title_ar: e.target.value })}
+                      placeholder="ألدر تطلق مشروعًا جديدًا"
+                      required
+                      disabled={!canManage}
+                    />
+                    <AIAssistButton
+                      contentType="news"
+                      currentText={draft.title_ar}
+                      locale="ar"
+                      onResult={(result) => setDraft({ ...draft, title_ar: result })}
+                      disabled={disabled || !canManage}
+                    />
+                  </div>
                 </div>
                 <div>
                   <label className={LABEL}>Slug</label>
@@ -159,6 +181,7 @@ export function NewsEditor({
                     onChange={(e) => setDraft({ ...draft, slug: e.target.value })}
                     placeholder="alder-launches-new-project"
                     required
+                    disabled={!canManage}
                   />
                 </div>
                 <div className="flex items-end">
@@ -177,26 +200,46 @@ export function NewsEditor({
 
               <div>
                 <label className={LABEL}>Body (EN)</label>
-                <textarea
-                  className={INPUT}
-                  rows={4}
-                  value={draft.body_en}
-                  onChange={(e) => setDraft({ ...draft, body_en: e.target.value })}
-                  placeholder="Write the article body…"
-                  required
-                />
+                <div className="flex items-center gap-2">
+                  <textarea
+                    className={INPUT}
+                    rows={4}
+                    value={draft.body_en}
+                    onChange={(e) => setDraft({ ...draft, body_en: e.target.value })}
+                    placeholder="Write the article body…"
+                    required
+                    disabled={!canManage}
+                  />
+                  <AIAssistButton
+                    contentType="news"
+                    currentText={draft.body_en}
+                    locale="en"
+                    onResult={(result) => setDraft({ ...draft, body_en: result })}
+                    disabled={disabled || !canManage}
+                  />
+                </div>
               </div>
               <div>
                 <label className={LABEL}>Body (AR)</label>
-                <textarea
-                  className={INPUT}
-                  rows={4}
-                  dir="rtl"
-                  value={draft.body_ar}
-                  onChange={(e) => setDraft({ ...draft, body_ar: e.target.value })}
-                  placeholder="اكتب نص المقالة…"
-                  required
-                />
+                <div className="flex items-center gap-2">
+                  <textarea
+                    className={INPUT}
+                    rows={4}
+                    dir="rtl"
+                    value={draft.body_ar}
+                    onChange={(e) => setDraft({ ...draft, body_ar: e.target.value })}
+                    placeholder="اكتب نص المقالة…"
+                    required
+                    disabled={!canManage}
+                  />
+                  <AIAssistButton
+                    contentType="news"
+                    currentText={draft.body_ar}
+                    locale="ar"
+                    onResult={(result) => setDraft({ ...draft, body_ar: result })}
+                    disabled={disabled || !canManage}
+                  />
+                </div>
               </div>
               <div>
                 <label className={LABEL}>Featured image URL</label>
@@ -205,6 +248,7 @@ export function NewsEditor({
                   value={draft.featured_image_url ?? ""}
                   onChange={(e) => setDraft({ ...draft, featured_image_url: e.target.value || null })}
                   placeholder="/media/…"
+                  disabled={!canManage}
                 />
               </div>
 
@@ -266,22 +310,40 @@ export function NewsEditor({
           <div className="grid gap-4 sm:grid-cols-4">
             <div>
               <label className={LABEL}>Title (EN)</label>
-              <input
-                className={INPUT}
-                value={draft?.title_en ?? ""}
-                onChange={(e) => setDraft(draft ? { ...draft, title_en: e.target.value } : null)}
-                disabled={!canManage}
-              />
+              <div className="flex items-center gap-2">
+                <input
+                  className={INPUT}
+                  value={draft?.title_en ?? ""}
+                  onChange={(e) => setDraft(draft ? { ...draft, title_en: e.target.value } : null)}
+                  disabled={!canManage}
+                />
+                <AIAssistButton
+                  contentType="news"
+                  currentText={draft?.title_en ?? ""}
+                  locale="en"
+                  onResult={(result) => setDraft(draft ? { ...draft, title_en: result } : null)}
+                  disabled={disabled || !canManage}
+                />
+              </div>
             </div>
             <div>
               <label className={LABEL}>Title (AR)</label>
-              <input
-                className={INPUT}
-                dir="rtl"
-                value={draft?.title_ar ?? ""}
-                onChange={(e) => setDraft(draft ? { ...draft, title_ar: e.target.value } : null)}
-                disabled={!canManage}
-              />
+              <div className="flex items-center gap-2">
+                <input
+                  className={INPUT}
+                  dir="rtl"
+                  value={draft?.title_ar ?? ""}
+                  onChange={(e) => setDraft(draft ? { ...draft, title_ar: e.target.value } : null)}
+                  disabled={!canManage}
+                />
+                <AIAssistButton
+                  contentType="news"
+                  currentText={draft?.title_ar ?? ""}
+                  locale="ar"
+                  onResult={(result) => setDraft(draft ? { ...draft, title_ar: result } : null)}
+                  disabled={disabled || !canManage}
+                />
+              </div>
             </div>
             <div>
               <label className={LABEL}>Slug</label>
@@ -308,24 +370,42 @@ export function NewsEditor({
 
           <div>
             <label className={LABEL}>Body (EN)</label>
-            <textarea
-              className={INPUT}
-              rows={4}
-              value={draft?.body_en ?? ""}
-              onChange={(e) => setDraft(draft ? { ...draft, body_en: e.target.value } : null)}
-              disabled={!canManage}
-            />
+            <div className="flex items-center gap-2">
+              <textarea
+                className={INPUT}
+                rows={4}
+                value={draft?.body_en ?? ""}
+                onChange={(e) => setDraft(draft ? { ...draft, body_en: e.target.value } : null)}
+                disabled={!canManage}
+              />
+              <AIAssistButton
+                contentType="news"
+                currentText={draft?.body_en ?? ""}
+                locale="en"
+                onResult={(result) => setDraft(draft ? { ...draft, body_en: result } : null)}
+                disabled={disabled || !canManage}
+              />
+            </div>
           </div>
           <div>
             <label className={LABEL}>Body (AR)</label>
-            <textarea
-              className={INPUT}
-              rows={4}
-              dir="rtl"
-              value={draft?.body_ar ?? ""}
-              onChange={(e) => setDraft(draft ? { ...draft, body_ar: e.target.value } : null)}
-              disabled={!canManage}
-            />
+            <div className="flex items-center gap-2">
+              <textarea
+                className={INPUT}
+                rows={4}
+                dir="rtl"
+                value={draft?.body_ar ?? ""}
+                onChange={(e) => setDraft(draft ? { ...draft, body_ar: e.target.value } : null)}
+                disabled={!canManage}
+              />
+              <AIAssistButton
+                contentType="news"
+                currentText={draft?.body_ar ?? ""}
+                locale="ar"
+                onResult={(result) => setDraft(draft ? { ...draft, body_ar: result } : null)}
+                disabled={disabled || !canManage}
+              />
+            </div>
           </div>
           <div>
             <label className={LABEL}>Featured image URL</label>
@@ -368,22 +448,15 @@ export function NewsEditor({
             >
               Delete
             </button>
+            {status.kind === "saved" ? (
+              <p role="status" className="text-sm text-gold-600">{status.message}</p>
+            ) : null}
+            {status.kind === "error" ? (
+              <p role="alert" className="text-sm text-gold-600">{status.message}</p>
+            ) : null}
           </div>
-
-          {status.kind === "saved" ? (
-            <p role="status" className="text-sm text-gold-600">{status.message}</p>
-          ) : null}
-          {status.kind === "error" ? (
-            <p role="alert" className="text-sm text-gold-600">{status.message}</p>
-          ) : null}
         </div>
       ) : null}
-
-      <style jsx>{`
-        textarea[dir="rtl"] {
-          direction: rtl;
-        }
-      `}</style>
     </div>
   );
 }
