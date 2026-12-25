@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import type { Media, MediaUpdateResponse } from "@/lib/admin/types";
 
@@ -17,15 +17,19 @@ type Status =
 interface MediaEditorProps {
   canEdit: boolean;
   canDelete: boolean;
+  /** Pre-select a media item to edit (inline editing from the list page). */
+  initialEditing?: Media | null;
 }
 
 export function MediaEditor({
   canEdit,
   canDelete,
+  initialEditing = null,
 }: MediaEditorProps) {
-  const [editing, setEditing] = useState<Media | null>(null);
+  const [editing, setEditing] = useState<Media | null>(initialEditing);
   const [draft, setDraft] = useState<Media | null>(null);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const uploadInputRef = useRef<HTMLInputElement | null>(null);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -58,6 +62,43 @@ export function MediaEditor({
         kind: "saved",
         message: `Saved ${body.updated_fields.join(", ")}`,
       });
+      window.location.reload();
+    } catch {
+      setStatus({
+        kind: "error",
+        message: "Cannot reach the admin API — is the backend running?",
+      });
+    }
+  }
+
+  async function handleUpload() {
+    if (!canEdit) return;
+    uploadInputRef.current?.click();
+  }
+
+  async function processUploadedFile(file: File) {
+    setStatus({ kind: "saving" });
+    const form = new FormData();
+    form.append("file", file);
+    try {
+      const res = await fetch("/api/v1/uploads", {
+        method: "POST",
+        body: form,
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as {
+          detail?: unknown;
+        } | null;
+        setStatus({
+          kind: "error",
+          message:
+            typeof data?.detail === "string"
+              ? data.detail
+              : "Upload failed",
+        });
+        return;
+      }
+      setStatus({ kind: "saved", message: "Uploaded" });
       window.location.reload();
     } catch {
       setStatus({
@@ -117,13 +158,27 @@ export function MediaEditor({
           {editing ? "Edit media" : "Upload media"}
         </h2>
         {!editing && canEdit ? (
-          <button
-            type="button"
-            disabled={busy || !canEdit}
-            className="rounded border border-ink-100 px-3 py-1.5 text-xs text-ink-700 transition-colors hover:bg-ink-100 disabled:opacity-60"
-          >
-            Upload media
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={handleUpload}
+              disabled={busy || !canEdit}
+              className="rounded border border-ink-100 px-3 py-1.5 text-xs text-ink-700 transition-colors hover:bg-ink-100 disabled:opacity-60"
+            >
+              Upload media
+            </button>
+            <input
+              ref={uploadInputRef}
+              id="media-upload-input"
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) processUploadedFile(file);
+              }}
+            />
+          </>
         ) : null}
       </div>
 

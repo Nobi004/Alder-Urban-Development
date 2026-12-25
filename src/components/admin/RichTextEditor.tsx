@@ -32,7 +32,7 @@ export function RichTextEditor({
 }: RichTextEditorProps) {
 
   const editor = useEditor({
-    extensions: [StarterKit.configure({ document: false }), Link],
+    extensions: [StarterKit, Link],
     editorProps: {
       attributes: {
         class: "prose prose-sm max-w-none focus:outline-none min-h-[200px]",
