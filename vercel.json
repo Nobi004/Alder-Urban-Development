@@ -5,28 +5,6 @@
   "installCommand": "npm ci",
   "framework": "nextjs",
   "regions": ["iad1"],
-  "env": {
-    "NEXT_PUBLIC_SITE_URL": {
-      "value": "https://your-app.vercel.app",
-      "description": "Public origin of the Vercel deployment"
-    },
-    "FASTAPI_URL": {
-      "value": "https://your-api.onrender.com",
-      "description": "Render backend API origin"
-    },
-    "FASTAPI_INTERNAL_URL": {
-      "value": "https://your-api.onrender.com",
-      "description": "Render backend API origin (server-side fetches)"
-    },
-    "REVALIDATE_SECRET": {
-      "value": "change-me",
-      "description": "Must match FastAPI REVALIDATE_SECRET"
-    },
-    "ADMIN_DEV_MODE": {
-      "value": "false",
-      "description": "Set to 'true' to bypass admin login (dev only)"
-    }
-  },
   "headers": [
     {
       "source": "/api/v1/(.*)",
