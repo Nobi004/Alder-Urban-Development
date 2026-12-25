@@ -102,7 +102,7 @@ function BackendUnreachable() {
       <p className="mt-2 max-w-xs text-sm text-ink-500 mx-auto">
         The FastAPI backend is not reachable from this deployment. Set
         FASTAPI_URL and FASTAPI_INTERNAL_URL environment variables to point
-        at your running backend (e.g. on Render), then redeploy.
+        at your running backend, then redeploy.
       </p>
       <div className="mt-6 text-left">
         <p className="text-xs tracking-label text-ink-500 mb-2">Required env vars:</p>
