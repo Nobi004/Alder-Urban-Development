@@ -30,7 +30,7 @@ from .api.routes import (
 from .core.config import DEV_JWT_SECRET, get_settings
 from .db import models  # noqa: F401  — registers tables on Base.metadata
 from .db.base import Base
-from .db.session import engine
+from .db.session import engine, ensure_schema
 from .ops.session import init_stock_db
 
 logging.basicConfig(
@@ -51,6 +51,7 @@ async def lifespan(app: FastAPI):
         # Production schema is managed by bootstrap/migrations, never auto-run.
     else:
         Base.metadata.create_all(bind=engine)
+        ensure_schema()
         init_stock_db()
     yield
 
