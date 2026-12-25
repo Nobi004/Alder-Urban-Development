@@ -20,7 +20,7 @@
 import { cookies } from "next/headers";
 
 import { FASTAPI_INTERNAL, SESSION_COOKIE } from "@/lib/admin/constants";
-import type { ContentBlock, NavItem } from "@/lib/admin/types";
+import type { ContentBlock, NavItem, News } from "@/lib/admin/types";
 
 class RepositoryError extends Error {
   constructor(readonly status: number, message: string) {
@@ -91,4 +91,21 @@ export async function getContentBlocks(
 /** Fetch all published nav items. */
 export async function getNavItems(): Promise<NavItem[]> {
   return repoFetch<NavItem[]>("/nav");
+}
+
+/**
+ * Fetch the public news list, newest first.
+ *
+ * `GET /news` returns every row (drafts included), so drafts are filtered
+ * here — only `status === "published"` may surface on the public site.
+ * Returns an empty list when the backend is unreachable so callers can
+ * fall back to placeholder copy.
+ */
+export async function getPublishedNews(): Promise<News[]> {
+  try {
+    const items = await repoFetch<News[]>("/news");
+    return items.filter((item) => item.status === "published");
+  } catch {
+    return [];
+  }
 }

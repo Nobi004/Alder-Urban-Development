@@ -14,6 +14,34 @@ interface BandProps {
   body: string;
   /** Highlights only — one line per business area. */
   lines?: readonly string[];
+  /** News only — published articles rendered as `data-band-item` cards. */
+  items?: readonly BandItem[];
+}
+
+/** One editorial card in a band (a published news article, by then). */
+export interface BandItem {
+  id: string;
+  title: string;
+  /** Locale-formatted publish date. */
+  date: string;
+  excerpt: string;
+}
+
+/**
+ * Append a `.from()` tween only when the selector matched nodes — GSAP
+ * logs a console warning ("GSAP target … not found") for every empty
+ * target list, and `NewsBand` has no `[data-band-item]` nodes while the
+ * news API is empty.
+ */
+function fromIfPresent(
+  timeline: gsap.core.Timeline,
+  targets: NodeListOf<Element>,
+  vars: gsap.TweenVars,
+  position?: gsap.Position,
+) {
+  if (targets.length > 0) {
+    timeline.from(targets, vars, position);
+  }
 }
 
 /**
@@ -32,6 +60,7 @@ function EditorialBand({
   headlineLines,
   body,
   lines,
+  items,
 }: BandProps) {
   const rootRef = useRef<HTMLElement>(null);
 
@@ -42,39 +71,44 @@ function EditorialBand({
 
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap
-          .timeline({
-            defaults: { ease: "expo.out" },
-            scrollTrigger: { trigger: root, start: "top 78%", once: true },
-          })
-          .from(root.querySelectorAll("[data-band-rule]"), {
-            scaleX: 0,
-            duration: 1,
-          })
-          .from(
-            root.querySelectorAll("[data-band-index]"),
-            { autoAlpha: 0, y: 10, duration: 0.6 },
-            0.05,
-          )
-          .from(
-            root.querySelectorAll("[data-line]"),
-            { yPercent: 118, duration: 0.9, stagger: 0.08 },
-            0.15,
-          )
-          .from(
-            root.querySelectorAll("[data-band-body]"),
-            { autoAlpha: 0, y: 16, duration: 0.8 },
-            0.3,
-          )
-          .from(
-            root.querySelectorAll("[data-band-item]"),
-            { autoAlpha: 0, y: 18, duration: 0.7, stagger: 0.06 },
-            0.4,
-          );
+        const tl = gsap.timeline({
+          defaults: { ease: "expo.out" },
+          scrollTrigger: { trigger: root, start: "top 78%", once: true },
+        });
+        fromIfPresent(tl, root.querySelectorAll("[data-band-rule]"), {
+          scaleX: 0,
+          duration: 1,
+        });
+        fromIfPresent(
+          tl,
+          root.querySelectorAll("[data-band-index]"),
+          { autoAlpha: 0, y: 10, duration: 0.6 },
+          0.05,
+        );
+        fromIfPresent(
+          tl,
+          root.querySelectorAll("[data-line]"),
+          { yPercent: 118, duration: 0.9, stagger: 0.08 },
+          0.15,
+        );
+        fromIfPresent(
+          tl,
+          root.querySelectorAll("[data-band-body]"),
+          { autoAlpha: 0, y: 16, duration: 0.8 },
+          0.3,
+        );
+        fromIfPresent(
+          tl,
+          root.querySelectorAll("[data-band-item]"),
+          { autoAlpha: 0, y: 18, duration: 0.7, stagger: 0.06 },
+          0.4,
+        );
       });
     },
     { scope: rootRef },
   );
+
+  const hasItems = Boolean(items && items.length > 0);
 
   return (
     <section
@@ -109,14 +143,41 @@ function EditorialBand({
           </div>
 
           <div className="lg:col-span-5 lg:col-start-8">
-            <p
-              data-band-body
-              className="text-sm leading-relaxed text-paper/60 md:text-[0.95rem]"
-            >
-              {body}
-            </p>
+            {/* Placeholder copy only while there is nothing published to
+                show — the reserved-space wording would read as a bug next
+                to real articles. */}
+            {!hasItems && (
+              <p
+                data-band-body
+                className="text-sm leading-relaxed text-paper/60 md:text-[0.95rem]"
+              >
+                {body}
+              </p>
+            )}
           </div>
         </div>
+
+        {hasItems && (
+          <ul className="mt-10 grid gap-px border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+            {items?.map((item) => (
+              <li
+                key={item.id}
+                data-band-item
+                className="bg-ink-950 p-5 md:p-6"
+              >
+                <p className="text-[0.68rem] tracking-[0.18em] text-gold-400 uppercase tabular-nums rtl:tracking-normal">
+                  {item.date}
+                </p>
+                <h3 className="mt-3 font-display text-lg leading-snug text-paper">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-paper/60">
+                  {item.excerpt}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
 
         {lines && lines.length > 0 && (
           <ul className="mt-10 grid gap-px border border-white/10 bg-white/10 sm:grid-cols-3">
@@ -176,26 +237,27 @@ export function ContactClosing({
 
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap
-          .timeline({
-            defaults: { ease: "expo.out" },
-            scrollTrigger: { trigger: root, start: "top 72%", once: true },
-          })
-          .from(root.querySelectorAll("[data-line]"), {
-            yPercent: 118,
-            duration: 1.05,
-            stagger: 0.1,
-          })
-          .from(
-            root.querySelectorAll("[data-contact-body]"),
-            { autoAlpha: 0, y: 18, duration: 0.9 },
-            0.3,
-          )
-          .from(
-            root.querySelectorAll("[data-contact-note]"),
-            { autoAlpha: 0, y: 14, duration: 0.8 },
-            0.45,
-          );
+        const tl = gsap.timeline({
+          defaults: { ease: "expo.out" },
+          scrollTrigger: { trigger: root, start: "top 72%", once: true },
+        });
+        fromIfPresent(
+          tl,
+          root.querySelectorAll("[data-line]"),
+          { yPercent: 118, duration: 1.05, stagger: 0.1 },
+        );
+        fromIfPresent(
+          tl,
+          root.querySelectorAll("[data-contact-body]"),
+          { autoAlpha: 0, y: 18, duration: 0.9 },
+          0.3,
+        );
+        fromIfPresent(
+          tl,
+          root.querySelectorAll("[data-contact-note]"),
+          { autoAlpha: 0, y: 14, duration: 0.8 },
+          0.45,
+        );
       });
     },
     { scope: rootRef },

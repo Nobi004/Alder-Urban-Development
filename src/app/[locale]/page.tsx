@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 
 import { getContentPage } from "@/lib/api/pageResolver";
+import { getPublishedNews } from "@/lib/api/repository";
+import type { BandItem } from "@/components/sections/HomeBands";
 import { HomeHero } from "@/components/sections/HomeHero";
 import { CorporateIntro } from "@/components/sections/CorporateIntro";
 import { HomeScenes } from "@/components/sections/HomeScenes";
@@ -12,6 +14,30 @@ import {
 
 export const instant = false;
 
+/** Most articles the band shows — beyond that the list gets noisy. */
+const MAX_NEWS = 6;
+
+/** Locale-formatted publish date (`12 Mar 2026` / `١٢ مارس ٢٠٢٦`). */
+function formatNewsDate(iso: string | null, locale: string): string {
+  if (!iso) return "";
+  try {
+    return new Intl.DateTimeFormat(locale === "ar" ? "ar" : "en", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    }).format(new Date(iso));
+  } catch {
+    return "";
+  }
+}
+
+/** One-line teaser for the news card. */
+function excerptOf(body: string, max = 160): string {
+  const clean = body.trim().replace(/\s+/g, " ");
+  if (clean.length <= max) return clean;
+  return `${clean.slice(0, max).trimEnd()}…`;
+}
+
 /**
  * Homepage = hero + corporate intro + the three cinematic sector scenes +
  * two slim editorial bands + the cinematic closing.
@@ -22,7 +48,8 @@ export const instant = false;
  * so the next server render picks up the change.
  *
  * The bands (highlights → news → contact) still use translation messages
- * for now — they can be migrated to content blocks in a later phase.
+ * for their headline/body copy — the news band additionally renders the
+ * published articles from `GET /api/v1/news` when any exist.
  */
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
@@ -36,6 +63,25 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     content = await getContentPage(locale);
   } catch {
     content = { hero: null, intro: null, sectorScenes: {} };
+  }
+
+  // Published news for the `#news` band. Unreachable backend or an empty
+  // list → `newsItems` stays empty and the band renders its placeholder.
+  let newsItems: BandItem[] = [];
+  try {
+    newsItems = (await getPublishedNews())
+      .slice(0, MAX_NEWS)
+      .map((article, index) => ({
+        id: article.id || String(index),
+        title: (locale === "ar" ? article.title_ar : article.title_en).trim(),
+        date: formatNewsDate(article.published_at, locale),
+        excerpt: excerptOf(
+          locale === "ar" ? article.body_ar : article.body_en,
+        ),
+      }))
+      .filter((item) => item.title !== "");
+  } catch {
+    newsItems = [];
   }
 
   const bandProps = (id: string) => ({
@@ -64,7 +110,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             ]}
           />
         ) : id === "news" ? (
-          <NewsBand key={id} {...bandProps(id)} />
+          <NewsBand key={id} {...bandProps(id)} items={newsItems} />
         ) : (
           <ContactClosing
             key={id}
