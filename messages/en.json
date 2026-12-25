@@ -161,5 +161,11 @@
   "Footer": {
     "rights": "© {year} Alder Urban Development. All rights reserved.",
     "sectors": "Food Supply Chain · Hospitality · Fuel Stations"
+  },
+  "NotFound": {
+    "code": "404",
+    "title": "Page not found",
+    "message": "The page you are looking for doesn’t exist, was moved, or is no longer available.",
+    "homeLink": "Back to home"
   }
 }
