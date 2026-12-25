@@ -45,6 +45,9 @@ backend/*.db
 # vercel
 .vercel
 
+# evidence
+/evidence/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
