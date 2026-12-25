@@ -1,6 +1,6 @@
 # Admin Panel Architecture — FastAPI + Next.js
 
-> **Status:** approved (decision record below) · **Host:** Hostinger VPS
+> **Status:** approved (decision record below) · **Host:** Vercel (frontend) now; VPS later (see `docs/decisions.md`)
 > **Supersedes:** the Server-Actions-in-Next.js admin sketch discussed earlier;
 > `docs/vercel-cicd.md` remains valid only for the public site's quality gate.
 
@@ -13,15 +13,18 @@
 | Backend language | **Python 3.11 / FastAPI** | Future AI integration (Anthropic/OpenAI SDKs, RAG, pgvector) and stock/ops modules live naturally in Python. Chosen by stakeholder 2026-02. |
 | Public site | **Next.js 16 (unchanged)** | SEO-critical SSR/ISR, EN/AR routing, GSAP motion, design tokens — all built. Python does not improve any of it. |
 | Admin UI | **Inside the Next.js repo** (`/admin`) | One deploy, shared design system, same-origin cookies, no second frontend build. The admin is a *client* of the FastAPI API. |
-| Database | **PostgreSQL 16** on the VPS (SQLite for dev/tests) | One engine for content **and** future pgvector embeddings. |
+| Database | **PostgreSQL 16** in production (SQLite for dev/tests) | One engine for content **and** future pgvector embeddings. |
 | Auth | **JWT (HS256) in an httpOnly cookie**, issued by FastAPI | Same-origin via the `/api/v1` proxy — no CORS in the browser, no second auth system. |
-| Hosting | **Hostinger VPS** + nginx + PM2 (Next) + systemd/uvicorn (FastAPI) | See §11. |
+| Hosting | **Vercel** for the frontend now; a **VPS** (not yet bought) later | See §12 and `docs/decisions.md`. |
 
 Rejected alternatives: Django + Django Admin (faster to ship, less control over
 the bilingual admin UI), Next.js monolith with Python added later (retrofit
 risk once AI/stock arrive), headless CMS (vendor lock-in, no stock/AI module).
 
 ## 2. Topology
+
+The diagram shows the planned single-VPS layout. Today Vercel serves the
+frontend (see §12).
 
 ```
                        ┌──────────────────────────────────────────────┐
@@ -31,7 +34,7 @@ risk once AI/stock arrive), headless CMS (vendor lock-in, no stock/AI module).
                        └──────────────────────────────────────────────┘
                                   │                      │
                                   ▼                      ▼
-                          FastAPI (uvicorn)        Next.js (PM2)
+                          FastAPI (uvicorn)        Next.js
                           /api/v1/auth             public site /[locale]
                           /api/v1/settings         /admin shell + UI
                           /api/v1/audit            /api/revalidate (webhook)
@@ -44,7 +47,7 @@ risk once AI/stock arrive), headless CMS (vendor lock-in, no stock/AI module).
 
 **Development:** the browser talks to `http://localhost:3000/api/v1/*` in both
 cases — `next.config.ts` rewrites that prefix to `FASTAPI_URL`
-(default `http://127.0.0.1:8000`). Production nginx can serve `/api/v1/*`
+(default `http://127.0.0.1:8000`). A future nginx can serve `/api/v1/*`
 directly; the rewrite stays as a working fallback, so **one code path in the
 browser regardless of environment**. The server-side admin fetches bypass the
 proxy and call `FASTAPI_INTERNAL_URL` directly, forwarding the session cookie.
@@ -271,7 +274,7 @@ loop is built and testable now.
 | Var | Default | Purpose |
 | --- | --- | --- |
 | `ENVIRONMENT` | `development` | `production` enables the JWT-secret guard |
-| `DATABASE_URL` | `sqlite:///./alder_dev.db` | prod: `postgresql+psycopg://…`; Render: `sqlite:///./alder_dev.db` |
+| `DATABASE_URL` | `sqlite:///./alder_dev.db` | prod: `postgresql+psycopg://…` |
 | `JWT_SECRET` | dev placeholder | **must** be set in production |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `480` | session length |
 | `COOKIE_SECURE` | `false` | `true` behind HTTPS |
@@ -296,44 +299,35 @@ npm install
 npm run dev                                        # http://localhost:3000/admin
 ```
 
-## 12. Deployment — Render (backend) + Vercel (frontend)
+## 12. Deployment — Vercel (frontend), VPS later
 
-Backend and frontend deploy separately. The frontend proxies `/api/v1/*` to
-the Render backend; the backend calls the Next.js `/api/revalidate` webhook
-to purge cached pages after content changes.
-
-### Backend on Render
-
-1. Create a new **Web Service** on Render, connect this repo.
-2. Runtime: **Python 3**, Build command:
-   `pip install -r backend/requirements.txt`
-   Start command: `cd backend && python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-3. Add a **PostgreSQL** database (or use SQLite with ephemeral disk — data
-   resets on redeploy).
-4. Set environment variables (match `backend/.env.example`):
-   - `ENVIRONMENT=production`
-   - `DATABASE_URL` (from Render DB, or `sqlite:///./alder_dev.db`)
-   - `JWT_SECRET` (generate: `openssl rand -base64 48`)
-   - `COOKIE_SECURE=true`
-   - `NEXT_REVALIDATE_URL=https://your-frontend.vercel.app/api/revalidate`
-   - `REVALIDATE_SECRET` (match Next.js side)
-   - `CORS_ORIGINS=https://your-frontend.vercel.app`
-   - `DOCS_ENABLED=false`
+The frontend deploys to Vercel. A VPS for production will be bought later
+(see `docs/decisions.md`). Where the backend runs until then is **TBD**: it
+is not recorded in this repository.
 
 ### Frontend on Vercel
 
 1. Connect this repo to Vercel. Framework preset: Next.js.
 2. Build command: `npm run build` (auto-detected).
-3. Set environment variables (match `root .env.example`):
-   - `NEXT_PUBLIC_SITE_URL=https://your-frontend.vercel.app`
-   - `FASTAPI_URL=https://your-backend.onrender.com`
-   - `FASTAPI_INTERNAL_URL=https://your-backend.onrender.com`
-   - `REVALIDATE_SECRET` (match backend side)
-   - `ADMIN_DEV_MODE=false`
+3. Set environment variables in the Vercel project settings (names as in the
+   root `.env.example`):
+   - `NEXT_PUBLIC_SITE_URL` — the public origin of the site
+   - `FASTAPI_URL` — the backend origin
+   - `FASTAPI_INTERNAL_URL` — the backend origin
+   - `REVALIDATE_SECRET` — must match the backend
 
 4. The `/api/v1/*` rewrite in `next.config.ts` forwards browser requests to
-   the Render backend. The `alder_session` cookie is set same-origin on the
-   Vercel domain, so auth works across domains.
+   `FASTAPI_URL`, so the `alder_session` cookie stays same-origin.
+
+### Backend requirements (any host)
+
+- Start from `backend/`: `python -m uvicorn app.main:app`
+- Set the variables in `backend/.env.example`. In production:
+  `ENVIRONMENT=production`, a real `JWT_SECRET`, `COOKIE_SECURE=true`,
+  `DOCS_ENABLED=false`, and `NEXT_REVALIDATE_URL` pointing at the frontend's
+  `/api/revalidate`.
+- Create the schema with `python -m app.db.bootstrap init`; production startup
+  does not create tables for the main database.
 
 ### Fallback behaviour
 
@@ -344,20 +338,14 @@ to purge cached pages after content changes.
 
 ### Files
 
-- `render.yaml` — Render service definition (optional one-click deploy)
 - `vercel.json` — Vercel build configuration
 - `backend/.env.example` — backend env template
 - `.env.example` — frontend env template
-- `deploy/` — Oracle Cloud deployment files (kept for reference, not used
-  for Render/Vercel)
+- `deploy/` — nginx, systemd and env templates kept for the future VPS. Not
+  used by Vercel, not tested; known problems are in `docs/decisions.md`
 
-CI (`.github/workflows/ci.yml`) runs the quality gate **and** `backend/ pytest`
-on every push; deploy to Render/Vercel is via their respective Git
-integrations or CLI.
-
-
-on every push; deploy is a separate SSH/rsync step on `main` (still to be
-wired — see phases).
+CI (`.github/workflows/ci.yml`) runs the frontend quality gate and the backend
+tests on pushes to `main` and on pull requests.
 
 ## 13. Phases
 
@@ -370,7 +358,7 @@ wired — see phases).
 | **B5 — delivered** | Public site reads from API: repository layer fetches content blocks + nav from FastAPI; homepage (`/[locale]`) renders API content; draft/published status respected; revalidation webhook busts both locales on publish | `pytest` 89/89, quality gate green, build green, verify 19/19 |
 | **B6 — delivered** | News / careers / contact / legal modules: news CRUD with slug + publish lifecycle, careers CRUD, contact singleton, legal pages (privacy/terms) with page_type; RBAC scopes `news`/`careers`/`contact`/`legal`; admin UI at `/admin/news`, `/admin/careers`, `/admin/contact`, `/admin/legal` | `pytest` 89/89, quality gate green |
 | **B7 — delivered** | Content versions + rollback UI; audit export | any version restorable |
-| **B8 — delivered** | Deployment pipeline: FastAPI on Render + Next.js on Vercel; render.yaml + vercel.json; fallback demo content when backend unreachable; admin maintenance screen when backend missing | production site live behind HTTPS |
+| **B8 — delivered** | Deployment pipeline: Next.js on Vercel (`vercel.json`); fallback demo content when backend unreachable; admin maintenance screen when backend missing. The other hosting setups were later removed (`docs/decisions.md`) | production site live behind HTTPS |
 | B9 | AI module (Python): content assist + EN/AR QA; stock module (`alder_ops` DB) | stakeholder demo |
 
 ## 14. Quality gates
