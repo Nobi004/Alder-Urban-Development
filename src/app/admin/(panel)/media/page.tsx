@@ -15,7 +15,12 @@ export const metadata = { title: "Media library" };
  * Server component: lists media assets (newest first) and hands the
  * edit/delete actions to a client component.
  */
-export default async function MediaPage() {
+export default async function MediaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ edit?: string | string[] }>;
+}) {
+  const { edit } = await searchParams;
   const user = await getCurrentAdmin();
   if (!user) return <SessionExpired />;
 
@@ -29,6 +34,9 @@ export default async function MediaPage() {
         ? e.message
         : "Could not load media library — is the backend running?";
   }
+
+  // `?edit=<id>` opens that row in the editor; the key remounts it per row.
+  const editing = media.find((row) => row.id === edit) ?? null;
 
   return (
     <div className="space-y-6">
@@ -47,6 +55,8 @@ export default async function MediaPage() {
       ) : null}
 
       <MediaEditor
+        key={editing?.id ?? "new"}
+        initialEditing={editing}
         canEdit={user.role !== "viewer"}
         canDelete={
           user.role === "super_admin" || user.role === "editor"
@@ -108,7 +118,7 @@ export default async function MediaPage() {
                 </td>
                 <td className="px-4 py-2.5 text-right">
                   <Link
-                    href={`/admin/media/${m.id}`}
+                    href={`/admin/media?edit=${m.id}`}
                     className="text-gold-600 text-xs hover:underline"
                   >
                     Edit

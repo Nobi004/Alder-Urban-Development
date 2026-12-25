@@ -23,7 +23,13 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from ..deps import get_client_context, require_role, require_scope
+from ..deps import (
+    can_view_drafts,
+    ensure_can_publish,
+    get_client_context,
+    require_role,
+    require_scope,
+)
 from ..schemas import (
     ContentBlockCreate,
     ContentBlockOut,
@@ -126,8 +132,11 @@ def list_content(
     locale: Locale | None = None,
     status: str | None = None,
     entity_id: str | None = None,
+    drafts: bool = Depends(can_view_drafts("content_blocks")),
 ) -> list[ContentBlockOut]:
     query = select(ContentBlock)
+    if not drafts:
+        query = query.where(ContentBlock.status == "published")
     if block_type:
         query = query.where(ContentBlock.block_type == block_type)
     if locale:
@@ -157,6 +166,8 @@ def create_content(
 ) -> ContentBlockOut:
     _assert_scope_free(db, payload.block_type, payload.entity_id, payload.locale, None)
 
+    if payload.status == "published":
+        ensure_can_publish(db, user, "content_blocks")
     row = ContentBlock(**payload.model_dump())
     row.updated_by = user.id
     if row.status == "published":
@@ -204,6 +215,8 @@ def update_content(
 
     if not changes:
         return ContentBlockUpdateResponse(block=_out(row), updated_fields=[])
+    if changes.get("status", row.status) != row.status:
+        ensure_can_publish(db, user, "content_blocks")
 
     # --- snapshot previous state as a version before mutating -------------
     _snapshot_version(db, row, user)
@@ -332,6 +345,9 @@ def restore_version(
     )
     if version is None:
         raise HTTPException(status_code=404, detail="Version not found")
+
+    if version.status != row.status:
+        ensure_can_publish(db, user, "content_blocks")
 
     # Snapshot the current state before overwriting (so it's recoverable).
     _snapshot_version(db, row, user)

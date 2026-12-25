@@ -14,7 +14,12 @@ export const metadata = { title: "News" };
  * Server component: lists news articles (newest first) and hands the
  * create/edit form to a client component.
  */
-export default async function NewsPage() {
+export default async function NewsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ edit?: string | string[] }>;
+}) {
+  const { edit } = await searchParams;
   const user = await getCurrentAdmin();
   if (!user) return <SessionExpired />;
 
@@ -28,6 +33,9 @@ export default async function NewsPage() {
         ? e.message
         : "Could not load news — is the backend running?";
   }
+
+  // `?edit=<id>` opens that row in the editor; the key remounts it per row.
+  const editing = news.find((row) => row.id === edit) ?? null;
 
   return (
     <div className="space-y-6">
@@ -45,7 +53,11 @@ export default async function NewsPage() {
         </p>
       ) : null}
 
-      <NewsEditor canManage={user.role !== "viewer"} />
+      <NewsEditor
+        key={editing?.id ?? "new"}
+        initialEditing={editing}
+        canManage={user.role !== "viewer"}
+      />
 
       <h2 className="font-display text-2xl text-ink-950">All news</h2>
       <div className="overflow-x-auto rounded-lg border border-ink-100 bg-white">
@@ -87,7 +99,7 @@ export default async function NewsPage() {
                 </td>
                 <td className="px-4 py-2.5 text-right">
                   <Link
-                    href={`/admin/news/${n.id}`}
+                    href={`/admin/news?edit=${n.id}`}
                     className="text-gold-600 text-xs hover:underline"
                   >
                     Edit

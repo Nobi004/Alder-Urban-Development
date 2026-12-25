@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 
 import type {
   ContentBlock,
@@ -12,6 +13,7 @@ import { VersionsPanel } from "@/components/admin/VersionsPanel";
 
 const INPUT =
   "w-full rounded border border-ink-100 bg-paper px-3 py-2 text-sm text-ink-900 focus:border-gold-600 focus:outline-none disabled:opacity-60";
+const LIST_PATH = "/admin/content";
 const LABEL = "mb-1 block text-xs font-medium tracking-label text-ink-500";
 
 const LOCALES = ["en", "ar"] as const;
@@ -38,16 +40,71 @@ type Status =
   | { kind: "error"; message: string };
 
 interface BlockEditorProps {
+  /** Row to open for editing (from `?edit=<id>` on the list page). */
+  initialEditing?: ContentBlock | null;
   canEdit: boolean;
   canPublish: boolean;
+}
+
+/**
+ * Raw JSON editor for structured blocks (hero, intro, sector scenes). Their
+ * named fields are what the public site reads; the rich-text editor would
+ * replace them with an empty document.
+ */
+function JsonField({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: Record<string, unknown>;
+  onChange: (value: Record<string, unknown>) => void;
+  disabled: boolean;
+}) {
+  const [text, setText] = useState(() => JSON.stringify(value, null, 2));
+
+  function handleChange(event: ChangeEvent<HTMLTextAreaElement>) {
+    const next = event.target.value;
+    setText(next);
+    try {
+      const parsed: unknown = JSON.parse(next);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        event.target.setCustomValidity("");
+        onChange(parsed as Record<string, unknown>);
+        return;
+      }
+    } catch {
+      // Reported through the field's validity below.
+    }
+    // Blocks the form submit until the text is a JSON object again.
+    event.target.setCustomValidity("Enter a valid JSON object");
+  }
+
+  return (
+    <>
+      <label className={LABEL} htmlFor="block-json">
+        Fields (JSON)
+      </label>
+      <textarea
+        id="block-json"
+        className={`${INPUT} font-mono`}
+        rows={14}
+        value={text}
+        onChange={handleChange}
+        disabled={disabled}
+        spellCheck={false}
+      />
+    </>
+  );
 }
 
 export function BlockEditor({
   canEdit,
   canPublish,
+  initialEditing = null,
 }: BlockEditorProps) {
-  const [editing, setEditing] = useState<ContentBlock | null>(null);
-  const [draft, setDraft] = useState<ContentBlock | null>(null);
+  const [editing, setEditing] = useState<ContentBlock | null>(initialEditing);
+  const [draft, setDraft] = useState<ContentBlock | null>(initialEditing);
+  const router = useRouter();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
   function startCreate() {
@@ -70,7 +127,8 @@ export function BlockEditor({
             locale: draft.locale,
             entity_id: draft.entity_id,
             content: draft.content,
-            status: canPublish ? draft.status : "draft",
+            // Left out when the role cannot publish, so saving never unpublishes.
+            ...(canPublish ? { status: draft.status } : {}),
           }),
         },
       );
@@ -87,12 +145,13 @@ export function BlockEditor({
         });
         return;
       }
-      const body = (await res.json()) as ContentBlockUpdateResponse;
-      setStatus({
-        kind: "saved",
-        message: `Saved ${body.updated_fields.join(", ")}`,
-      });
-      window.location.reload();
+      // POST returns the bare row; only PUT reports `updated_fields`.
+      let message = "Created";
+      if (draft.id) {
+        const body = (await res.json()) as ContentBlockUpdateResponse;
+        message = `Saved ${body.updated_fields.join(", ")}`;
+      }
+      done(message);
     } catch {
       setStatus({
         kind: "error",
@@ -101,11 +160,28 @@ export function BlockEditor({
     }
   }
 
+  /** Close the form. Leaves `?edit` too, so the same row can be reopened. */
+  function close() {
+    setDraft(null);
+    setEditing(null);
+    setStatus({ kind: "idle" });
+    if (initialEditing) router.push(LIST_PATH);
+  }
+
+  /** After a successful write: close the form and refetch the list. */
+  function done(message: string) {
+    close();
+    setStatus({ kind: "saved", message });
+    router.refresh();
+  }
+
   const busy = status.kind === "saving";
-  const imageValue =
-    draft && typeof draft.content === "object" && draft.content !== null
-      ? (draft.content as Record<string, unknown>).image
-      : null;
+  // The image sits beside the rich-text document, which the editor would drop.
+  const { image: imageValue, ...body } = (draft?.content ?? {}) as Record<
+    string,
+    unknown
+  >;
+  const isRichText = body.type === "doc";
 
   return (
     <div className="rounded-lg border border-ink-100 bg-white p-6 space-y-6">
@@ -191,21 +267,45 @@ export function BlockEditor({
             ) : (
               <div className="flex items-end">
                 <span className="text-xs text-ink-500">
-                  Status: draft (publish needs editor+)
+                  Status: {draft.status} (publish needs editor+)
                 </span>
               </div>
             )}
           </div>
 
           <div>
-            <label className={LABEL}>Body (rich text)</label>
-            <RichTextEditor
-              value={draft.content}
-              onChange={(content) =>
-                setDraft({ ...draft, content })
-              }
-              placeholder="Write the block body…"
-            />
+            {isRichText ? (
+              <>
+                <label className={LABEL}>Body (rich text)</label>
+                <RichTextEditor
+                  value={body}
+                  onChange={(content) =>
+                    setDraft({
+                      ...draft,
+                      content: {
+                        ...(content as Record<string, unknown>),
+                        ...(imageValue ? { image: imageValue } : {}),
+                      },
+                    })
+                  }
+                  placeholder="Write the block body…"
+                />
+              </>
+            ) : (
+              <JsonField
+                value={body}
+                onChange={(content) =>
+                  setDraft({
+                    ...draft,
+                    content: {
+                      ...content,
+                      ...(imageValue ? { image: imageValue } : {}),
+                    },
+                  })
+                }
+                disabled={!canEdit}
+              />
+            )}
           </div>
 
           <div>
@@ -240,10 +340,7 @@ export function BlockEditor({
             </button>
             <button
               type="button"
-              onClick={() => {
-                setDraft(null);
-                setEditing(null);
-              }}
+              onClick={close}
               className="rounded border border-ink-100 px-4 py-2 text-sm text-ink-700 hover:bg-ink-50"
             >
               Cancel
@@ -266,11 +363,7 @@ export function BlockEditor({
       {editing && canEdit && draft?.id ? (
         <VersionsPanel
           blockId={editing.id}
-          onRestored={() => {
-            setEditing(null);
-            setDraft(null);
-            window.location.reload();
-          }}
+          onRestored={() => done("Version restored")}
           canManage={canEdit}
         />
       ) : null}

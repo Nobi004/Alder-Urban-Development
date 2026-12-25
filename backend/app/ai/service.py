@@ -37,22 +37,23 @@ class AIService:
         return self._client is not None and self._client.is_configured()
 
     def set_api_key(self, api_key: str, db: Session) -> None:
-        """Store the Groq API key encrypted at rest in site_settings."""
+        """Store the Groq API key encrypted at rest in site_settings.
+
+        The caller commits, so the change and its audit row land together.
+        """
         encrypted = encrypt_api_key(api_key)
         row = db.query(SiteSetting).first()
         if row is None:
             row = SiteSetting()
             db.add(row)
         row.ai_api_key_encrypted = encrypted
-        db.commit()
         self._client = GroqClient(api_key)
 
     def clear_api_key(self, db: Session) -> None:
-        """Remove the stored API key."""
+        """Remove the stored API key. The caller commits."""
         row = db.query(SiteSetting).first()
         if row is not None:
             row.ai_api_key_encrypted = None
-            db.commit()
         self._client = None
 
     def assist_content(
