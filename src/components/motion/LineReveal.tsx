@@ -1,4 +1,5 @@
 import type { ElementType, HTMLAttributes } from "react";
+import { cn } from "@/lib/utils/cn";
 
 interface LineRevealProps extends HTMLAttributes<HTMLElement> {
   /** One entry per authored line — line breaks are decided by the copy, never measured at runtime. */
@@ -27,7 +28,7 @@ export function LineReveal({
   ...rest
 }: LineRevealProps) {
   return (
-    <Tag className={className} {...rest}>
+    <Tag className={cn("wrap-break-word", className)} {...rest}>
       {lines.map((line, index) => (
         <span
           key={index}

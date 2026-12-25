@@ -1,16 +1,18 @@
 import { getTranslations } from "next-intl/server";
 
+import { GoldThread } from "@/components/motion/GoldThread";
+import { sceneMedia } from "@/lib/config/site";
 import { getContentPage } from "@/lib/api/pageResolver";
 import { getPublishedNews } from "@/lib/api/repository";
-import type { BandItem } from "@/components/sections/HomeBands";
+import type { BandItem } from "@/components/sections/bands/EditorialBand";
+import { JourneyFilm, type JourneyShot } from "@/components/journey/JourneyFilm";
 import { HomeHero } from "@/components/sections/HomeHero";
+import { SectorRibbon } from "@/components/sections/SectorRibbon";
 import { CorporateIntro } from "@/components/sections/CorporateIntro";
 import { HomeScenes } from "@/components/sections/HomeScenes";
-import {
-  HighlightsBand,
-  NewsBand,
-  ContactClosing,
-} from "@/components/sections/HomeBands";
+import { HighlightsBand } from "@/components/sections/bands/HighlightsBand";
+import { NewsBand } from "@/components/sections/bands/NewsBand";
+import { ContactClosing } from "@/components/sections/bands/ContactClosing";
 
 export const instant = false;
 
@@ -39,7 +41,7 @@ function excerptOf(body: string, max = 160): string {
 }
 
 /**
- * Homepage = hero + corporate intro + the three cinematic sector scenes +
+ * Homepage = hero + corporate intro + the 3D film + the three cinematic sector scenes +
  * two slim editorial bands + the cinematic closing.
  *
  * Content now comes from the FastAPI backend via `getContentPage` (which
@@ -54,6 +56,9 @@ function excerptOf(body: string, max = 160): string {
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Home" });
+  const nav = await getTranslations({ locale, namespace: "Nav" });
+  const journey = await getTranslations({ locale, namespace: "Journey" });
+  const demo = await getTranslations({ locale, namespace: "Demo" });
 
   // Fetch content from FastAPI; fall back to empty content (translations
   // provide the demo copy) when the backend is unreachable so the public
@@ -94,8 +99,19 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   return (
     <>
       <HomeHero hero={content.hero} />
+      <SectorRibbon />
       <CorporateIntro intro={content.intro} />
+      <GoldThread />
+      <JourneyFilm
+        id="journey"
+        title={journey("title")}
+        demoLabel={demo("label")}
+        skip={{ label: journey("skip"), href: "#food-supply-chain" }}
+        shots={journey.raw("shots") as JourneyShot[]}
+      />
+      <GoldThread />
       <HomeScenes scenes={content.sectorScenes} />
+      <GoldThread />
 
       {/* Registry order for the tail: highlights → news → contact. */}
       {["highlights", "news", "contact"].map((id) =>
@@ -103,10 +119,25 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <HighlightsBand
             key={id}
             {...bandProps(id)}
-            lines={[
-              t("highlights.foodLine"),
-              t("highlights.hospitalityLine"),
-              t("highlights.fuelLine"),
+            panels={[
+              {
+                id: "food",
+                title: nav("foodSupplyChain"),
+                text: t("highlights.foodLine"),
+                image: sceneMedia.food.poster,
+              },
+              {
+                id: "hospitality",
+                title: nav("hospitality"),
+                text: t("highlights.hospitalityLine"),
+                image: sceneMedia.hospitality.poster,
+              },
+              {
+                id: "fuel",
+                title: nav("fuelStations"),
+                text: t("highlights.fuelLine"),
+                image: sceneMedia.fuel.poster,
+              },
             ]}
           />
         ) : id === "news" ? (

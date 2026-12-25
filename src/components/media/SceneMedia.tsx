@@ -44,6 +44,9 @@ export function SceneMedia({
 
     let assigned = false;
 
+    // `MotionPause` marks the section when the visitor stops the footage.
+    const isPaused = () => video.closest("[data-motion-paused]") !== null;
+
     const inCentreBand = () => {
       const rect = video.getBoundingClientRect();
       const mid = window.innerHeight / 2;
@@ -63,7 +66,7 @@ export function SceneMedia({
           else video.src = src;
           video.load();
           // A deep link may already sit inside the centre band.
-          if (inCentreBand()) void video.play().catch(() => undefined);
+          if (inCentreBand() && !isPaused()) void video.play().catch(() => undefined);
           near.disconnect();
         }
       },
@@ -76,7 +79,7 @@ export function SceneMedia({
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            if (assigned) void video.play().catch(() => undefined);
+            if (assigned && !isPaused()) void video.play().catch(() => undefined);
           } else {
             video.pause();
           }

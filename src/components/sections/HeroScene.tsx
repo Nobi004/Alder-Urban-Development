@@ -1,11 +1,13 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
-import { gsap, ScrollTrigger } from "@/lib/motion/gsap";
-import { useScopedGsap } from "@/lib/motion/useScopedGsap";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 import { Container } from "@/components/layout/Container";
-import { LineReveal } from "@/components/motion/LineReveal";
+import { MotionPause } from "@/components/media/MotionPause";
+import { Magnetic } from "@/components/motion/Magnetic";
+import { PointerGlow } from "@/components/motion/PointerGlow";
+import { SplitReveal } from "@/components/motion/SplitReveal";
 import { ScrollIndicator } from "@/components/ui/ScrollIndicator";
+import { useHeroExit } from "./hero/useHeroExit";
 
 interface HeroSceneProps {
   eyebrow: string;
@@ -17,33 +19,21 @@ interface HeroSceneProps {
   media: ReactNode;
 }
 
+/** Start time of one piece of supporting copy; read by `.motion-fade`. */
+const delay = (seconds: number) =>
+  ({ "--motion-delay": `${seconds}s` }) as CSSProperties;
+
 /**
- * Cinematic hero + the first ScrollTrigger sequence in the codebase.
+ * Cinematic hero.
  *
- * Motion contract
- * ---------------
- * 1. **Entrance** — a plain timeline (no trigger) that plays once on mount.
- *    Every `from()` renders its start state in a layout effect, i.e. before
- *    the browser paints, so there is never a flash of finished copy; and
- *    because the start state is applied by GSAP rather than CSS, a failed or
- *    skipped script leaves the content fully visible.
- * 2. **Scrub** — a single reversible `ScrollTrigger` spanning the hero, with
- *    `scrub: 0.6` for a little inertia. **No pinning, no scroll hijacking**:
- *    the page scrolls exactly as the user expects, and the hero simply
- *    responds to it.
+ * 1. **Entrance** — CSS (`src/styles/motion.css`), so it starts at first paint:
+ *    shutters part from a gold horizon and the headline rises letter by
+ *    letter (word by word in Arabic).
+ * 2. **Exit** — `useHeroExit`, scrubbed and unpinned: the frame closes into a
+ *    rounded window while the headline drifts apart.
  *
- * Both run inside one `gsap.matchMedia()` whose queries require
- * `(prefers-reduced-motion: no-preference)` — so a user who asked for reduced
- * motion gets *no* GSAP at all, rather than a degraded version of it. The
- * same call splits desktop (`full`) from mobile (`light`), where the parallax
- * distance and backdrop scale are cut to roughly 40% so a phone never has to
- * composite a full-screen transform at 60fps for a subtle effect.
- *
- * Cleanup: `gsap.matchMedia()` registers itself with the enclosing
- * `gsap.context` created by `useScopedGsap`, so unmounting — including the
- * locale switch, which remounts the whole tree — reverts every tween and
- * ScrollTrigger it created. The returned function only flips the flag that
- * guards the deferred `ScrollTrigger.refresh()`.
+ * The two never animate the same element, so they cannot fight. Under reduced
+ * motion neither runs and the finished frame is shown.
  */
 export function HeroScene({
   eyebrow,
@@ -54,189 +44,108 @@ export function HeroScene({
   media,
 }: HeroSceneProps) {
   const rootRef = useRef<HTMLElement>(null);
-
-  useScopedGsap(
-    () => {
-      const root = rootRef.current;
-      if (!root) return;
-
-      const q = <T extends Element = Element>(selector: string): T[] =>
-        Array.from(root.querySelectorAll<T>(selector));
-
-      const mm = gsap.matchMedia();
-
-      mm.add(
-        {
-          full: "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
-          light: "(max-width: 767px) and (prefers-reduced-motion: no-preference)",
-        },
-        (context) => {
-          // Neither query matches when the user prefers reduced motion, so
-          // this callback never runs at all in that case.
-          const full = context.conditions?.full === true;
-          const depth = full ? 1 : 0.4;
-          let alive = true;
-
-          /* ---------------------------------------------------------------
-           * 1. Entrance
-           * ------------------------------------------------------------- */
-          gsap
-            .timeline({ defaults: { ease: "expo.out" } })
-            .from(q("[data-hero-eyebrow]"), {
-              autoAlpha: 0,
-              y: 18,
-              duration: 0.7,
-            })
-            .from(
-              q("[data-line]"),
-              { yPercent: 120, duration: 1.15, stagger: 0.09 },
-              "-=0.45",
-            )
-            .from(
-              q("[data-hero-statement]"),
-              { autoAlpha: 0, y: 16, duration: 0.85 },
-              "-=0.68",
-            )
-            .from(
-              q("[data-hero-sub]"),
-              { autoAlpha: 0, y: 14, duration: 0.85 },
-              "-=0.78",
-            )
-            .from(
-              q("[data-hero-indicator]"),
-              { autoAlpha: 0, duration: 0.9 },
-              "-=0.55",
-            );
-
-          /* ---------------------------------------------------------------
-           * 2. Hero → introduction (scrubbed, reversible, unpinned)
-           * ------------------------------------------------------------- */
-          gsap
-            .timeline({
-              defaults: { ease: "none" },
-              scrollTrigger: {
-                trigger: root,
-                start: "top top",
-                end: "bottom top",
-                scrub: 0.6,
-              },
-            })
-            // Media drifts down and eases up in scale — the classic parallax
-            // read: the background is further away than the type.
-            .fromTo(
-              q("[data-hero-media]"),
-              { yPercent: 0, scale: 1 },
-              { yPercent: 14 * depth, scale: 1 + 0.06 * depth },
-              0,
-            )
-            .to(q("[data-hero-content]"), { yPercent: -11 * depth }, 0)
-            // Lines separate from one another so the headline reads as three
-            // planes rather than one flat block. Targets the mask wrappers,
-            // never `[data-line]`, so it cannot fight the entrance. Queries are
-            // scoped to this section, so the intro's own line masks are never
-            // picked up here.
-            .to(
-              q("[data-line-wrap]"),
-              {
-                yPercent: (index: number) => -(6 + index * 7) * depth,
-                stagger: 0.02,
-              },
-              0,
-            )
-            .to(q("[data-hero-scrim-bottom]"), { opacity: 1 }, 0)
-            .to(q("[data-hero-indicator-wrap]"), { autoAlpha: 0 }, 0);
-
-          /* ---------------------------------------------------------------
-           * 3. Fonts settle after first paint — `next/font` swaps the family
-           *    in, which can shift the hero's height and therefore the
-           *    trigger's start/end. Re-measure once, and never after unmount.
-           * ------------------------------------------------------------- */
-          void document.fonts.ready.then(() => {
-            if (alive) ScrollTrigger.refresh();
-          });
-
-          return () => {
-            alive = false;
-          };
-        },
-      );
-    },
-    { scope: rootRef },
-  );
+  useHeroExit(rootRef);
 
   return (
+    // No scroll anchoring: Chrome would anchor to the scaled footage and shift
+    // the page a little further on every reload.
     <section
       ref={rootRef}
       id="hero"
       aria-labelledby="hero-title"
-      className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden bg-ink-950 text-paper"
+      className="relative isolate flex min-h-[100svh] [overflow-anchor:none] flex-col justify-end overflow-hidden bg-ink-950 text-paper"
     >
-      {/* Media layer — drifts under the scrub. */}
-      <div
-        data-hero-media
-        className="absolute inset-0 will-change-transform"
-      >
-        {media}
+      <div data-hero-frame className="absolute inset-0 overflow-hidden">
+        <div data-hero-media className="absolute inset-0 will-change-transform">
+          {media}
+        </div>
+
+        {/* Keeps the fixed navigation legible over the footage. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-ink-950/85 via-ink-950/35 to-transparent"
+        />
+        {/* These two keep the copy legible over the footage. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/60 to-transparent opacity-80"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 start-0 w-2/3 bg-gradient-to-r from-ink-950/65 to-transparent rtl:bg-gradient-to-l"
+        />
+        <div
+          aria-hidden="true"
+          className="film-grain pointer-events-none absolute inset-0 opacity-[0.16] mix-blend-overlay"
+        />
       </div>
 
-      {/* Top scrim keeps the fixed navigation legible over any future
-          photography, not just over today's dark fallback. */}
+      {/* Shutters for the opening. They rest outside the section, so without
+          the animation they are simply not there. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-44 bg-gradient-to-b from-ink-950/85 via-ink-950/35 to-transparent"
+        className="motion-shutter pointer-events-none absolute inset-x-0 top-0 bottom-[calc(50%+2px)] -translate-y-full bg-ink-950"
+      />
+      <div
+        aria-hidden="true"
+        className="motion-shutter pointer-events-none absolute inset-x-0 top-[calc(50%+2px)] bottom-0 translate-y-full bg-ink-950"
       />
 
-      {/* Bottom scrim deepens as the hero leaves, so the hand-off to the
-          introduction always lands on a dark surface. */}
+      {/* The horizon the shutters part from. Invisible once it has played. */}
       <div
         aria-hidden="true"
-        data-hero-scrim-bottom
-        className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-ink-950 via-ink-950/60 to-transparent opacity-[0.45]"
+        className="motion-horizon pointer-events-none absolute inset-x-0 top-1/2 h-px bg-gold-400 opacity-0"
       />
 
-      <div
-        aria-hidden="true"
-        className="film-grain pointer-events-none absolute inset-0 z-[2] opacity-[0.16] mix-blend-overlay"
-      />
+      {/* A direct child, so it also hears the mouse over the copy. */}
+      <PointerGlow className="z-[2]" />
 
       <Container
         data-hero-content
-        className="relative z-10 pt-32 pb-14 will-change-transform md:pb-16"
+        className="relative z-10 pt-32 pb-14 md:pb-16"
       >
         <p
-          data-hero-eyebrow
-          className="tracking-label text-[0.66rem] font-medium text-gold-400"
+          style={delay(0.2)}
+          className="motion-fade tracking-label text-[0.66rem] font-medium text-gold-400"
         >
           {eyebrow}
         </p>
 
-        <LineReveal
+        <SplitReveal
           as="h1"
+          by="char"
           id="hero-title"
           lines={headlineLines}
-          className="mt-7 font-display text-[clamp(2.6rem,9vw,7.5rem)] leading-[0.94] font-light tracking-display rtl:leading-[1.14]"
+          className="mt-7 font-display text-[clamp(min(2.6rem,11vw),9vw,7.5rem)] leading-[0.94] font-light tracking-display rtl:leading-[1.14]"
         />
 
         <div data-hero-meta className="mt-9 border-t border-paper/15 pt-7">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-10">
             <p
-              data-hero-statement
-              className="max-w-md font-display text-[clamp(1.1rem,1.9vw,1.55rem)] leading-snug text-paper/90"
+              style={delay(0.35)}
+              className="motion-fade max-w-md font-display text-[clamp(1.1rem,1.9vw,1.55rem)] leading-snug text-paper/90"
             >
               {statement}
             </p>
             <p
-              data-hero-sub
-              className="tracking-label text-[0.6rem] text-ink-300 md:text-end"
+              style={delay(0.4)}
+              className="motion-fade tracking-label text-[0.6rem] text-ink-100 md:text-end"
             >
               {subtitle}
             </p>
           </div>
         </div>
 
-        <div data-hero-indicator-wrap className="mt-10">
-          <div data-hero-indicator>
+        {/* The exit fades this row; the focused button must stay visible. */}
+        <div data-hero-indicator-wrap className="mt-10 has-focus-visible:opacity-100!">
+          <div
+            className="motion-fade flex items-center justify-between"
+            style={delay(0.7)}
+          >
             <ScrollIndicator label={scrollLabel} />
+            <Magnetic className="shrink-0">
+              <MotionPause rootRef={rootRef} />
+            </Magnetic>
           </div>
         </div>
       </Container>

@@ -62,6 +62,13 @@
   }
 }
 
+/* The 3D film: any screen, but only with motion and JavaScript. */
+@custom-variant film {
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    @slot;
+  }
+}
+
 /*
  * Content that is *always Latin* — the brand name, the wordmark — must keep
  * the Latin display face even inside an RTL document, where the default
@@ -116,7 +123,7 @@
       Georgia, serif;
     /* Arabic is a connected script: tracking must not pull glyphs apart. */
     --tracking-display: 0em;
-    --tracking-label: 0.04em;
+    --tracking-label: 0em;
     --hero-glow-x: 82%;
     --hero-shaft: 256deg;
   }
@@ -135,8 +142,17 @@
     --hero-shaft: 104deg;
   }
 
+  /*
+   * Desktop scrolls with Lenis (`SmoothScroll.tsx`), and the two would fight.
+   * Same query as `MEDIA.desktop` in `src/lib/motion/tokens.ts`.
+   */
+  @media not ((min-width: 1024px) and (hover: hover) and (pointer: fine)) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   html {
-    scroll-behavior: smooth;
     /* Keeps anchored sections clear of the sticky header. */
     scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
@@ -159,6 +175,11 @@
     /* 600 is the only ramp step that clears 3:1 on both paper and black. */
     outline: 2px solid var(--color-gold-600);
     outline-offset: 3px;
+  }
+
+  /* Focused by a link to it, not operable: no ring around a whole section. */
+  section[tabindex="-1"]:focus-visible {
+    outline: none;
   }
 }
 

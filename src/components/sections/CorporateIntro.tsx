@@ -1,8 +1,15 @@
 import { getTranslations } from "next-intl/server";
 
 import type { IntroContent } from "@/lib/api/content";
-import { sectorNav } from "@/lib/config/site";
+import { sceneMedia, sectorNav, type SectionId } from "@/lib/config/site";
 import { IntroScene, type IntroSector } from "./IntroScene";
+
+/** The still shown for each sector in the index. */
+const SECTOR_IMAGES: Partial<Record<SectionId, string>> = {
+  "food-supply-chain": sceneMedia.food.poster,
+  hospitality: sceneMedia.hospitality.poster,
+  "fuel-stations": sceneMedia.fuel.poster,
+};
 
 /**
  * Server half of the corporate introduction.
@@ -18,6 +25,7 @@ export async function CorporateIntro({ intro }: { intro: IntroContent | null }) 
   const sectors: IntroSector[] = sectorNav.map((item) => ({
     hash: item.hash,
     label: nav(item.labelKey),
+    image: SECTOR_IMAGES[item.section] ?? sceneMedia.food.poster,
   }));
 
   return (
