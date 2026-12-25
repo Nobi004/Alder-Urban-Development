@@ -1,6 +1,7 @@
 # Asset Licences — `public/media/`
 
-Every video, poster and gallery still shipped in this folder is stock footage
+Except for the six `journey-*.jpg` stills (own work, see below), every video,
+poster and gallery still shipped in this folder is stock footage
 downloaded from **Pexels** and re-encoded locally for the web. Nothing is
 hotlinked; nothing is unlicensed.
 
@@ -175,6 +176,16 @@ PSNR matching against the downloaded originals).
 | Original file | https://videos.pexels.com/video-files/11050698/11050698-hd_1920_1080_60fps.mp4 |
 | Frame | ≈ 5.5 s |
 | Licence | Pexels License |
+
+---
+
+## Own work
+
+### `journey-harvest.jpg`, `journey-cold-store.jpg`, `journey-loading.jpg`, `journey-road.jpg`, `journey-fuel.jpg`, `journey-hotel.jpg` — stills of the 3D film
+
+Rendered from this project's own 3D scene (`src/components/journey/scene/`). No
+third-party models, textures or pictures. They show the Alder logo from
+`public/brand/`.
 
 ---
 

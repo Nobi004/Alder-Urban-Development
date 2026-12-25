@@ -1,5 +1,8 @@
 # Alder Urban Development — Screen-by-Screen Video & Motion Plan
 
+> **Partly replaced on 2026-12-25** by [animation-plan.md](animation-plan.md).
+> The 3D film is held on screen while it plays. See [decisions.md](decisions.md).
+
 > **Status:** design spec · **Date:** 16 December 2026 · **Scope:** the homepage
 > cinematic sequence on `/en` and `/ar`.
 >

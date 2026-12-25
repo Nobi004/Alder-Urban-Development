@@ -128,7 +128,7 @@ export const sceneMedia: Record<
     srcWebm: "/media/scene-food.webm",
     srcMobile: "/media/scene-food-720.mp4",
     poster: "/media/scene-food-poster.jpg",
-    tint: "rgba(18, 13, 7, 0.40)",
+    tint: "rgba(20, 12, 4, 0.58)",
   },
   hospitality: {
     src: "/media/scene-hospitality.mp4",

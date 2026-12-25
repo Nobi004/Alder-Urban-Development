@@ -94,34 +94,62 @@ def require_role(*roles: str) -> Callable[..., User]:
     return dependency
 
 
-def require_scope(
-    entity_type: str,
-    action: Action,
-    sector: str = "",
-) -> Callable[..., User]:
-    """Dependency factory: 403 unless the user may `action` `entity_type`.
+def has_scope(
+    db: Session, user: User | None, entity_type: str, action: Action, sector: str = ""
+) -> bool:
+    """True when the user may `action` `entity_type`.
 
     super_admin bypasses scopes entirely. Everyone else needs a matching
     user_scopes row (sector grant must be '' = all sectors, or the sector
     being touched) with the corresponding capability flag.
     """
+    if user is None:
+        return False
+    if user.role == "super_admin":
+        return True
+    if action not in _ACTION_COLUMN:
+        return False
+    scope = db.scalar(
+        select(UserScope).where(
+            UserScope.user_id == user.id,
+            UserScope.entity_type == entity_type,
+            UserScope.sector.in_(("", sector)),
+        )
+    )
+    return scope is not None and bool(getattr(scope, _ACTION_COLUMN[action].key))
+
+
+def ensure_can_publish(db: Session, user: User, entity_type: str) -> None:
+    """403 unless the user may publish. Call when a write changes `status`."""
+    if not has_scope(db, user, entity_type, "publish"):
+        raise HTTPException(status_code=403, detail="Not permitted to publish this content")
+
+
+def can_view_drafts(entity_type: str) -> Callable[..., bool]:
+    """Dependency factory for open GET routes: True when the caller may see
+    unpublished rows. Everyone else gets published rows only."""
+
+    def dependency(
+        user: User | None = Depends(get_current_user_optional),
+        db: Session = Depends(get_db),
+    ) -> bool:
+        return has_scope(db, user, entity_type, "view")
+
+    return dependency
+
+
+def require_scope(
+    entity_type: str,
+    action: Action,
+    sector: str = "",
+) -> Callable[..., User]:
+    """Dependency factory: 403 unless the user may `action` `entity_type`."""
 
     def dependency(
         user: User = Depends(get_current_user),
         db: Session = Depends(get_db),
     ) -> User:
-        if user.role == "super_admin":
-            return user
-        if action not in _ACTION_COLUMN:
-            raise HTTPException(status_code=403, detail="Unknown action")
-        scope = db.scalar(
-            select(UserScope).where(
-                UserScope.user_id == user.id,
-                UserScope.entity_type == entity_type,
-                UserScope.sector.in_(("", sector)),
-            )
-        )
-        if scope is None or not getattr(scope, _ACTION_COLUMN[action].key):
+        if not has_scope(db, user, entity_type, action, sector):
             raise HTTPException(status_code=403, detail="Not permitted for this content")
         return user
 

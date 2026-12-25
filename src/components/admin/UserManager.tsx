@@ -19,6 +19,11 @@ const ENTITY_TYPES = [
   "nav",
   "content_blocks",
   "media",
+  "news",
+  "careers",
+  "contact",
+  "legal",
+  "stock",
   "users",
   "audit",
 ] as const;

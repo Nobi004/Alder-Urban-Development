@@ -34,6 +34,38 @@ from ...services.audit import log_action
 router = APIRouter(prefix="/stock", tags=["stock"])
 
 
+def _audit_and_commit(
+    request: Request,
+    stock_db: Session,
+    audit_db: Session,
+    user: User,
+    entity_id: str,
+    entries: list[dict],
+) -> None:
+    """Commit a stock change together with its audit rows.
+
+    The two live in separate sessions (separate databases on SQLite), so one
+    transaction cannot cover both. Flushing both first means a rejected row on
+    either side aborts before anything is committed.
+    """
+    ip, user_agent = get_client_context(request)
+    for entry in entries:
+        log_action(
+            audit_db,
+            actor_id=user.id,
+            actor_email=user.email,
+            entity_type="stock",
+            entity_id=entity_id,
+            ip_address=ip,
+            user_agent=user_agent,
+            **entry,
+        )
+    stock_db.flush()
+    audit_db.flush()
+    stock_db.commit()
+    audit_db.commit()
+
+
 def _ensure_location(db: Session, location_id: str | None) -> None:
     """Validate that a location exists if provided."""
     if location_id is not None:
@@ -49,6 +81,7 @@ def create_stock_item(
     payload: StockItemCreate,
     request: Request,
     db: Session = Depends(get_stock_db),
+    audit_db: Session = Depends(get_db),
     user: User = Depends(require_scope("stock", "edit")),
 ) -> StockItemOut:
     _ensure_location(db, payload.location_id)
@@ -59,7 +92,11 @@ def create_stock_item(
 
     item = StockItem(**payload.model_dump())
     db.add(item)
-    db.commit()
+    db.flush()
+    _audit_and_commit(
+        request, db, audit_db, user, item.id,
+        [{"action": "create", "new_value": payload.model_dump()}],
+    )
     db.refresh(item)
     return item
 
@@ -91,6 +128,7 @@ def update_stock_item(
     payload: StockItemPatch,
     request: Request,
     db: Session = Depends(get_stock_db),
+    audit_db: Session = Depends(get_db),
     user: User = Depends(require_scope("stock", "edit")),
 ) -> StockItemOut:
     item = db.get(StockItem, item_id)
@@ -103,10 +141,22 @@ def update_stock_item(
         if existing is not None:
             raise HTTPException(status_code=409, detail="SKU already exists")
 
+    entries = []
     for field, value in changes.items():
+        old_value = getattr(item, field)
+        if old_value == value:
+            continue
         setattr(item, field, value)
+        entries.append(
+            {
+                "action": "update",
+                "field_path": field,
+                "old_value": old_value,
+                "new_value": value,
+            }
+        )
 
-    db.commit()
+    _audit_and_commit(request, db, audit_db, user, item.id, entries)
     db.refresh(item)
     return item
 
@@ -116,14 +166,19 @@ def delete_stock_item(
     item_id: str,
     request: Request,
     db: Session = Depends(get_stock_db),
+    audit_db: Session = Depends(get_db),
     user: User = Depends(require_scope("stock", "delete")),
 ) -> dict:
     item = db.get(StockItem, item_id)
     if item is None:
         raise HTTPException(status_code=404, detail="Stock item not found")
 
+    snapshot = {"sku": item.sku, "name": item.name, "quantity": item.quantity}
     db.delete(item)
-    db.commit()
+    _audit_and_commit(
+        request, db, audit_db, user, item_id,
+        [{"action": "delete", "old_value": snapshot}],
+    )
     return {"ok": True}
 
 
@@ -132,6 +187,7 @@ def record_movement(
     payload: StockMovementCreate,
     request: Request,
     db: Session = Depends(get_stock_db),
+    audit_db: Session = Depends(get_db),
     user: User = Depends(require_scope("stock", "edit")),
 ) -> StockMovementOut:
     item = db.get(StockItem, payload.item_id)
@@ -160,7 +216,17 @@ def record_movement(
         user_email=user.email,
     )
     db.add(movement)
-    db.commit()
+    _audit_and_commit(
+        request, db, audit_db, user, item.id,
+        [
+            {
+                "action": "update",
+                "field_path": "quantity",
+                "old_value": quantity_before,
+                "new_value": quantity_after,
+            }
+        ],
+    )
     db.refresh(movement)
     return movement
 
@@ -183,6 +249,7 @@ def adjust_stock(
     payload: StockAdjustmentCreate,
     request: Request,
     db: Session = Depends(get_stock_db),
+    audit_db: Session = Depends(get_db),
     user: User = Depends(require_scope("stock", "edit")),
 ) -> StockAdjustmentOut:
     item = db.get(StockItem, payload.item_id)
@@ -201,7 +268,17 @@ def adjust_stock(
         user_email=user.email,
     )
     db.add(adjustment)
-    db.commit()
+    _audit_and_commit(
+        request, db, audit_db, user, item.id,
+        [
+            {
+                "action": "update",
+                "field_path": "quantity",
+                "old_value": old_quantity,
+                "new_value": payload.new_quantity,
+            }
+        ],
+    )
     db.refresh(adjustment)
     return adjustment
 

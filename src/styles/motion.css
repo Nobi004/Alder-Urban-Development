@@ -1,0 +1,96 @@
+/*
+ * Entrances that start at first paint.
+ *
+ * These are CSS, not GSAP, on purpose: on a slow phone the page is visible
+ * before JavaScript runs, so a scripted entrance would show the finished hero,
+ * hide it and play it again. Nothing here can leave content hidden: each
+ * animation ends at the element's normal style, with or without JavaScript.
+ *
+ * Everything sits inside the no-preference query, because the reduced-motion
+ * guard in tokens.css shortens animations but not their delays.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /*
+   * Two shutters that part from a thin slit. They move over the footage rather
+   * than clipping it, so the browser can run them off the main thread while
+   * scripts load. They use `translate`, the property Tailwind's classes set.
+   */
+  .motion-shutter {
+    animation: motion-shutter 1s var(--ease-in-out-quint) backwards;
+  }
+
+  /* The gold horizon the frame opens from. */
+  .motion-horizon {
+    animation: motion-horizon 1.2s var(--ease-out-expo) both;
+  }
+
+  /* One letter or word rising out of its line mask. `--i` is its index. */
+  .motion-rise {
+    animation: motion-rise 0.8s var(--ease-out-expo) backwards;
+    animation-delay: calc(0.25s + var(--i, 0) * 0.02s);
+  }
+
+  /*
+   * Supporting copy. It overlaps the headline instead of waiting for it: this
+   * text is what browsers time as the hero's largest content (LCP).
+   */
+  .motion-fade {
+    animation: motion-fade 0.6s var(--ease-out-expo) backwards;
+    animation-delay: var(--motion-delay, 0.4s);
+  }
+}
+
+@keyframes motion-shutter {
+  from {
+    translate: 0 0;
+  }
+}
+
+@keyframes motion-horizon {
+  0% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+  45% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes motion-rise {
+  from {
+    transform: translateY(120%);
+  }
+}
+
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/*
+ * Language switch: the old page fades into the new one (PageFade.tsx).
+ * The browser supplies the cross-fade; this sets its length and lets clicks
+ * reach the new page while it runs.
+ */
+html:active-view-transition-type(locale-switch)::view-transition {
+  pointer-events: none;
+}
+
+html:active-view-transition-type(locale-switch)::view-transition-old(root),
+html:active-view-transition-type(locale-switch)::view-transition-new(root) {
+  animation-duration: 0.4s;
+}
+
+/* No fade: the page is left out. `!important` beats the inline name. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    view-transition-name: none !important;
+  }
+}

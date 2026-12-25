@@ -12,7 +12,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from ..deps import get_client_context, require_role, require_scope
-from ..schemas import AIAssistRequest
+from ..schemas import AIAssistRequest, AIQARequest, AISettingsRequest
 from ...db.session import get_db
 from ...db.models import User
 from ...services.audit import log_action
@@ -60,9 +60,9 @@ async def ai_assist(
         db,
         actor_id=user.id,
         actor_email=user.email,
-        entity_type="content_blocks",
+        entity_type="ai_assist",
         entity_id=None,
-        action="ai_assist",
+        action="create",
         field_path=None,
         old_value=None,
         new_value={"block_type": block_type, "locale": locale},
@@ -78,9 +78,7 @@ async def ai_assist(
 async def ai_qa(
     request: Request,
     background: BackgroundTasks,
-    en_content: str,
-    ar_content: str,
-    block_type: str,
+    payload: AIQARequest,
     db: Session = Depends(get_db),
     user: User = Depends(require_scope("content_blocks", "view")),
 ) -> dict:
@@ -94,9 +92,9 @@ async def ai_qa(
 
     try:
         result = service.qa_compare(
-            en_content=en_content,
-            ar_content=ar_content,
-            block_type=block_type,
+            en_content=payload.en_content,
+            ar_content=payload.ar_content,
+            block_type=payload.block_type,
         )
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
@@ -106,12 +104,12 @@ async def ai_qa(
         db,
         actor_id=user.id,
         actor_email=user.email,
-        entity_type="content_blocks",
+        entity_type="ai_qa",
         entity_id=None,
-        action="ai_qa",
+        action="create",
         field_path=None,
         old_value=None,
-        new_value={"block_type": block_type},
+        new_value={"block_type": payload.block_type},
         ip_address=ip,
         user_agent=user_agent,
     )
@@ -130,13 +128,16 @@ def ai_providers(db: Session = Depends(get_db)) -> dict:
 @router.post("/settings")
 async def ai_settings(
     request: Request,
-    api_key: str,
+    payload: AISettingsRequest,
     db: Session = Depends(get_db),
     user: User = Depends(require_role("super_admin")),
 ) -> dict:
-    """Store Groq API key encrypted at rest. Super admin only."""
-    service = get_ai_service()
-    service.set_api_key(api_key)
+    """Store Groq API key encrypted at rest. Super admin only.
+
+    The key is read from the JSON body: query strings end up in access logs.
+    """
+    service = get_ai_service(db)
+    service.set_api_key(payload.api_key, db)
 
     ip, user_agent = get_client_context(request)
     log_action(
@@ -164,8 +165,8 @@ async def ai_settings_delete(
     user: User = Depends(require_role("super_admin")),
 ) -> dict:
     """Clear stored Groq API key. Super admin only."""
-    service = get_ai_service()
-    service.clear_api_key()
+    service = get_ai_service(db)
+    service.clear_api_key(db)
 
     ip, user_agent = get_client_context(request)
     log_action(

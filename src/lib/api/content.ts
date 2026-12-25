@@ -32,7 +32,14 @@ export interface SectorSceneContent {
   amenitiesTitle?: string;
   amenities?: { id: string; labelKey: string }[];
   roomsTitle?: string;
-  rooms?: { id: string; nameKey: string; descKey: string }[];
+  rooms?: {
+    id: string;
+    nameKey: string;
+    descKey: string;
+    /** Only the demo rooms carry a picture; published blocks have no field for it. */
+    image?: string;
+    imageAltKey?: string;
+  }[];
   servicesTitle?: string;
   services?: { id: string; labelKey: string; blurbKey: string }[];
   experienceTitle?: string;

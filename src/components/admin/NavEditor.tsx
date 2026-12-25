@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import type { NavItem, NavItemUpdateResponse } from "@/lib/admin/types";
@@ -7,6 +8,7 @@ import { AIAssistButton } from "@/components/admin/AIAssistButton";
 
 const INPUT =
   "w-full rounded border border-ink-100 bg-paper px-3 py-2 text-sm text-ink-900 focus:border-gold-600 focus:outline-none disabled:opacity-60";
+const LIST_PATH = "/admin/nav";
 const LABEL = "mb-1 block text-xs font-medium tracking-label text-ink-500";
 
 function newItem(): NavItem {
@@ -31,6 +33,8 @@ type Status =
   | { kind: "error"; message: string };
 
 interface NavEditorProps {
+  /** Row to open for editing (from `?edit=<id>` on the list page). */
+  initialEditing?: NavItem | null;
   initial: NavItem[];
   canEdit: boolean;
   canDelete: boolean;
@@ -42,12 +46,16 @@ export function NavEditor({
   canEdit,
   canDelete,
   disabled = false,
+  initialEditing = null,
 }: NavEditorProps) {
-  const [editing, setEditing] = useState<NavItem | null>(null);
-  const [draft, setDraft] = useState<NavItem | null>(null);
+  const [editing, setEditing] = useState<NavItem | null>(initialEditing);
+  const [draft, setDraft] = useState<NavItem | null>(initialEditing);
+  const router = useRouter();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
-  const parents = initial.filter((i) => i.parent_id == null);
+  const parents = initial.filter(
+    (i) => i.parent_id == null && i.id !== draft?.id,
+  );
 
   function startCreate() {
     setDraft(newItem());
@@ -88,18 +96,34 @@ export function NavEditor({
         });
         return;
       }
-      const body = (await res.json()) as NavItemUpdateResponse;
-      setStatus({
-        kind: "saved",
-        message: `Saved ${body.updated_fields.join(", ")}`,
-      });
-      window.location.reload();
+      // POST returns the bare row; only PUT reports `updated_fields`.
+      let message = "Created";
+      if (draft.id) {
+        const body = (await res.json()) as NavItemUpdateResponse;
+        message = `Saved ${body.updated_fields.join(", ")}`;
+      }
+      done(message);
     } catch {
       setStatus({
         kind: "error",
         message: "Cannot reach the admin API — is the backend running?",
       });
     }
+  }
+
+  /** Close the form. Leaves `?edit` too, so the same row can be reopened. */
+  function close() {
+    setDraft(null);
+    setEditing(null);
+    setStatus({ kind: "idle" });
+    if (initialEditing) router.push(LIST_PATH);
+  }
+
+  /** After a successful write: close the form and refetch the list. */
+  function done(message: string) {
+    close();
+    setStatus({ kind: "saved", message });
+    router.refresh();
   }
 
   const busy = status.kind === "saving";
@@ -262,10 +286,7 @@ export function NavEditor({
             </button>
             <button
               type="button"
-              onClick={() => {
-                setDraft(null);
-                setEditing(null);
-              }}
+              onClick={close}
               className="rounded border border-ink-100 px-4 py-2 text-sm text-ink-700 hover:bg-ink-50"
             >
               Cancel
@@ -310,9 +331,7 @@ export function NavEditor({
                   });
                   return;
                 }
-                setEditing(null);
-                setDraft(null);
-                window.location.reload();
+                done("Deleted");
               } catch {
                 setStatus({
                   kind: "error",

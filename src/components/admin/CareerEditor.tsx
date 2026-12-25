@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import type { Career, CareerUpdateResponse } from "@/lib/admin/types";
@@ -7,6 +8,7 @@ import { AIAssistButton } from "@/components/admin/AIAssistButton";
 
 const INPUT =
   "w-full rounded border border-ink-100 bg-paper px-3 py-2 text-sm text-ink-900 focus:border-gold-600 focus:outline-none disabled:opacity-60";
+const LIST_PATH = "/admin/careers";
 const LABEL = "mb-1 block text-xs font-medium tracking-label text-ink-500";
 
 function newCareer() {
@@ -32,6 +34,8 @@ type Status =
   | { kind: "error"; message: string };
 
 interface CareerEditorProps {
+  /** Row to open for editing (from `?edit=<id>` on the list page). */
+  initialEditing?: Career | null;
   canManage: boolean;
   disabled?: boolean;
 }
@@ -39,10 +43,27 @@ interface CareerEditorProps {
 export function CareerEditor({
   canManage,
   disabled = false,
+  initialEditing = null,
 }: CareerEditorProps) {
-  const [editing, setEditing] = useState<Career | null>(null);
-  const [draft, setDraft] = useState<Career | null>(null);
+  const [editing, setEditing] = useState<Career | null>(initialEditing);
+  const [draft, setDraft] = useState<Career | null>(initialEditing);
+  const router = useRouter();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+
+  /** Close the form. Leaves `?edit` too, so the same row can be reopened. */
+  function close() {
+    setDraft(null);
+    setEditing(null);
+    setStatus({ kind: "idle" });
+    if (initialEditing) router.push(LIST_PATH);
+  }
+
+  /** After a successful write: close the form and refetch the list. */
+  function done(message: string) {
+    close();
+    setStatus({ kind: "saved", message });
+    router.refresh();
+  }
 
   const busy = status.kind === "saving";
 
@@ -51,7 +72,8 @@ export function CareerEditor({
     setStatus({ kind: "idle" });
   }
 
-  async function handleSave() {
+  /** `nextStatus` overrides the draft: state set in the same click is not visible yet. */
+  async function handleSave(nextStatus?: Career["status"]) {
     if (!draft) return;
     setStatus({ kind: "saving" });
     try {
@@ -68,7 +90,7 @@ export function CareerEditor({
             description_ar: draft.description_ar,
             requirements_en: draft.requirements_en,
             requirements_ar: draft.requirements_ar,
-            status: draft.status,
+            status: nextStatus ?? draft.status,
           }),
         },
       );
@@ -83,9 +105,13 @@ export function CareerEditor({
         });
         return;
       }
-      const body = (await res.json()) as CareerUpdateResponse;
-      setStatus({ kind: "saved", message: `Saved ${body.updated_fields.join(", ")}` });
-      window.location.reload();
+      // POST returns the bare row; only PUT reports `updated_fields`.
+      let message = "Created";
+      if (draft.id) {
+        const body = (await res.json()) as CareerUpdateResponse;
+        message = `Saved ${body.updated_fields.join(", ")}`;
+      }
+      done(message);
     } catch {
       setStatus({
         kind: "error",
@@ -105,9 +131,7 @@ export function CareerEditor({
         setStatus({ kind: "error", message: "Delete failed" });
         return;
       }
-      setEditing(null);
-      setDraft(null);
-      window.location.reload();
+      done("Deleted");
     } catch {
       setStatus({ kind: "error", message: "Cannot reach the admin API" });
     }
@@ -326,7 +350,7 @@ export function CareerEditor({
             <h2 className="font-display text-xl text-ink-950">Edit opening</h2>
             <button
               type="button"
-              onClick={() => { setEditing(null); setDraft(null); }}
+              onClick={close}
               className="text-xs text-ink-500 hover:text-ink-900"
             >
               Done
@@ -422,7 +446,7 @@ export function CareerEditor({
             <span className="text-xs tracking-label text-ink-500">Changes are saved and audited.</span>
             <button
               type="button"
-              onClick={handleSave}
+              onClick={() => handleSave()}
               disabled={busy || !canManage}
               className="rounded bg-ink-950 px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-ink-700 disabled:opacity-60"
             >
@@ -431,10 +455,7 @@ export function CareerEditor({
             {editing.status !== "published" ? (
               <button
                 type="button"
-                onClick={() => {
-                  setDraft(draft ? { ...draft, status: "published" } : null);
-                  handleSave();
-                }}
+                onClick={() => handleSave("published")}
                 disabled={busy || !canManage}
                 className="rounded border border-gold-600 px-4 py-2 text-xs text-gold-600 hover:bg-gold-50 disabled:opacity-60"
               >

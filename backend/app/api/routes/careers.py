@@ -4,7 +4,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..deps import get_client_context, require_scope
+from ..deps import can_view_drafts, ensure_can_publish, get_client_context, require_scope
 from ..schemas import (
     CareerCreate,
     CareerOut,
@@ -37,8 +37,12 @@ def _get_or_404(db: Session, career_id: str) -> Career:
 @router.get("", response_model=list[CareerOut])
 def list_careers(
     db: Session = Depends(get_db),
+    drafts: bool = Depends(can_view_drafts("careers")),
 ) -> list[CareerOut]:
-    rows = db.scalars(select(Career).order_by(Career.created_at.desc())).all()
+    query = select(Career).order_by(Career.created_at.desc())
+    if not drafts:
+        query = query.where(Career.status == "published")
+    rows = db.scalars(query).all()
     return [_out(row) for row in rows]
 
 
@@ -50,6 +54,8 @@ def create_career(
     db: Session = Depends(get_db),
     user: User = Depends(require_scope("careers", "edit")),
 ) -> CareerOut:
+    if payload.status == "published":
+        ensure_can_publish(db, user, "careers")
     row = Career(**payload.model_dump())
     db.add(row)
     db.flush()
@@ -76,8 +82,12 @@ def create_career(
 def get_career(
     career_id: str,
     db: Session = Depends(get_db),
+    drafts: bool = Depends(can_view_drafts("careers")),
 ) -> CareerOut:
-    return _out(_get_or_404(db, career_id))
+    row = _get_or_404(db, career_id)
+    if row.status != "published" and not drafts:
+        raise HTTPException(status_code=404, detail="Career opening not found")
+    return _out(row)
 
 
 @router.put("/{career_id}", response_model=CareerUpdateResponse)
@@ -91,6 +101,8 @@ def update_career(
 ) -> CareerUpdateResponse:
     row = _get_or_404(db, career_id)
     changes = payload.model_dump(exclude_unset=True)
+    if changes.get("status", row.status) != row.status:
+        ensure_can_publish(db, user, "careers")
 
     if not changes:
         return CareerUpdateResponse(career=_out(row), updated_fields=[])

@@ -4,7 +4,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..deps import get_client_context, require_scope
+from ..deps import can_view_drafts, ensure_can_publish, get_client_context, require_scope
 from ..schemas import (
     NewsCreate,
     NewsOut,
@@ -37,10 +37,14 @@ def _get_or_404(db: Session, news_id: str) -> News:
 @router.get("", response_model=list[NewsOut])
 def list_news(
     db: Session = Depends(get_db),
+    drafts: bool = Depends(can_view_drafts("news")),
 ) -> list[NewsOut]:
-    rows = db.scalars(
-        select(News).order_by(News.published_at.desc().nullslast(), News.created_at.desc())
-    ).all()
+    query = select(News).order_by(
+        News.published_at.desc().nullslast(), News.created_at.desc()
+    )
+    if not drafts:
+        query = query.where(News.status == "published")
+    rows = db.scalars(query).all()
     return [_out(row) for row in rows]
 
 
@@ -56,6 +60,8 @@ def create_news(
     if existing is not None:
         raise HTTPException(status_code=409, detail="Slug already exists")
 
+    if payload.status == "published":
+        ensure_can_publish(db, user, "news")
     row = News(**payload.model_dump())
     row.updated_by = user.id
     if row.status == "published":
@@ -87,8 +93,12 @@ def create_news(
 def get_news(
     news_id: str,
     db: Session = Depends(get_db),
+    drafts: bool = Depends(can_view_drafts("news")),
 ) -> NewsOut:
-    return _out(_get_or_404(db, news_id))
+    row = _get_or_404(db, news_id)
+    if row.status != "published" and not drafts:
+        raise HTTPException(status_code=404, detail="News article not found")
+    return _out(row)
 
 
 @router.put("/{news_id}", response_model=NewsUpdateResponse)
@@ -102,6 +112,8 @@ def update_news(
 ) -> NewsUpdateResponse:
     row = _get_or_404(db, news_id)
     changes = payload.model_dump(exclude_unset=True)
+    if changes.get("status", row.status) != row.status:
+        ensure_can_publish(db, user, "news")
 
     if not changes:
         return NewsUpdateResponse(news=_out(row), updated_fields=[])
@@ -122,13 +134,16 @@ def update_news(
         updated_fields.append(field)
         if field == "status":
             row.published_at = utcnow() if new_value == "published" else None
+            action = "publish" if new_value == "published" else "unpublish"
+        else:
+            action = "update"
         log_action(
             db,
             actor_id=user.id,
             actor_email=user.email,
             entity_type="news",
             entity_id=row.id,
-            action="publish" if field == "status" and new_value == "published" else "update",
+            action=action,
             field_path=field,
             old_value=old_value,
             new_value=new_value,

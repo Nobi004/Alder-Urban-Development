@@ -14,7 +14,12 @@ export const metadata = { title: "Content blocks" };
  * Server component: lists every content block (free-form type × locale ×
  * entity_id) and hands the create/edit form to a client component.
  */
-export default async function ContentPage() {
+export default async function ContentPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ edit?: string | string[] }>;
+}) {
+  const { edit } = await searchParams;
   const user = await getCurrentAdmin();
   if (!user) return <SessionExpired />;
 
@@ -28,6 +33,9 @@ export default async function ContentPage() {
         ? e.message
         : "Could not load content blocks — is the backend running?";
   }
+
+  // `?edit=<id>` opens that row in the editor; the key remounts it per row.
+  const editing = blocks.find((row) => row.id === edit) ?? null;
 
   return (
     <div className="space-y-6">
@@ -46,6 +54,8 @@ export default async function ContentPage() {
       ) : null}
 
       <BlockEditor
+        key={editing?.id ?? "new"}
+        initialEditing={editing}
         canEdit={user.role !== "viewer"}
         canPublish={
           user.role === "super_admin" || user.role === "editor"
@@ -94,7 +104,7 @@ export default async function ContentPage() {
                 </td>
                 <td className="px-4 py-2.5 text-right">
                   <Link
-                    href={`/admin/content/${block.id}`}
+                    href={`/admin/content?edit=${block.id}`}
                     className="text-gold-600 text-xs hover:underline"
                   >
                     Edit

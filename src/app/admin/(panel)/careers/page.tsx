@@ -14,7 +14,12 @@ export const metadata = { title: "Careers" };
  * Server component: lists career openings (newest first) and hands the
  * create/edit form to a client component.
  */
-export default async function CareersPage() {
+export default async function CareersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ edit?: string | string[] }>;
+}) {
+  const { edit } = await searchParams;
   const user = await getCurrentAdmin();
   if (!user) return <SessionExpired />;
 
@@ -28,6 +33,9 @@ export default async function CareersPage() {
         ? e.message
         : "Could not load careers — is the backend running?";
   }
+
+  // `?edit=<id>` opens that row in the editor; the key remounts it per row.
+  const editing = careers.find((row) => row.id === edit) ?? null;
 
   return (
     <div className="space-y-6">
@@ -45,7 +53,11 @@ export default async function CareersPage() {
         </p>
       ) : null}
 
-      <CareerEditor canManage={user.role !== "viewer"} />
+      <CareerEditor
+        key={editing?.id ?? "new"}
+        initialEditing={editing}
+        canManage={user.role !== "viewer"}
+      />
 
       <h2 className="font-display text-2xl text-ink-950">All openings</h2>
       <div className="overflow-x-auto rounded-lg border border-ink-100 bg-white">
@@ -81,7 +93,7 @@ export default async function CareersPage() {
                 </td>
                 <td className="px-4 py-2.5 text-right">
                   <Link
-                    href={`/admin/careers/${c.id}`}
+                    href={`/admin/careers?edit=${c.id}`}
                     className="text-gold-600 text-xs hover:underline"
                   >
                     Edit

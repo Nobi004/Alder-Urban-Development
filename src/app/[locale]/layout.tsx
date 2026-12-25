@@ -8,6 +8,8 @@ import { createMetadata } from "@/lib/seo/metadata";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { PageFade } from "@/components/motion/PageFade";
+import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import "../globals.css";
 
 /**
@@ -57,6 +59,8 @@ export default async function LocaleLayout({
     >
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider locale={locale} messages={messages}>
+          <SmoothScroll />
+          <PageFade />
           <SkipLink />
           <SiteHeader />
           <main id="main" className="flex-1">

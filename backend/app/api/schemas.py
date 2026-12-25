@@ -302,7 +302,7 @@ class NewsCreate(BaseModel):
     body_en: str = Field(min_length=1)
     body_ar: str = Field(min_length=1)
     featured_image_url: str | None = Field(default=None, max_length=512)
-    status: str = Field(default="draft")
+    status: BlockStatus = "draft"
 
 
 class NewsPatch(BaseModel):
@@ -312,7 +312,7 @@ class NewsPatch(BaseModel):
     body_en: str | None = Field(default=None, min_length=1)
     body_ar: str | None = Field(default=None, min_length=1)
     featured_image_url: str | None = Field(default=None, max_length=512)
-    status: str | None = None
+    status: BlockStatus | None = None
 
 
 class NewsOut(BaseModel):
@@ -348,7 +348,7 @@ class CareerCreate(BaseModel):
     description_ar: str = Field(min_length=1)
     requirements_en: str = Field(min_length=1)
     requirements_ar: str = Field(min_length=1)
-    status: str = Field(default="draft")
+    status: BlockStatus = "draft"
 
 
 class CareerPatch(BaseModel):
@@ -359,7 +359,7 @@ class CareerPatch(BaseModel):
     description_ar: str | None = Field(default=None, min_length=1)
     requirements_en: str | None = Field(default=None, min_length=1)
     requirements_ar: str | None = Field(default=None, min_length=1)
-    status: str | None = None
+    status: BlockStatus | None = None
 
 
 class CareerOut(BaseModel):

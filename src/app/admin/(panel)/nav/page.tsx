@@ -14,7 +14,12 @@ export const metadata = { title: "Navigation" };
  * Server component: lists nav items ordered for rendering, and hands the
  * create/edit form to a client component.
  */
-export default async function NavPage() {
+export default async function NavPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ edit?: string | string[] }>;
+}) {
+  const { edit } = await searchParams;
   const user = await getCurrentAdmin();
   if (!user) return <SessionExpired />;
 
@@ -28,6 +33,9 @@ export default async function NavPage() {
         ? e.message
         : "Could not load navigation items — is the backend running?";
   }
+
+  // `?edit=<id>` opens that row in the editor; the key remounts it per row.
+  const editing = items.find((row) => row.id === edit) ?? null;
 
   return (
     <div className="space-y-6">
@@ -46,6 +54,8 @@ export default async function NavPage() {
       ) : null}
 
       <NavEditor
+        key={editing?.id ?? "new"}
+        initialEditing={editing}
         initial={items}
         canEdit={user.role !== "viewer"}
         canDelete={user.role === "super_admin" || user.role === "editor"}
@@ -96,7 +106,7 @@ export default async function NavPage() {
                 </td>
                 <td className="px-4 py-2.5 text-right">
                   <Link
-                    href={`/admin/nav/${item.id}`}
+                    href={`/admin/nav?edit=${item.id}`}
                     className="text-gold-600 text-xs hover:underline"
                   >
                     Edit
