@@ -1,12 +1,20 @@
 # Alder Urban Development — Corporate Website
 
-Premium, bilingual (English / Arabic) corporate website for **Alder Urban
-Development**, Saudi Arabia. This repository currently contains
-**milestones 1 and 2**: project architecture, design system, localisation,
-animation infrastructure, navigation shell, the homepage section skeleton,
-a cinematic full-viewport hero, the editorial corporate introduction, and
-the first GSAP ScrollTrigger sequence connecting them. The three sector
-presentations are the next milestone.
+Bilingual (English / Arabic) corporate website for **Alder Urban
+Development**, Saudi Arabia, with a staff admin panel.
+
+- **Public site:** a cinematic homepage at `/en` and `/ar` (Next.js).
+- **Admin panel:** `/admin`, for editing content, media, users and settings.
+- **Backend:** a FastAPI service in `backend/` with sign-in, permissions, an
+  audit log and versioned content blocks.
+
+| Document | Content |
+| --- | --- |
+| [docs/progress.md](docs/progress.md) | Current state, known bugs, next steps |
+| [docs/architecture.md](docs/architecture.md) | How the system works |
+| [docs/requirements.md](docs/requirements.md) | What it must do, and open questions |
+| [docs/decisions.md](docs/decisions.md) | Decisions, including hosting |
+| [AGENTS.md](AGENTS.md) | Guide for coding agents |
 
 > **Nothing in this repository is official brand.** The palette and logo are
 > derived from the supplied logo artwork; typefaces are still placeholders.
@@ -18,106 +26,140 @@ presentations are the next milestone.
 
 | Tool | Version |
 | --- | --- |
-| Node.js | ≥ 20.9 (developed on 24.19) |
-| npm | ≥ 11 |
+| Node.js | ≥ 20.9 (CI uses 22) |
+| Python | 3.12 in CI; 3.11 also works |
+| Git LFS | needed for the videos and images in `public/media/` |
 
 ## 2. Setup
 
+### Frontend
+
 ```bash
-npm install
-cp .env.example .env.local   # then set NEXT_PUBLIC_SITE_URL for your environment
+npm ci
+cp .env.example .env.local   # then adjust the values
 npm run dev                  # http://localhost:3000 -> redirects to /en
 ```
+
+The public site works without the backend: it shows built-in demo copy.
+
+### Backend and admin panel
+
+```bash
+cd backend
+python -m pip install -r requirements.txt
+cp .env.example .env         # then adjust the values
+python -m app.db.bootstrap init
+python -m app.db.bootstrap create-user --email you@example.com --name "You" --role super_admin
+python -m uvicorn app.main:app --reload --port 8000
+```
+
+Then sign in at `http://localhost:3000/admin`. The default database is a local
+SQLite file. API docs are at `http://127.0.0.1:8000/api/v1/docs`.
+
+To look at the admin UI without signing in, set
+`NEXT_PUBLIC_ADMIN_DEV_MODE=true` in `.env.local`. It has no effect in a
+production build.
 
 ### Scripts
 
 | Script | What it does |
 | --- | --- |
 | `npm run dev` | Turbopack dev server |
-| `npm run build` | Production build (prerenders `/en` and `/ar`) |
+| `npm run build` | Production build |
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint (eslint-config-next, core-web-vitals + TS) |
 | `npm run typecheck` | `next typegen` + `tsc --noEmit` |
-| `npm run verify` | Boots `next start` and asserts route/locale behaviour (**run after `build`**) |
+| `npm run verify` | Boots `next start` and checks routes and locales (**run after `build`**) |
+| `npm run test:motion` | Browser tests of the public site. Needs a build and Google Chrome. Not part of `check` or CI. |
+| `npm run measure` | Page speed on a simulated phone and desktop. Needs a build. Run it on its own. |
+| `npm run check` | The full quality gate, below |
 
 ### Quality gate
 
 ```bash
-npm run typecheck && npm run lint && npm run build && npm run verify
+npm run check
 ```
+
+Runs lint, typecheck, backend tests, build and route checks, and stops at the
+first failure. It needs the backend's Python packages (from `backend/.venv` if
+that exists) but not a running backend. CI runs the same steps.
 
 ---
 
 ## 3. Architecture
 
 ```
-Next.js 16 (App Router + Turbopack, Cache Components, static-first)
+Next.js 16 (App Router + Turbopack, Cache Components)
  ├─ i18n layer      next-intl v4: routing → proxy → navigation → request
  ├─ design system   Tailwind v4 CSS-first @theme tokens (logo-derived palette)
  ├─ animation layer GSAP + ScrollTrigger behind a guarded, reduced-motion API
  ├─ UI layer        semantic, reusable, logical-property components
- └─ content layer   typed config + message JSON — no fabricated company data
+ ├─ content layer   published content from the API, message JSON as fallback
+ └─ admin UI        /admin, a client of the FastAPI backend
+
+FastAPI (backend/) — auth, permissions, content, media, audit log, AI, stock
 ```
+
+See [docs/architecture.md](docs/architecture.md) for the full picture.
 
 ### Folder structure
 
 ```
 /
-├── messages/                      # en.json / ar.json — all user-facing copy
+├── messages/              # en.json / ar.json — public site copy
 ├── public/
-│   ├── brand/                     # logo SVGs + provenance README
-│   └── media/README.md            # where hero video / photography lands
-├── scripts/
-│   └── verify-routes.mjs          # route + locale assertions against `next start`
+│   ├── brand/             # logo SVGs + provenance README
+│   └── media/             # licensed footage and stills (Git LFS)
 ├── src/
-│   ├── proxy.ts                   # next-intl locale middleware (Next 16 convention)
-│   ├── i18n/
-│   │   ├── routing.ts             # locales, prefix strategy, Locale type
-│   │   ├── navigation.ts          # Link / useRouter / usePathname wrappers
-│   │   └── request.ts             # locale via next/root-params + messages
+│   ├── proxy.ts           # locale routing + /admin session guard
+│   ├── i18n/              # locales, navigation wrappers, request config
 │   ├── app/
-│   │   ├── globals.css            # Tailwind + token import
-│   │   ├── icon.svg/favicon.ico   # brand browser icon
-│   │   └── [locale]/              # root layout lives here (see decision 1)
-│   │       ├── layout.tsx         # <html lang dir>, fonts, header/main/footer
-│   │       ├── page.tsx           # homepage = hero + section registry
-│   │       └── not-found.tsx
-│   ├── styles/tokens.css          # ALL design tokens (logo-derived palette)
-│   ├── lib/
-│   │   ├── config/site.ts         # typed nav + homepage section registry
-│   │   ├── seo/metadata.ts        # per-locale metadata + hreflang
-│   │   ├── motion/                # gsap, useScopedGsap, reduced-motion
-│   │   └── utils/cn.ts
+│   │   ├── [locale]/      # public root layout, homepage, localized 404
+│   │   ├── admin/         # login + (panel) — separate root layouts
+│   │   ├── api/           # revalidate webhook, login/logout proxies
+│   │   ├── robots.ts      # /robots.txt
+│   │   └── sitemap.ts     # /sitemap.xml
 │   ├── components/
-│   │   ├── layout/                # Container, Section, SiteHeader, SiteFooter, SkipLink
-│   │   ├── media/                 # HeroMedia (slot + designed fallback), HeroVideo
-│   │   ├── motion/                # LineReveal (masked line wrapper)
-│   │   ├── navigation/            # DesktopNav, MobileNav, LocaleSwitcher
-│   │   ├── sections/              # HomeHero/HeroScene, CorporateIntro/IntroScene, SectionShell
-│   │   └── ui/                    # LogoMark (SVG mark), ScrollIndicator
-│   └── types/                     # reserved for shared domain types
-├── next.config.ts                 # next-intl plugin + Tailwind turbopack rule
-├── tsconfig.json                  # strict, @/* → src/*
-└── eslint.config.mjs
+│   │   ├── admin/         # admin editors and navigation
+│   │   ├── layout/        # Container, Section, SiteHeader, SiteFooter, SkipLink
+│   │   ├── media/         # HeroMedia, HeroVideo, SceneMedia
+│   │   ├── motion/        # reusable effects: reveals, thread, cursor, smooth scroll
+│   │   ├── navigation/    # DesktopNav, MobileNav, LocaleSwitcher
+│   │   ├── sections/      # one folder per homepage section
+│   │   └── ui/            # LogoMark, Gallery, DemoLabel, ScrollIndicator
+│   ├── lib/
+│   │   ├── admin/         # admin API client, session, types
+│   │   ├── api/           # public site reads from the backend
+│   │   ├── config/site.ts # navigation, media slots, section ids
+│   │   ├── demo/          # structure of the fallback demo content
+│   │   ├── fonts.ts       # font definitions
+│   │   ├── motion/        # gsap, tokens, useScopedGsap, reduced-motion
+│   │   └── seo/           # metadata + hreflang
+│   └── styles/tokens.css  # design tokens
+├── backend/
+│   ├── app/               # FastAPI: api/, core/, db/, services/, ai/, ops/
+│   ├── scripts/           # smoke_e2e.py — manual end-to-end test
+│   └── tests/             # pytest
+├── scripts/               # check.mjs, verify-routes.mjs
+├── deploy/                # untested templates for a future VPS
+└── docs/
 ```
 
 ### Key architectural decisions
 
-1. **`app/[locale]/layout.tsx` *is* the root layout.** There is deliberately
-   no `app/layout.tsx` above it. Because `[locale]` is the top-most segment,
-   `locale` becomes a *root parameter*, readable anywhere via
-   `next/root-params`. That is what lets `<html lang dir>` be set correctly
-   and lets `/en` + `/ar` be **fully prerendered** (verified in the build
-   output: both routes show `○ Static`).
+1. **`app/[locale]/layout.tsx` *is* the public root layout.** There is
+   deliberately no `app/layout.tsx` above it, so `locale` is a *root
+   parameter*, readable via `next/root-params`, and `<html lang dir>` is
+   correct per language. The admin panel has its own root layouts.
 2. **`src/proxy.ts`, not `middleware.ts`.** Next.js 16 renamed the file
    convention; the file was verified against the bundled docs in
    `node_modules/next/dist/docs/`.
 3. **Deterministic locale.** `localePrefix: "always"` +
    `localeDetection: false` + `localeCookie: false` means `/` → `/en` every
    time, no `Accept-Language` negotiation, no cookie, no cache variance.
-4. **All navigation goes through `@/i18n/navigation`.** Never import
-   `next/link` directly — locale prefixing, locale switching and pathname
-   preservation are handled in one place.
+4. **All public navigation goes through `@/i18n/navigation`.** Never import
+   `next/link` directly on the public site — locale prefixing, locale
+   switching and pathname preservation are handled in one place.
 5. **`generateStaticParams` in the root layout** is required because the
    project runs with `cacheComponents: true` (a root parameter without a
    value fails the build).
@@ -125,10 +167,11 @@ Next.js 16 (App Router + Turbopack, Cache Components, static-first)
    `gsap` / `ScrollTrigger` / `useScopedGsap` from `src/lib/motion/*` only.
    That module owns plugin registration, context cleanup and the
    reduced-motion gate.
-7. **No company facts beyond the brief.** No address, phone, e-mail, news
-   item, founding year or claim appears anywhere. The only dynamic value is
-   the footer year, which is why `SiteFooter` carries `"use cache"` (Cache
-   Components rejects an unstable `new Date()` during prerendering).
+7. **No company facts beyond the brief.** The code contains no address, phone,
+   e-mail, founding year or claim. Sample content on the homepage carries a
+   visible demo label.
+8. **FastAPI is the only security boundary.** The checks in Next.js exist for
+   convenience.
 
 ---
 
@@ -152,7 +195,7 @@ Next.js 16 (App Router + Turbopack, Cache Components, static-first)
 | Text / UI | Manrope | IBM Plex Sans Arabic |
 
 All three are loaded through `next/font/google` in
-`src/app/[locale]/layout.tsx`. **Arabic never reuses the Latin display
+`src/lib/fonts.ts`. **Arabic never reuses the Latin display
 face** — the whole stack is swapped under `html[dir="rtl"]`, so Arabic text
 cannot silently fall back to a Latin serif mid-sentence.
 
@@ -163,7 +206,7 @@ from official guidelines (provenance in `public/brand/README.md`).
 
 1. Colours → edit `src/styles/tokens.css` — the only file with colour values.
 2. Fonts → edit the three `next/font/google` definitions in
-   `src/app/[locale]/layout.tsx`.
+   `src/lib/fonts.ts`.
 3. Logo → replace the SVGs in `public/brand/`; `LogoMark.tsx` needs no
    change while the file names match.
 
@@ -179,11 +222,11 @@ Nothing else hardcodes brand values.
 | Root URL | `/` → **307** → `/en` (deterministic) |
 | Direction | `<html lang dir>` set per locale; invalid locale → `notFound()` |
 | Layout | logical properties everywhere (`ms-`/`me-`, `start-`/`end-`, `rtl:` variants) — **not** a mirrored English DOM |
-| Copy | `messages/en.json`, `messages/ar.json` — single source, keyed namespaces |
+| Copy | `messages/en.json`, `messages/ar.json`; hero, intro and sector copy is replaced by published content blocks when they exist |
 | Language switch | real `<a>` links that keep the current pathname and swap only the prefix |
 | SEO | per-locale `generateMetadata` + `alternates.languages` hreflang; next-intl also emits the `Link` response header |
 
-Namespaces: `Nav`, `Meta`, `A11y`, `Home`, `Footer`.
+Namespaces: `Nav`, `Meta`, `A11y`, `Home`, `Demo`, `Footer`, `NotFound`.
 
 Verified: `/ar` renders `dir="rtl"` with Arabic navigation and leaks no
 English nav labels (`npm run verify`).
@@ -191,8 +234,6 @@ English nav labels (`npm run verify`).
 ---
 
 ## 6. Animation setup
-
-Infrastructure plus the first two live sequences (hero + introduction).
 
 ```ts
 // The only sanctioned import path for GSAP in this codebase
@@ -203,6 +244,7 @@ import { usePrefersReducedMotion } from "@/lib/motion/reduced-motion";
 
 - **`gsap.ts`** registers `ScrollTrigger` + `useGSAP` exactly once, guarded
   by `typeof window` so Server Components can import it safely.
+- **`tokens.ts`** holds the shared durations, eases and media queries.
 - **`useScopedGsap.ts`** is `useGSAP` with a guaranteed `gsap.context`
   revert on unmount / dependency change — this is what stops pinned and
   scrubbed sections from leaking when the locale changes.
@@ -211,37 +253,59 @@ import { usePrefersReducedMotion } from "@/lib/motion/reduced-motion";
 - **Global CSS guard** in `tokens.css` collapses every transition and
   animation under `prefers-reduced-motion: reduce`, and disables smooth
   scrolling.
-- **Framer Motion** is reserved for UI micro-interactions (the mobile
-  overlay); **GSAP** is reserved for scroll storytelling.
+- **`drag.ts`** registers GSAP's drag plugins. Load it with `import()`, only
+  when something draggable is near the screen.
+- **The 3D film** is held with CSS `position: sticky` and the `film:` Tailwind
+  variant, not ScrollTrigger's `pin`. Its height is set before JavaScript loads, so
+  the page never jumps.
+- **`src/styles/motion.css`** holds the hero entrance and the language
+  cross-fade. The entrance is CSS so it starts at first paint, before JavaScript.
+- **Lenis** (`SmoothScroll`) smooths wheel scrolling on desktop only.
 
-### Live sequences (milestone 2)
+The approved plan and its status: [docs/animation-plan.md](docs/animation-plan.md).
+
+### Live sequences
 
 | Where | Kind | Purpose |
 | --- | --- | --- |
-| `HeroScene` | load timeline | eyebrow → masked headline lines → statement → subtitle → scroll cue |
-| `HeroScene` | scrub (`scrub: 0.6`, **no pinning**) | media parallax + scale, content drift, line separation, scrim deepen, cue fade |
-| `IntroScene` | one-shot on entry (`once: true`) | rule draw, masked headline, prose stagger, sector index rise |
+| `HeroScene` | CSS, at first paint | shutters part from a gold line, headline rises by letter (by word in Arabic), copy fades in |
+| `useHeroExit` | scrub (`scrub: 0.6`, not pinned) | picture closes into a rounded window, headline words drift apart, copy fades out |
+| `PointerGlow` | mouse, desktop only | gold light follows the cursor in the hero |
+| `SectorRibbon` | continuous, with a pause button | sector names; speed and direction follow the scroll |
+| `IntroScene`, `StatementFill` | one-shot, then scrub | rule and headline reveal; the statement fills with ink word by word |
+| `SectorPreview` | mouse, desktop only | a picture follows the cursor over the sector rows |
+| `SectorScene` | scrub | cross-dissolve between the three sector scenes |
+| `JourneyFilm` | scroll, held on screen | the 3D film: one crate from the tree to the hotel |
+| `SectorList` | scrub | a bar of light crosses each food category and fuel service |
+| `Gallery`, `CursorLabel` | drag | drag strip with buttons and arrow keys; "Drag" label beside the cursor |
+| `Doorway`, `RoomStack` | scrub | the film opens from a doorway; room cards stack |
+| `HighlightsPanels` | one-shot, then hover | shutters open; the hovered panel grows |
+| `NewsList` | one-shot, then hover | rows rise from their lines; an empty state when nothing is published |
+| `ContactClosing` | scrub | the headline fills with gold and a frame draws around it |
+| `GoldThread`, `ScrollProgress` | scroll | gold line across section joins; page progress under the header |
+| `SiteHeader`, `MobileNav`, `DesktopNav` | scroll, click, hover | header hides on the way down; menu curtain; rolling link text |
+| `FooterReveal` | scrub, then one-shot | footer uncovers from below; the large wordmark rises |
+| `PageFade` | language switch | cross-fade between English and Arabic |
 
-Rules every sequence follows: both scenes gate their `gsap.matchMedia()`
+Rules every sequence follows: all scenes gate their `gsap.matchMedia()`
 queries on `(prefers-reduced-motion: no-preference)` — a reduced-motion
 user gets **no GSAP at all**, and the SSR HTML ships no hidden states, so
 content is fully visible without JavaScript or with motion disabled. The
-hero splits `full` (≥ 768 px) from `light` (< 768 px), cutting parallax
-distance and backdrop scale to ~40% on phones. ScrollTrigger positions are
-re-measured once after `document.fonts.ready`. No scroll hijacking; the
-only scrub spans the hero itself.
+hero exit runs at about 40% strength below 768 px. ScrollTrigger positions are
+re-measured once after `document.fonts.ready`. No scroll hijacking.
 
 ---
 
 ## 7. Responsive navigation
 
 - Semantic `<header>` / `<nav aria-label>` + a skip link to `<main id="main">`.
-- **Transparent over the hero → solid on scroll** (24 px threshold,
-  passive scroll listener, CSS transition only — no GSAP for chrome).
+- **Transparent over the hero → dark glass on scroll** (24 px threshold,
+  passive scroll listener, CSS transition only). It slides away while
+  scrolling down and returns on the way up, on focus and on section links.
   Pages without a dark hero pass `variant="solid"`.
-- **Desktop (≥ 768 px):** wordmark, primary nav with an inline-start
+- **Desktop (≥ 1280 px):** wordmark, primary nav with an inline-start
   underline that grows correctly in both directions, language switch.
-- **Mobile (< 768 px):** full-screen overlay — focus moved in on open and
+- **Below 1280 px:** full-screen overlay — focus moved in on open and
   restored on close, Tab trapped inside, `Escape` closes, body scroll
   locked, `aria-expanded` on the trigger, unmounted (not just hidden) while
   closed. Closes itself if the viewport crosses the breakpoint.
@@ -250,95 +314,73 @@ only scrub spans the hero itself.
 
 ---
 
-## 8. Homepage section architecture
+## 8. Homepage
 
-Declared once in `src/lib/config/site.ts`:
+`src/app/[locale]/page.tsx` renders, in order:
 
-```ts
-type SectionId =
-  | "hero" | "intro" | "food-supply-chain" | "hospitality"
-  | "fuel-stations" | "highlights" | "news" | "contact";
-```
+| Section | Content source |
+| --- | --- |
+| Hero, introduction | Published content blocks, else `messages/*.json` |
+| Food supply chain, hospitality, fuel stations | Published content blocks, else `messages/*.json` and `src/lib/demo/` |
+| Highlights | `messages/*.json` |
+| News | Up to 6 published articles, else placeholder copy |
+| Contact | `messages/*.json` |
 
-`src/app/[locale]/page.tsx` renders `HomeHero`, then the registry in
-order. The `intro` entry resolves to `CorporateIntro` — a real editorial
-spread (section index + rule, two-column statement/prose, three-cell
-hairline sector index linking to `#food-supply-chain`, `#hospitality`,
-`#fuel-stations`). Every other entry still renders a `SectionShell` with
-the correct landmark, anchor id, heading hierarchy, editorial index and
-rhythm, **stating that its content arrives in the next milestone.** No
-lorem ipsum, no stock cards, no invented news.
-
-### Hero media slot
-
-`heroMedia` in `src/lib/config/site.ts` is the single switch for the
-hero's media layer (currently `null`):
-
-```ts
-{ kind: "image", src, alt, width, height }   // → next/image, priority
-{ kind: "video", src, poster }               // → muted loop, no autoplay under reduced motion
-null                                         // → designed fallback atmosphere
-```
-
-The fallback is an abstract architectural composition (two-rhythm grid,
-direction-aware gold light pool and shaft, vignette, film grain) built
-from gradients — deliberately non-photographic, so it can never be
-mistaken for Alder-owned imagery. `--hero-glow-x` / `--hero-shaft` mirror
-under `html[dir="rtl"]`, so the composition re-frames for Arabic.
+Section ids, navigation (`primaryNav`) and media slots (`heroMedia`,
+`sceneMedia`) are in `src/lib/config/site.ts`. Setting `heroMedia` to `null`
+shows a CSS-only fallback. All footage is licensed stock, recorded in
+[`public/media/ASSET-LICENSES.md`](public/media/ASSET-LICENSES.md).
 
 ---
 
-## 9. Known limitations
+## 9. Admin panel
 
-1. **Brand derived, not official.** Colours and the logo are reconstructed
-   from the supplied artwork; typefaces remain placeholders. None of it is
-   authoritative brand-guideline output yet.
-2. **Partial content.** Navigation, metadata, hero copy and the corporate
-   introduction exist. Sector presentations, news and contact details do
-   not — their shells say so explicitly.
-3. **No media.** `heroMedia` is `null`, so the hero renders its designed
-   CSS fallback; `public/media/` is empty by design. No stock imagery is
-   presented as Alder-owned.
-4. **Nav links are in-page anchors.** They point at homepage sections;
-   sector pages become real routes later by editing `primaryNav` only.
-5. **No localized 404 page.** Unknown routes return Next's default 404
-   rather than a translated one (needs a `[...rest]` catch-all route).
-6. **`NEXT_PUBLIC_SITE_URL` unset → `http://localhost:3000`.** Must be set
-   before launch; no production domain is hardcoded.
-7. **`eslint-config-next` ships plugins whose peer range caps at ESLint 9**
-   while the scaffold installs ESLint 10. npm reports ERESOLVE warnings
-   (overridden); `npm run lint` currently passes clean. Pin ESLint to `^9`
-   if a plugin-level failure ever appears.
-8. **Fonts are fetched from Google Fonts at build time.** For fully
-   offline/air-gapped builds, move to `next/font/local`.
-9. **Hero video path is untested with a real file.** `HeroVideo` is wired
-   and typechecks, but no approved asset exists to exercise it; the poster
-   + `preload="none"` behaviour is verified only by code review.
-10. **AR hero headline carries no full stops** (Arabic typography
-    convention) while the EN headline does — intentional, but worth a
-    native-speaker review before launch.
+| Section | Path |
+| --- | --- |
+| Dashboard | `/admin` |
+| Site settings | `/admin/settings` |
+| Navigation, content blocks, media | `/admin/nav`, `/admin/content`, `/admin/media` |
+| News, careers, contact, legal | `/admin/news`, `/admin/careers`, `/admin/contact`, `/admin/legal` |
+| Users, audit log | `/admin/users`, `/admin/audit` |
+
+The backend also has AI assist and a stock module. Stock has no UI yet.
+
+AI assist needs a Groq API key, which can only be saved through the API for now.
+See [docs/progress.md](docs/progress.md) for the current gaps.
 
 ---
 
-## 10. Recommended next implementation task
+## 10. Deployment
 
-**The three sector presentations** (`food-supply-chain`, `hospitality`,
-`fuel-stations`).
+The frontend is set up for Vercel (`vercel.json`,
+[docs/vercel-cicd.md](docs/vercel-cicd.md)). Where the backend will run is not
+decided yet. See [docs/decisions.md](docs/decisions.md).
 
-Scope: replace each `SectionShell` placeholder with a real section built
-on the now-proven patterns — `Section` + `Container` + editorial index,
-`LineReveal` typography, `useScopedGsap` sequences gated on
-`(prefers-reduced-motion: no-preference)`, and content sourced only from
-`messages/*.json` + typed config (no fabricated properties, statistics,
-locations or partnerships). Approved photography, when it lands in
-`public/media/`, slots into `heroMedia` and any section media slots with
-no component changes.
+Set `NEXT_PUBLIC_SITE_URL`, `FASTAPI_URL`, `FASTAPI_INTERNAL_URL` and
+`REVALIDATE_SECRET` for the frontend. Backend variables are listed in
+`backend/.env.example`.
+
+---
+
+## 11. Known limitations
+
+Bugs are tracked in [docs/progress.md](docs/progress.md). Other limits:
+
+1. **Brand derived, not official.** Colours and logo are reconstructed from the
+   supplied artwork; typefaces are placeholders.
+2. **One public page.** Navigation links are anchors on the homepage. There are
+   no public pages for news articles, careers or legal.
+3. **Some admin content is not shown publicly:** navigation, site settings,
+   careers, contact and legal.
+4. **`NEXT_PUBLIC_SITE_URL` unset → `http://localhost:3000`.** Set it before
+   launch; no production domain is hardcoded.
+5. **Fonts are fetched from Google Fonts at build time.** For offline builds,
+   move to `next/font/local`.
+6. **Arabic copy** needs a native-speaker review before launch.
 
 ---
 
 ## Out of scope (future milestones)
 
-Hotel booking backend · payment gateway · food quotation backend · admin
-dashboard · fuel station database. The `[locale]` route structure, the typed
-config layer and the isolated animation lib are the seams those plug into —
-none of them require rebuilding the frontend.
+Hotel booking backend · payment gateway · food quotation backend · fuel station
+database.

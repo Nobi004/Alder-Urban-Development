@@ -3,7 +3,12 @@ import { getTranslations } from "next-intl/server";
 import { routing, type Locale } from "@/i18n/routing";
 import { siteConfig } from "@/lib/config/site";
 
-function resolveOrigin(): string {
+/**
+ * Canonical origin for SEO surfaces — `NEXT_PUBLIC_SITE_URL` when set,
+ * otherwise the configured default. Exported for `sitemap.ts` / `robots.ts`
+ * so no origin is ever hardcoded twice.
+ */
+export function resolveOrigin(): string {
   const fromEnv = process.env.NEXT_PUBLIC_SITE_URL;
   if (fromEnv && /^https?:\/\//.test(fromEnv)) {
     return fromEnv.replace(/\/$/, "");

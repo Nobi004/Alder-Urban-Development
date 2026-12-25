@@ -22,7 +22,11 @@
     "closeMenu": "Close navigation menu",
     "switchLanguage": "Switch language",
     "localeSwitcherLabel": "Language",
-    "currentSection": "Current section"
+    "currentSection": "Current section",
+    "pauseMotion": "Pause moving text",
+    "playMotion": "Play moving text",
+    "pauseVideo": "Pause background video",
+    "playVideo": "Play background video"
   },
   "Home": {
     "hero": {
@@ -156,10 +160,70 @@
     "bookingNote": "Preview only — not connected to a booking system.",
     "galleryPrevious": "Previous image",
     "galleryNext": "Next image",
-    "galleryStatus": "Image {current} of {total}"
+    "galleryStatus": "Image {current} of {total}",
+    "galleryDrag": "Drag"
   },
   "Footer": {
     "rights": "© {year} Alder Urban Development. All rights reserved.",
     "sectors": "Food Supply Chain · Hospitality · Fuel Stations"
+  },
+  "NotFound": {
+    "code": "404",
+    "title": "Page not found",
+    "message": "The page you are looking for doesn’t exist, was moved, or is no longer available.",
+    "homeLink": "Back to home"
+  },
+  "Journey": {
+    "title": "The journey of one crate",
+    "shots": [
+      {
+        "name": "Harvest",
+        "lines": [
+          "Every journey starts",
+          "on the tree."
+        ],
+        "text": "Scroll to follow one crate."
+      },
+      {
+        "name": "Cold store",
+        "lines": [
+          "Kept cool,",
+          "kept fresh."
+        ],
+        "text": "From the grove, straight into the cold."
+      },
+      {
+        "name": "Loading",
+        "lines": [
+          "Loaded in order,",
+          "crate by crate."
+        ],
+        "text": "The doors close and the lights come on."
+      },
+      {
+        "name": "Night road",
+        "lines": [
+          "Then, the road."
+        ],
+        "text": "Through the night, towards the city."
+      },
+      {
+        "name": "Fuel station",
+        "lines": [
+          "Fuel for",
+          "the next mile."
+        ],
+        "text": "Food travels, and fuel keeps it moving."
+      },
+      {
+        "name": "Hotel",
+        "lines": [
+          "The last stop",
+          "is a welcome."
+        ],
+        "text": "Food, fuel and hospitality: one journey."
+      }
+    ],
+    "skip": "Skip the film"
   }
 }

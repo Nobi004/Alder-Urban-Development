@@ -51,7 +51,8 @@ export function HeroVideo({ src, poster, srcWebm, srcMobile }: HeroVideoProps) {
     // by the first callback.
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        // `MotionPause` marks the section when the visitor stops the footage.
+        if (entry.isIntersecting && !video.closest("[data-motion-paused]")) {
           void video.play().catch(() => undefined);
         } else {
           video.pause();
@@ -61,7 +62,11 @@ export function HeroVideo({ src, poster, srcWebm, srcMobile }: HeroVideoProps) {
     );
     observer.observe(video);
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      // Next.js keeps the previous page mounted but hidden after navigation.
+      video.pause();
+    };
   }, [src, srcWebm, srcMobile]);
 
   return (

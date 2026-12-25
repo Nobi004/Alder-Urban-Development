@@ -22,7 +22,7 @@ export function Section({ id, labelledBy, className, ...props }: SectionProps) {
     <section
       id={id}
       aria-labelledby={labelledBy}
-      className={cn("relative scroll-mt-20 py-24 md:py-36", className)}
+      className={cn("relative py-24 md:py-36", className)}
       {...props}
     />
   );

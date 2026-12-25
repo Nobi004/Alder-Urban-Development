@@ -3,8 +3,12 @@
 import { useLocale } from "use-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { LOCALE_SWITCH } from "@/components/motion/PageFade";
 import { siteConfig } from "@/lib/config/site";
 import { cn } from "@/lib/utils/cn";
+
+/** Asks `PageFade` to cross-fade this navigation. */
+const FADE_TYPES = [LOCALE_SWITCH];
 
 interface LocaleSwitcherProps {
   className?: string;
@@ -39,12 +43,17 @@ export function LocaleSwitcher({ className, label }: LocaleSwitcherProps) {
             href={pathname}
             locale={candidate}
             hrefLang={candidate}
+            transitionTypes={FADE_TYPES}
+            // Both languages share one layout, so the visitor keeps their place.
+            scroll={false}
             aria-current={active ? "true" : undefined}
             className={cn(
-              "rounded-sm px-2 py-1 text-[0.72rem] font-semibold uppercase tracking-[0.16em] transition-opacity duration-fast ease-out-expo",
+              "rounded-sm px-2 py-1 text-[0.72rem] font-semibold uppercase tracking-[0.16em] transition-colors duration-fast ease-out-expo",
+              candidate === "ar" && "tracking-normal",
               active
-                ? "underline decoration-1 underline-offset-4 opacity-100"
-                : "opacity-50 hover:opacity-100",
+                ? "underline decoration-1 underline-offset-4"
+                : // Dimmed by colour, not opacity, which would dim the focus ring too.
+                  "text-current/60 hover:text-current",
             )}
           >
             {siteConfig.localeNames[candidate]}

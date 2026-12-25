@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useRef } from "react";
 import { gsap } from "@/lib/motion/gsap";
 import { useScopedGsap } from "@/lib/motion/useScopedGsap";
+import { MotionPause } from "@/components/media/MotionPause";
 import { SceneMedia, type SceneMediaProps } from "@/components/media/SceneMedia";
 import { Container } from "@/components/layout/Container";
 
@@ -19,6 +20,10 @@ interface SectorSceneProps {
    * headline, prose and the sector's demo blocks.
    */
   panel: ReactNode;
+  /** Decoration on top of the footage, inside the sticky stage. */
+  overlay?: ReactNode;
+  /** Full-width block below the panel, for a scene driven by scroll. */
+  wide?: ReactNode;
 }
 
 /**
@@ -37,7 +42,7 @@ interface SectorSceneProps {
  * render at full opacity with static posters (SceneMedia already suppresses
  * video), so nothing is hidden and nothing animates.
  */
-export function SectorScene({ id, labelledBy, media, panel }: SectorSceneProps) {
+export function SectorScene({ id, labelledBy, media, panel, overlay, wide }: SectorSceneProps) {
   const rootRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -116,18 +121,24 @@ export function SectorScene({ id, labelledBy, media, panel }: SectorSceneProps) 
       id={id}
       ref={rootRef}
       aria-labelledby={labelledBy}
-      className="relative scroll-mt-20 bg-ink-950"
+      className="relative bg-ink-950"
     >
       {/* Sticky footage stage — full-bleed, `svh` so mobile URL bars never
           crop it. */}
       <div ref={stageRef} className="sticky top-0 h-svh overflow-hidden">
         <SceneMedia {...media} />
+        {overlay}
       </div>
 
       {/* Dwell spacer: transparent runway that keeps the panel below the
           fold for the first stretch of scroll, giving the video a
-          full-screen beat of its own. */}
-      <div aria-hidden="true" className="h-[65svh]" />
+          full-screen beat of its own. The pause button rides at its end, on
+          the footage and just above the panel. */}
+      <div className="relative z-10 flex h-[65svh] items-end">
+        <Container className="flex justify-end pb-6">
+          <MotionPause rootRef={rootRef} />
+        </Container>
+      </div>
 
       {/* Editorial panel — scrolls up over the stuck footage; translucent so
           the video stays faintly visible behind the copy. */}
@@ -136,6 +147,7 @@ export function SectorScene({ id, labelledBy, media, panel }: SectorSceneProps) 
         className="relative z-10 border-t border-white/10 bg-ink-950/92 backdrop-blur-[2px]"
       >
         <Container className="py-20 md:py-28">{panel}</Container>
+        {wide}
       </div>
     </section>
   );

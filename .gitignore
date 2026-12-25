@@ -34,8 +34,19 @@ yarn-error.log*
 .env*
 !.env.example
 
+# python backend
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+backend/*.db
+
 # vercel
 .vercel
+
+# evidence
+/evidence/
 
 # typescript
 *.tsbuildinfo
