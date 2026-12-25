@@ -32,57 +32,8 @@ export default async function PanelLayout({ children }: { children: ReactNode })
     backendUnreachable = true;
   }
 
-  // Dev mode: bypass auth entirely with a mock super_admin session.
-  if (ADMIN_DEV_MODE && !user) {
-    const mockUser = {
-      id: "dev-mode-user",
-      email: "admin@alder.dev",
-      name: "Dev Admin",
-      role: "super_admin",
-      is_active: true,
-    };
-    return (
-      <html lang="en" dir="ltr" className={fontVariables}>
-        <body className="min-h-screen bg-paper text-ink-900 antialiased">
-          <DevWarningBanner />
-          <div className="flex min-h-screen">
-            <aside className="flex w-60 shrink-0 flex-col bg-ink-950 text-ink-100">
-              <div className="border-b border-ink-700 px-5 py-5">
-                <p className="text-xs tracking-label text-gold-400">Alder</p>
-                <p className="font-display text-lg text-paper">Admin Panel</p>
-              </div>
-
-              <AdminNav />
-
-              <div className="border-t border-ink-700 px-5 py-4">
-                <p className="truncate text-xs text-ink-300" title={mockUser.email}>
-                  {mockUser.email}
-                </p>
-                <span className="mt-1 inline-block rounded border border-gold-400/40 px-1.5 py-0.5 text-[10px] tracking-label text-gold-400">
-                  {mockUser.role.replace("_", " ")}
-                </span>
-              </div>
-            </aside>
-
-            <div className="flex min-w-0 flex-1 flex-col">
-              <header className="flex items-center justify-between gap-4 border-b border-ink-100 bg-paper-dim px-8 py-3">
-                <p className="text-sm text-ink-500">
-                  Content operations — every change is recorded
-                </p>
-                <div className="flex items-center gap-4">
-                  <span className="text-sm text-ink-700">{mockUser.name}</span>
-                  <LogoutButton />
-                </div>
-              </header>
-
-              <main className="flex-1 px-8 py-8">{children}</main>
-            </div>
-          </div>
-        </body>
-      </html>
-    );
-  }
-
+  // In ADMIN_DEV_MODE getCurrentAdmin() supplies the mock user, so this only
+  // runs for a real signed-out visitor outside dev mode.
   if (!user) {
     return (
       <html lang="en" dir="ltr" className={fontVariables}>
@@ -101,7 +52,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
     <html lang="en" dir="ltr" className={fontVariables}>
       <body className="min-h-screen bg-paper text-ink-900 antialiased">
         <DevWarningBanner />
-        <div className="flex min-h-screen">
+        <div className={`flex min-h-screen ${ADMIN_DEV_MODE ? "pt-[48px]" : ""}`}>
           <aside className="flex w-60 shrink-0 flex-col bg-ink-950 text-ink-100">
             <div className="border-b border-ink-700 px-5 py-5">
               <p className="text-xs tracking-label text-gold-400">Alder</p>

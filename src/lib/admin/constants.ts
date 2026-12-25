@@ -12,4 +12,6 @@ export const FASTAPI_INTERNAL =
 export const API_BASE = "/api/v1";
 
 /** Dev mode: skips the login redirect (local testing only, never production). */
-export const ADMIN_DEV_MODE = process.env.NEXT_PUBLIC_ADMIN_DEV_MODE === "true";
+export const ADMIN_DEV_MODE =
+  process.env.NODE_ENV !== "production" &&
+  process.env.NEXT_PUBLIC_ADMIN_DEV_MODE === "true";
