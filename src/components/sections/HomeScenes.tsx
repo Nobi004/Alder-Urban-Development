@@ -1,6 +1,14 @@
 import { getTranslations } from "next-intl/server";
 
 import type { SectorSceneContent } from "@/lib/api/content";
+import {
+  foodCategories,
+  foodGallery,
+  hospitalityAmenities,
+  hospitalityRooms,
+  fuelServices,
+  fuelExperience,
+} from "@/lib/demo";
 import { sceneMedia } from "@/lib/config/site";
 import { SectorScene } from "./SectorScene";
 import { DemoLabel } from "@/components/ui/DemoLabel";
@@ -59,12 +67,34 @@ export async function HomeScenes({
     </div>
   );
 
+  /**
+   * Structure-only demo lists for the fallback path — ids and message-key
+   * suffixes only, so every string still resolves from `messages/*.json`
+   * (EN and AR alike). Shapes match `SectorSceneContent` exactly.
+   */
+  const demoLists: Partial<
+    Record<
+      string,
+      Pick<
+        SectorSceneContent,
+        "categories" | "amenities" | "rooms" | "services" | "experience"
+      >
+    >
+  > = {
+    food: { categories: [...foodCategories] },
+    hospitality: {
+      amenities: [...hospitalityAmenities],
+      rooms: [...hospitalityRooms],
+    },
+    fuel: { services: [...fuelServices], experience: [...fuelExperience] },
+  };
+
   const resolveScene = (
     sector: string,
     content: SectorSceneContent | null,
   ): SectorSceneContent => {
     if (content) return content;
-    // Fallback to translations
+    // Fallback to translations + the demo sample lists
     const block = rawSectorContent[sector] ?? {};
     return {
       headlineLines: [
@@ -79,12 +109,25 @@ export async function HomeScenes({
       servicesTitle: pick(block, "servicesTitle"),
       experienceTitle: pick(block, "experienceTitle"),
       galleryTitle: pick(block, "galleryTitle"),
+      ...demoLists[sector],
     };
   };
 
   const foodScene = resolveScene("food", scenes["food"]);
   const hospScene = resolveScene("hospitality", scenes["hospitality"]);
   const fuelScene = resolveScene("fuel", scenes["fuel"]);
+
+  /**
+   * Filmstrip stills for the food scene — demo content only on the
+   * fallback path (a published block never carries gallery data), with
+   * alt text resolved from the same message namespace as the lists.
+   */
+  const foodGalleryItems = scenes["food"]
+    ? []
+    : foodGallery.map((item) => ({
+        src: item.src,
+        alt: pick(rawSectorContent.food, item.altKey),
+      }));
 
   return (
     <>
@@ -141,7 +184,7 @@ export async function HomeScenes({
 
               <div className="lg:col-span-5 lg:col-start-8">
                 <Gallery
-                  items={[]}
+                  items={foodGalleryItems}
                   label={foodScene.galleryTitle || ""}
                   previousLabel={demo("galleryPrevious")}
                   nextLabel={demo("galleryNext")}
