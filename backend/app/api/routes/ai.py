@@ -12,6 +12,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from ..deps import get_client_context, require_role, require_scope
+from ..schemas import AIAssistRequest
 from ...db.session import get_db
 from ...db.models import User
 from ...services.audit import log_action
@@ -24,14 +25,19 @@ router = APIRouter(prefix="/ai", tags=["ai"])
 async def ai_assist(
     request: Request,
     background: BackgroundTasks,
-    block_type: str,
-    locale: str,
-    current_content: str,
-    instruction: str,
+    payload: AIAssistRequest,
     db: Session = Depends(get_db),
     user: User = Depends(require_scope("content_blocks", "edit")),
 ) -> dict:
-    """AI assist — rewrite or generate content using Groq."""
+    """AI assist — rewrite or generate content using Groq.
+
+    `AIAssistRequest` is read from the JSON body so the frontend can POST
+    a structured payload instead of relying on query parameters.
+    """
+    block_type = payload.block_type
+    locale = payload.locale
+    current_content = payload.current_content
+    instruction = payload.instruction
     service = get_ai_service(db)
     if not service.is_configured:
         raise HTTPException(
