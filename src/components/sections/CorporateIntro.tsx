@@ -1,46 +1,79 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import type { IntroContent } from "@/lib/api/content";
-import { sceneMedia, sectorNav, type SectionId } from "@/lib/config/site";
-import { IntroScene, type IntroSector } from "./IntroScene";
+import { Container } from "@/components/layout/Container";
+import { Section } from "@/components/layout/Section";
+import { LineReveal } from "@/components/motion/LineReveal";
+import { ReadingLight } from "@/components/motion/ReadingLight";
+import { Reveal } from "@/components/motion/Reveal";
+import { Stat } from "@/components/ui/Stat";
+import { sectorNav, sectorShots } from "@/lib/config/site";
+import { getFigures } from "@/lib/content";
+import { SectorCards } from "./SectorCards";
 
-/** The still shown for each sector in the index. */
-const SECTOR_IMAGES: Partial<Record<SectionId, string>> = {
-  "food-supply-chain": sceneMedia.food.poster,
-  hospitality: sceneMedia.hospitality.poster,
-  "fuel-stations": sceneMedia.fuel.poster,
-};
-
-/**
- * Server half of the corporate introduction.
- *
- * Receives typed intro content (from the API repository) plus navigation
- * labels from translations. Falls back to translation messages when no
- * published intro block exists.
- */
+/** Who Alder is, a way into each sector, and the group in figures. */
 export async function CorporateIntro({ intro }: { intro: IntroContent | null }) {
-  const t = await getTranslations("Home");
-  const nav = await getTranslations("Nav");
-
-  const sectors: IntroSector[] = sectorNav.map((item) => ({
-    hash: item.hash,
-    label: nav(item.labelKey),
-    image: SECTOR_IMAGES[item.section] ?? sceneMedia.food.poster,
-  }));
+  const [t, nav, locale] = await Promise.all([
+    getTranslations("Home"),
+    getTranslations("Nav"),
+    getLocale(),
+  ]);
+  const headline = intro?.headlineLines.filter(Boolean) ?? [];
+  const figures = getFigures(locale);
 
   return (
-    <IntroScene
-      label={intro?.label ?? t("intro.label")}
-      headlineLines={
-        intro?.headlineLines ?? [
-          t("intro.headlineLine1"),
-          t("intro.headlineLine2"),
-        ]
-      }
-      lead={intro?.lead ?? t("intro.lead")}
-      body={intro?.body ?? t("intro.body")}
-      indexLabel={intro?.indexLabel ?? t("intro.indexLabel")}
-      sectors={sectors}
-    />
+    <Reveal>
+      <Section id="intro" labelledBy="intro-title" tone="light">
+        <Container>
+          <div className="grid gap-10 md:grid-cols-12 md:gap-8 lg:gap-12">
+            <div className="md:col-span-7">
+              <p className="text-small font-semibold text-accent">
+                {intro?.label || t("intro.label")}
+              </p>
+              <LineReveal
+                as="h2"
+                id="intro-title"
+                lines={
+                  headline.length > 0
+                    ? headline
+                    : [t("intro.headlineLine1"), t("intro.headlineLine2")]
+                }
+                className="mt-5 font-display text-h1 font-normal tracking-display"
+              />
+            </div>
+            <div className="max-w-[34rem] self-end md:col-span-5">
+              <ReadingLight text={intro?.lead || t("intro.lead")} className="text-lead" />
+              <ReadingLight
+                text={intro?.body || t("intro.body")}
+                className="mt-5 text-body text-muted"
+              />
+            </div>
+          </div>
+
+          <div id="sectors" className="mt-16 scroll-mt-28 md:mt-24">
+            <h3 className="sr-only">{intro?.indexLabel || t("intro.indexLabel")}</h3>
+            <SectorCards
+              cards={sectorNav.map((item) => ({
+                id: item.section,
+                hash: item.hash,
+                label: nav(item.labelKey),
+                ...sectorShots[item.section],
+              }))}
+            />
+          </div>
+
+          {figures.length > 0 && (
+            <div className="mt-16 md:mt-28">
+              <h3 className="sr-only">{t("figures.title")}</h3>
+              <dl className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+                {figures.map((figure) => (
+                  <Stat key={figure.id} value={figure.value} label={figure.label} />
+                ))}
+              </dl>
+            </div>
+          )}
+        </Container>
+      </Section>
+    </Reveal>
   );
 }

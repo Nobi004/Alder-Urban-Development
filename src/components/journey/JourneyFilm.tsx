@@ -3,17 +3,16 @@
 import { useRef } from "react";
 import Image from "next/image";
 import { Container } from "@/components/layout/Container";
+import { Clip } from "@/components/media/Clip";
 import { MotionPause } from "@/components/media/MotionPause";
-import { DemoLabel } from "@/components/ui/DemoLabel";
+import { loadClip } from "@/lib/motion/clip";
 import { gsap, ScrollTrigger } from "@/lib/motion/gsap";
 import { EASE, MEDIA, SCRUB } from "@/lib/motion/tokens";
 import { useScopedGsap } from "@/lib/motion/useScopedGsap";
 import { cn } from "@/lib/utils/cn";
-import type { Journey } from "./scene/createJourney";
-import { CAPTIONS, STILL_CHANGES } from "./timeline";
 
 export interface JourneyShot {
-  /** Where we are, e.g. "Cold store". */
+  /** Where we are, e.g. "Loading". */
   name: string;
   lines: string[];
   text: string;
@@ -23,80 +22,88 @@ interface JourneyFilmProps {
   /** Anchor id. Also the start of the heading's id. */
   id: string;
   title: string;
-  demoLabel: string;
   /** The film is long to scroll through, so there is a way past it. */
   skip: { label: string; href: string };
   shots: readonly JourneyShot[];
 }
 
+/**
+ * The footage, in the order of the captions. `focus` is what a narrow screen
+ * keeps in view; the phone versions in `scripts/build-footage.mjs` match it.
+ */
+const FOOTAGE = [
+  { name: "harvest", focus: "40%" },
+  { name: "storage", focus: "56%" },
+  { name: "loading", focus: "50%" },
+  { name: "road", focus: "45%" },
+  { name: "fuel", focus: "33%" },
+  { name: "hotel", focus: "55%" },
+] as const;
+
 /** Film progress a caption takes to come or go. */
 const FADE = 0.016;
-
-/** One still per shot, in the order of the captions. */
-const STILLS = ["harvest", "cold-store", "loading", "road", "fuel", "hotel"].map(
-  (name) => `/media/journey-${name}.jpg`,
-);
-
-/** Milliseconds near the screen before loading: menu jumps pass by faster. */
+/** Film progress one shot takes to cover the one before it. */
+const WIPE = 0.06;
+/** Milliseconds on one shot before loading: menu jumps pass by faster. */
 const SETTLE = 200;
 
-/** How quickly the film catches up with the scroll position, per second. */
-const CATCH_UP = 4.5;
-
 /**
- * A 3D film driven by scroll: one crate of oranges travels from the tree to a
- * hotel, by way of a cold store, a truck and a fuel station.
+ * A film of real footage, moved on by scroll: from the tree to the hotel, by
+ * way of a warehouse, a truck and a fuel station. Each shot plays in real time
+ * while it is on screen; scrolling wipes the next one over it.
  *
- * Three.js and the scene load only when the section is near the screen. Until
- * then, and without WebGL, a still from the film shows instead. With reduced
- * motion or without JavaScript the section is a normal block of stills and text.
+ * A shot loads just before it is needed, over its still. With reduced motion or
+ * without JavaScript the section is a normal block of stills and text.
  */
-export function JourneyFilm({ id, title, demoLabel, skip, shots }: JourneyFilmProps) {
+export function JourneyFilm({ id, title, skip, shots }: JourneyFilmProps) {
   const rootRef = useRef<HTMLElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useScopedGsap(
     () => {
       const root = rootRef.current;
-      const canvas = canvasRef.current;
-      if (!root || !canvas) return;
+      if (!root) return;
 
       gsap.matchMedia().add(MEDIA.any, () => {
-        const film = playFilm(root, canvas);
-        const trigger = ScrollTrigger.create({
-          trigger: root,
-          start: "top top",
-          end: "bottom bottom",
-          onUpdate: ({ progress }) => film.seek(progress),
-          onRefresh: ({ progress }) => film.seek(progress),
-        });
-        film.seek(trigger.progress);
+        const layers = gsap.utils.toArray<HTMLElement>("[data-film-shot]", root);
+        const film = playFilm(root, layers);
+        const range = { trigger: root, start: "top top", end: "bottom bottom" };
+        const follow = ({ progress }: { progress: number }) => film.seek(progress);
+        film.seek(ScrollTrigger.create({ ...range, onUpdate: follow, onRefresh: follow }).progress);
 
         const timeline = gsap.timeline({
           defaults: { ease: EASE.scrub, duration: FADE },
-          scrollTrigger: {
-            trigger: root,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: SCRUB,
-          },
+          scrollTrigger: { ...range, scrub: SCRUB },
         });
         gsap.utils.toArray<HTMLElement>("[data-caption]", root).forEach((caption, index) => {
-          const { from, to } = CAPTIONS[index];
-          if (from > 0) {
-            timeline.fromTo(caption, { opacity: 0, y: 40 }, { opacity: 1, y: 0 }, from);
+          if (index > 0) {
+            const at = index / layers.length + WIPE / 4;
+            timeline.fromTo(caption, { opacity: 0, y: 40 }, { opacity: 1, y: 0 }, at);
           }
-          if (to < 1) {
+          if (index < layers.length - 1) {
             timeline.fromTo(
               caption,
               { opacity: 1, y: 0 },
               { opacity: 0, y: -40, immediateRender: false },
-              to - FADE,
+              (index + 1) / layers.length - WIPE / 2 - FADE,
             );
           }
         });
-        gsap.utils.toArray<HTMLElement>("[data-next-still]", root).forEach((still, index) => {
-          timeline.fromTo(still, { opacity: 0 }, { opacity: 1 }, STILL_CHANGES[index]);
+        layers.slice(1).forEach((layer, index) => {
+          const at = (index + 1) / layers.length - WIPE / 2;
+          timeline
+            .fromTo(
+              layer,
+              { clipPath: "inset(100% 0% 0% 0%)" },
+              { clipPath: "inset(0% 0% 0% 0%)", duration: WIPE },
+              at,
+            )
+            .fromTo(layer.firstElementChild, { scale: 1.18 }, { scale: 1, duration: WIPE }, at)
+            .fromTo(
+              layers[index],
+              { yPercent: 0 },
+              { yPercent: -12, duration: WIPE, immediateRender: false },
+              at,
+            );
         });
         // Fixes the timeline's length at 1, so its times are film progress.
         timeline.set({}, {}, 1);
@@ -111,8 +118,9 @@ export function JourneyFilm({ id, title, demoLabel, skip, shots }: JourneyFilmPr
     <section
       id={id}
       ref={rootRef}
+      data-tone="dark"
       aria-labelledby={`${id}-title`}
-      className="group relative bg-ink-950 text-paper film:h-[1200svh]"
+      className="relative bg-ink-950 text-paper film:h-[700svh]"
     >
       <h2 id={`${id}-title`} className="sr-only">
         {title}
@@ -120,26 +128,37 @@ export function JourneyFilm({ id, title, demoLabel, skip, shots }: JourneyFilmPr
 
       <div className="film:sticky film:top-0 film:h-svh film:overflow-hidden">
         <div className="absolute inset-0 hidden film:block" aria-hidden="true">
-          <Image src={STILLS[0]} alt="" fill sizes="100vw" className="object-cover" />
-          {/* Only where the film cannot run: `playFilm` sets `data-still`. */}
-          {STILLS.slice(1).map((still) => (
+          {FOOTAGE.map(({ name, focus }, index) => (
             <div
-              key={still}
-              data-next-still
-              className="absolute inset-0 hidden opacity-0 group-data-still:block"
+              key={name}
+              data-film-shot
+              className={cn(
+                "absolute inset-0 overflow-hidden",
+                // Out of sight until the timeline takes over.
+                index > 0 && "[clip-path:inset(100%_0_0_0)]",
+              )}
             >
-              <Image src={still} alt="" fill sizes="100vw" className="object-cover" />
+              <div className="absolute inset-0">
+                <Image
+                  src={`/media/footage/film-${name}.jpg`}
+                  alt=""
+                  fill
+                  sizes="100vw"
+                  className="object-cover"
+                  style={{ objectPosition: `${focus} 50%` }}
+                />
+                <Clip
+                  src={`/media/footage/film-${name}.mp4`}
+                  phoneSrc={`/media/footage/film-${name}-phone.mp4`}
+                  loop
+                />
+              </div>
             </div>
           ))}
-          <canvas
-            ref={canvasRef}
-            className="absolute inset-0 size-full opacity-0 transition-opacity duration-[1200ms] data-ready:opacity-100"
-          />
           {/* Lens falloff and the shade behind the captions. */}
-          <div className="absolute inset-0 bg-[radial-gradient(120%_100%_at_50%_45%,transparent_50%,rgb(0_0_0/0.7)_100%)]" />
-          <div className="absolute inset-y-0 start-0 w-3/5 bg-linear-to-r from-ink-950/65 to-transparent max-md:hidden rtl:bg-linear-to-l" />
-          <div className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-ink-950/85 to-transparent" />
-          <div className="film-grain absolute inset-0 opacity-[0.14] mix-blend-overlay" />
+          <div className="absolute inset-0 bg-[radial-gradient(120%_100%_at_50%_45%,transparent_55%,rgb(0_0_0/0.55)_100%)]" />
+          <div className="absolute inset-y-0 start-0 w-3/4 bg-linear-to-r from-ink-950/80 via-ink-950/40 to-transparent max-md:hidden rtl:bg-linear-to-l" />
+          <div className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-ink-950/90 via-ink-950/50 to-transparent" />
           {/* Widescreen bars. */}
           <div className="absolute inset-x-0 top-0 h-[5svh] bg-ink-950" />
           <div className="absolute inset-x-0 bottom-0 h-[5svh] bg-ink-950" />
@@ -152,43 +171,40 @@ export function JourneyFilm({ id, title, demoLabel, skip, shots }: JourneyFilmPr
                 key={index}
                 data-caption
                 className={cn(
-                  "film:absolute film:bottom-[13svh] film:max-w-[min(40rem,100%)]",
+                  "film:absolute film:bottom-[13svh] film:max-w-[min(48rem,100%)]",
                   index > 0 && "film:opacity-0",
                 )}
               >
                 <div className="relative mb-8 aspect-video overflow-hidden film:hidden">
                   <Image
-                    src={STILLS[index]}
+                    src={`/media/footage/film-${FOOTAGE[index].name}.jpg`}
                     alt=""
                     fill
                     sizes="(min-width: 80rem) 72rem, 100vw"
                     className="object-cover"
                   />
                 </div>
-                <p className="mb-4 text-xs font-medium tracking-label text-gold-400">
+                <p className="mb-3 text-small font-semibold text-gold-400">
                   {shot.name}
                 </p>
-                <p className="font-display text-[clamp(min(2.4rem,11vw),5.4vw,5rem)] leading-none font-light tracking-display rtl:leading-[1.3]">
+                <p className="font-display text-h1 font-normal tracking-display">
                   {shot.lines.map((line) => (
                     <span key={line} className="block">
                       {line}
                     </span>
                   ))}
                 </p>
-                <p className="mt-5 text-base leading-relaxed text-paper/80 md:text-lg">
+                <p className="mt-5 text-lead text-paper/85">
                   {shot.text}
                 </p>
               </li>
             ))}
           </ol>
 
-          <div className="mt-12 film:absolute film:top-[calc(5svh+5.5rem)] film:mt-0">
-            <DemoLabel text={demoLabel} />
-          </div>
           <div className="absolute end-6 bottom-[calc(5svh+1.5rem)] hidden sm:end-10 lg:end-16 film:flex film:items-center film:gap-5">
             <a
               href={skip.href}
-              className="py-2 text-sm text-paper/80 underline decoration-paper/40 underline-offset-4 transition-colors duration-fast hover:text-gold-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400"
+              className="py-2 text-small text-paper/85 underline decoration-paper/40 underline-offset-4 transition-colors duration-fast hover:text-gold-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400"
             >
               {skip.label}
             </a>
@@ -200,96 +216,71 @@ export function JourneyFilm({ id, title, demoLabel, skip, shots }: JourneyFilmPr
   );
 }
 
-/** Loads the film near the screen and draws it only while it is visible. */
-function playFilm(root: HTMLElement, canvas: HTMLCanvasElement) {
-  let journey: Journey | undefined;
-  let stopped = false;
-  let requested = false;
+/** Loads the shots around the current one, and plays only what is on screen. */
+function playFilm(root: HTMLElement, layers: readonly HTMLElement[]) {
+  const videos = layers.map((layer) => layer.querySelector("video") as HTMLVideoElement);
   let settling = 0;
+  let settled = false;
+  /** The shot the scroll is on, or -1 when the film is away. */
+  let current = -1;
   let visible = false;
-  let frame = 0;
-  let previous = 0;
-  let target = 0;
+  let stopped = false;
   let progress = 0;
 
-  const draw = (now: number) => {
-    frame = 0;
-    if (!journey || !visible || stopped) return;
-    const elapsed = previous ? (now - previous) / 1000 : 0;
-    previous = now;
-    const delta = Math.min(elapsed, 0.1);
-    progress += (target - progress) * (1 - Math.exp(-CATCH_UP * delta));
-    const paused = root.hasAttribute("data-motion-paused");
-    journey.render(progress, paused ? 0 : delta, elapsed);
-    if (!root.hasAttribute("data-still")) canvas.toggleAttribute("data-ready", true);
-    frame = requestAnimationFrame(draw);
-  };
-  const start = () => {
-    if (frame || !journey || !visible) return;
-    previous = 0;
-    frame = requestAnimationFrame(draw);
-  };
-
-  const showStills = () => {
-    canvas.removeAttribute("data-ready");
-    root.toggleAttribute("data-still", true);
-  };
-  // The browser can take the graphics card away, for example when it is reset.
-  canvas.addEventListener("webglcontextlost", showStills);
-
-  const load = async () => {
-    const { createJourney } = await import("./scene/createJourney");
-    if (stopped) return;
-    const made = await createJourney({
-      canvas,
-      light: !window.matchMedia(MEDIA.desktop).matches,
-      logoUrl: "/brand/alder-logo.svg",
-      captions: getComputedStyle(root).direction === "rtl" ? "right" : "left",
-    });
-    if (stopped) {
-      made.dispose();
-      return;
-    }
-    journey = made;
-    progress = target;
-    journey.resize(canvas.clientWidth, canvas.clientHeight);
-    start();
-  };
-
-  const near = new IntersectionObserver(
-    ([entry]) => {
-      visible = entry.isIntersecting && entry.intersectionRatio > 0;
+  const update = () => {
+    const position = progress * videos.length;
+    // The scrubbed wipe runs a little behind the scroll, hence the margin.
+    const margin = WIPE * videos.length;
+    const shot = visible ? Math.floor(position) : -1;
+    if (shot !== current) {
+      current = shot;
+      settled = false;
       clearTimeout(settling);
-      if (entry.isIntersecting && !requested) {
+      if (visible) {
         settling = window.setTimeout(() => {
-          requested = true;
-          load().catch(showStills);
+          settled = true;
+          update();
         }, SETTLE);
       }
-      start();
+    }
+    videos.forEach((video, index) => {
+      const near = position > index - 1 && position < index + 2;
+      const onScreen =
+        visible && !stopped && position >= index - margin && position <= index + 1 + margin;
+      // `MotionPause` leaves idle footage alone when the film goes on.
+      video.toggleAttribute("data-idle", !onScreen);
+      if (!onScreen) video.pause();
+      if (!settled || stopped || !near) return;
+      loadClip(video)
+        .then(() => {
+          video.style.opacity = "1";
+          if (video.hasAttribute("data-idle") || root.hasAttribute("data-motion-paused")) return undefined;
+          return video.paused ? video.play() : undefined;
+        })
+        // It cannot load or play: the still shows.
+        .catch(() => undefined);
+    });
+  };
+
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      visible = entry.isIntersecting;
+      update();
     },
     { rootMargin: "50% 0px" },
   );
-  near.observe(root);
-
-  const resized = new ResizeObserver(() => {
-    if (canvas.clientWidth > 0) journey?.resize(canvas.clientWidth, canvas.clientHeight);
-  });
-  resized.observe(canvas);
+  observer.observe(root);
 
   return {
     seek(value: number) {
-      target = value;
+      progress = value;
+      update();
     },
     stop() {
       stopped = true;
       clearTimeout(settling);
-      cancelAnimationFrame(frame);
-      near.disconnect();
-      resized.disconnect();
-      canvas.removeEventListener("webglcontextlost", showStills);
-      canvas.removeAttribute("data-ready");
-      journey?.dispose();
+      observer.disconnect();
+      videos.forEach((video) => video.pause());
     },
   };
 }

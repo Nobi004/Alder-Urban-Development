@@ -22,13 +22,13 @@ audiences and the full page plan.
 | --- | --- | --- |
 | P1 | Pages exist in English (`/en`) and Arabic (`/ar`). Arabic is right-to-left. | Built |
 | P2 | `/` always redirects to `/en` | Built |
-| P3 | Homepage shows hero, introduction, three sectors, highlights, news, contact | Built |
+| P3 | Homepage shows hero, introduction, three sectors, why Alder, news, careers, contact | Built |
 | P4 | The homepage still renders when the backend is off | Built |
 | P5 | Unknown paths show a 404 in the right language | Built |
 | P6 | Motion is disabled for users who prefer reduced motion | Built |
 | P7 | Metadata, `hreflang`, sitemap and robots file per locale | Built |
 | P8 | Published news appears on the homepage | Built |
-| P9 | Navigation, site settings and contact details edited in the admin appear on the site | Not built |
+| P9 | Navigation, site settings and contact details edited in the admin appear on the site | Contact details built; the rest not built |
 | P10 | Public pages for careers, news articles and legal | Not built |
 | P11 | Sector, about and investor pages from the site plan | Not built |
 

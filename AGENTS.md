@@ -55,11 +55,13 @@ To add a new admin-managed content type, follow
 | `src/components/admin/` | Admin editors and navigation |
 | `src/components/sections/` | Homepage sections |
 | `src/lib/api/` | Public site reads from the backend |
+| `src/lib/content/` | What public pages show: published, then demo, then hidden |
+| `src/lib/demo/` | Demo content |
 | `src/lib/admin/` | Admin API client, session, TypeScript copies of API schemas |
 | `src/lib/config/site.ts` | Public navigation and media slots |
 | `src/lib/motion/` | The only place that imports GSAP |
 | `src/components/motion/` | Reusable effects: split text, ribbon, cursor light, smooth scroll |
-| `src/components/journey/` | The 3D film on the homepage; `scene/` is the only place that imports `three` |
+| `src/components/journey/` | The scroll film on the homepage: six filmed shots |
 | `src/styles/tokens.css` | Design tokens |
 | `src/styles/motion.css` | First-paint entrance animations |
 | `messages/en.json`, `messages/ar.json` | Public site copy |
@@ -72,7 +74,7 @@ To add a new admin-managed content type, follow
 | `backend/app/ai/`, `backend/app/ops/` | AI assist, stock management |
 | `backend/tests/` | Backend tests |
 | `tests/motion/` | Browser tests of the public site. The frontend has no unit tests. |
-| `scripts/` | `check.mjs` (full gate), `verify-routes.mjs` (route checks) |
+| `scripts/` | `check.mjs` (full gate), `verify-routes.mjs` (route checks), `build-footage.mjs` (cuts and grades the filmed clips) |
 | `deploy/` | Untested templates for a future VPS |
 
 ## Commands
@@ -134,7 +136,9 @@ Do not commit or push unless asked.
 **Content**
 
 - Do not invent company facts: no addresses, phone numbers, dates, statistics
-  or claims. Mark unknowns TBD.
+  or claims. Mark unknowns TBD. The one exception is demo content in
+  `src/lib/demo/`, shown only while `DEMO_CONTENT` is on
+  ([decisions.md](docs/decisions.md)). No people, clients or certificates there.
 - Public copy goes in both `messages/en.json` and `messages/ar.json`, with the
   same keys. Admin UI text is English only and stays in the components.
 - Record the source and licence of new media in `public/media/ASSET-LICENSES.md`.
@@ -151,7 +155,9 @@ Do not commit or push unless asked.
   before JavaScript. Tailwind 4 sets `translate`, `scale` and `rotate`, not
   `transform`: animate the same property.
 - Use logical CSS (`ms-`, `me-`, `start-`, `end-`) so Arabic lays out correctly.
-- Put colours in `src/styles/tokens.css`, not in components.
+- Put colours and text sizes in `src/styles/tokens.css`, not in components.
+  Inside a `Section` use the colours that follow its tone: `text-fg`,
+  `text-muted`, `text-accent`, `border-line`.
 - Server code calls the backend with `adminFetch` or `src/lib/api/repository.ts`.
   Browser code calls `/api/v1/*` on the same origin.
 - The public site must still render when the backend is off.

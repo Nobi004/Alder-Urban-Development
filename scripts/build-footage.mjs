@@ -1,0 +1,134 @@
+/**
+ * Cuts, grades and compresses the filmed clips of the site.
+ *
+ *   node scripts/build-footage.mjs <folder with the originals> [name ...]
+ *
+ * The originals are `<Pexels id>.mp4`; `public/media/ASSET-LICENSES.md` lists
+ * them. They are not in the repository. Needs ffmpeg on the PATH.
+ */
+import { execFile } from "node:child_process";
+import { mkdirSync } from "node:fs";
+import { cpus } from "node:os";
+import { join } from "node:path";
+import { promisify } from "node:util";
+
+const [source, ...only] = process.argv.slice(2);
+if (!source) throw new Error("Usage: node scripts/build-footage.mjs <originals> [name ...]");
+const OUT = "public/media/footage";
+mkdirSync(OUT, { recursive: true });
+const run = promisify(execFile);
+
+/** One look for every clip: softer colour, warm lights, green-black shadows. */
+const LOOK =
+  "eq=saturation=0.82:contrast=1.04," +
+  "colorbalance=rs=-0.02:gs=0.015:bs=0.005:rm=0.02:bm=-0.025:rh=0.03:bh=-0.045";
+
+/** Seconds the end of a loop takes to dissolve into its start. */
+const DISSOLVE = 0.8;
+
+/**
+ * `crop` is [width, height, x, y] in the original's pixels, `size` the width of
+ * the result. A `loop` starts at `from` and runs to `to`, then dissolves into
+ * `lead`..`from`, so it ends exactly where it began. The others play once.
+ * `blur` hides lettering: [width, height, x, y], where `t` is the second.
+ */
+const ROAD = { id: "9339061", fix: "eq=contrast=1.14:brightness=-0.01:gamma=1.2", loop: true, lead: 0, from: 1.6, to: 11.5 };
+const HARVEST = { id: "5450548", fix: "eq=gamma=0.86", loop: true, from: 4.8, to: 12.5 };
+const STORAGE = { id: "10817415", blur: [130, 44, "975+(t-3.2)*13", 478], fix: "eq=gamma=0.98", loop: true, from: 3.8, to: 12 };
+const LOADING = { id: "6079419", blur: [136, 58, 898, 596], fix: "eq=gamma=0.9", loop: true, from: 10.8, to: 18.5 };
+const OPEN_ROAD = { id: "14554258", fix: "eq=gamma=0.8:contrast=1.12:saturation=1.2,colortemperature=5600", fps: 25, loop: true, from: 0.8, to: 9 };
+const REFUEL = { id: "9109484", fix: "eq=gamma=0.8:saturation=0.8" };
+const LOBBY = { id: "6474637", fix: "eq=gamma=0.86" };
+const PUMP = { id: "14603999", fix: "colortemperature=5400" };
+
+/** The middle of a tall crop for phones, as a share of the picture's width. */
+const tall = (width, height, focus) => {
+  const w = 2 * Math.round(height * 0.3);
+  return [w, height, 2 * Math.round(Math.min(width - w, Math.max(0, width * focus - w / 2)) / 2), 0];
+};
+const film = (name, shot, focus, width = 1920) => ({
+  [`film-${name}`]: { ...shot, crop: [1920, 1080, (width - 1920) / 2, 0], size: 1920, crf: 26 },
+  [`film-${name}-phone`]: { ...shot, crop: tall(width, 1080, focus), size: 648, crf: 26 },
+});
+
+const JOBS = {
+  // The road runs beside the headline: right of it in English, left in Arabic.
+  "hero-ltr": { ...ROAD, crop: [2000, 1124, 0, 130], size: 1920, crf: 23, webm: true },
+  "hero-rtl": { ...ROAD, crop: [2000, 1124, 560, 130], size: 1920, crf: 23, webm: true },
+  "hero-phone": { ...ROAD, crop: [586, 1040, 1010, 400], size: 720, crf: 25 },
+  ...film("harvest", HARVEST, 0.4),
+  ...film("storage", STORAGE, 0.56),
+  ...film("loading", LOADING, 0.5),
+  ...film("road", OPEN_ROAD, 0.45),
+  ...film("fuel", { ...REFUEL, loop: true, from: 2.8, to: 7 }, 0.33),
+  ...film("hotel", { ...LOBBY, loop: true, from: 6.3, to: 13 }, 0.55, 2048),
+  "card-food": { id: "12177475", fix: "eq=gamma=0.9", from: 1, to: 6, crop: [864, 1080, 150, 0], size: 864 },
+  "card-hotel": { ...LOBBY, from: 1.6, to: 6.2, crop: [864, 1080, 480, 0], size: 864 },
+  "card-fuel": { ...PUMP, from: 0, to: 3.2, crop: [864, 1080, 520, 0], size: 864 },
+  "station-arrive": { ...PUMP, from: 0, to: 3.2, crop: [1200, 1080, 330, 0], size: 1200 },
+  "station-fuel": { ...REFUEL, from: 2, to: 7, crop: [1200, 1080, 100, 0], size: 1200 },
+  "station-shop": { id: "3201877", fix: "eq=gamma=1.05,colortemperature=5600", from: 3, to: 8, crop: [1200, 1080, 330, 0], size: 1200 },
+  "station-care": { id: "8470711", fix: "eq=gamma=1.08,colortemperature=5400", from: 2, to: 7, crop: [800, 720, 300, 0], size: 1200 },
+};
+
+/** Single frames, for sections without moving footage. */
+const STILLS = {
+  "still-grove": { id: "12177475", fix: "eq=gamma=0.9", at: 12 },
+  "still-harvest": { ...HARVEST, at: 9 },
+  "still-sorting": { id: "8633312", fix: "eq=gamma=0.9", at: 1 },
+  "still-loading": { ...LOADING, at: 13 },
+  "still-storage": { ...STORAGE, at: 10 },
+  "still-station": { ...PUMP, at: 2.2 },
+  "still-lobby": { ...LOBBY, at: 10.5 },
+  "still-truck": { ...OPEN_ROAD, at: 0.6 },
+  "still-dusk": { ...ROAD, at: 3 },
+};
+
+const TAGS = ["-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"];
+const finish = "format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709";
+const ffmpeg = (...args) => run("ffmpeg", ["-v", "error", "-y", ...args]);
+
+/** The original, with its lettering blurred. */
+const hide = (blur) => {
+  if (!blur) return "[0:v]null";
+  const [w, h, x, y] = blur;
+  return (
+    `[0:v]split[whole][part];[part]crop=${w}:${h}:'${x}':'${y}',gblur=sigma=11[soft];` +
+    `[whole][soft]overlay='${x}':'${y}'`
+  );
+};
+
+async function clip(name, job) {
+  const { id, fix, crop, size, crf = 25, fps, blur, loop, from, to, lead = from - DISSOLVE, webm } = job;
+  const input = join(source, `${id}.mp4`);
+  const file = join(OUT, name);
+  const shape = `crop=${crop.join(":")},${fix},${LOOK},scale=${size}:-2:flags=lanczos,settb=AVTB${fps ? `,fps=${fps}` : ""}`;
+  const graph = loop
+    ? `${hide(blur)},split[a][b];[a]trim=${from}:${to},setpts=PTS-STARTPTS,${shape}[body];` +
+      `[b]trim=${lead}:${from},setpts=PTS-STARTPTS,${shape}[head];` +
+      `[body][head]xfade=duration=${DISSOLVE - 0.02}:offset=${(to - from - DISSOLVE).toFixed(3)},${finish}[v]`
+    : `${hide(blur)},trim=${from}:${to},setpts=PTS-STARTPTS,${shape},${finish}[v]`;
+  const common = ["-i", input, "-filter_complex", graph, "-map", "[v]", "-an", ...TAGS];
+  await ffmpeg(...common, "-c:v", "libx264", "-preset", "slow", "-crf", String(crf), "-movflags", "+faststart", `${file}.mp4`);
+  if (webm) await ffmpeg(...common, "-c:v", "libvpx-vp9", "-crf", "34", "-b:v", "0", "-row-mt", "1", "-cpu-used", "3", `${file}.webm`);
+  // The still under a loop is its first frame, under the others the last one.
+  await ffmpeg(...(loop ? [] : ["-sseof", "-0.15"]), "-i", `${file}.mp4`, ...(loop ? ["-frames:v", "1"] : ["-update", "1"]), "-q:v", "3", `${file}.jpg`);
+}
+
+const still = (name, { id, fix, blur, at }) =>
+  ffmpeg(
+    ...["-i", join(source, `${id}.mp4`), "-frames:v", "1", "-filter_complex"],
+    `${hide(blur)},trim=start=${at},setpts=PTS-STARTPTS,${fix},${LOOK},scale=1920:-2[v]`,
+    ...["-map", "[v]", "-q:v", "3", join(OUT, `${name}.jpg`)],
+  );
+
+const wanted = ([name]) => only.length === 0 || only.some((part) => name.startsWith(part));
+const queue = [
+  ...Object.entries(JOBS).filter(wanted).map(([name, job]) => () => clip(name, job)),
+  ...Object.entries(STILLS).filter(wanted).map(([name, job]) => () => still(name, job)),
+];
+await Promise.all(
+  Array.from({ length: Math.max(1, Math.floor(cpus().length / 4)) }, async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) await next();
+  }),
+);

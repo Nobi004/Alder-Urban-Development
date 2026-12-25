@@ -1,7 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const FILM = "#journey";
-const CANVAS = `${FILM} canvas[data-ready]`;
+const SHOTS = ["harvest", "storage", "loading", "road", "fuel", "hotel"];
+/** The middle of each shot, as a share of the film. */
+const MIDDLES = SHOTS.map((_, index) => (index + 0.5) / SHOTS.length);
 
 /** Go to a point in the film: 0 is its start, 1 its end. */
 async function seek(page: Page, progress: number) {
@@ -18,46 +20,67 @@ const captions = (page: Page) =>
     all.flatMap((el, index) => (Number(getComputedStyle(el).opacity) > 0.99 ? [index] : [])),
   );
 
-for (const locale of ["en", "ar"]) {
-  test(`${locale}: the film starts and its captions follow the scroll`, async ({ page }) => {
+/** The footage: which shot covers the others, and which ones move. */
+const footage = (page: Page) =>
+  page.locator(`${FILM} [data-film-shot]`).evaluateAll((all) => {
+    // `inset(0%)` or none: the shot is fully open.
+    const open = all.flatMap((el, index) =>
+      /^none$|^inset\(0(px|%)?[ )]/.test(getComputedStyle(el).clipPath) ? [index] : [],
+    );
+    const videos = all.map((el) => el.querySelector("video")!);
+    return {
+      onTop: Math.max(...open),
+      playing: videos.flatMap((video, index) => (!video.paused && video.readyState >= 2 ? [index] : [])),
+      times: videos.map((video) => video.currentTime),
+      shown: videos.map((video) => video.style.opacity === "1"),
+    };
+  });
+
+for (const [locale, width, height] of [["en", 1280, 800], ["ar", 1280, 800], ["en", 390, 844]] as const) {
+  test(`${locale} ${width}: footage and captions follow the scroll`, async ({ page }) => {
     test.slow();
     const errors: string[] = [];
+    const clips = new Set<string>();
     page.on("pageerror", (error) => errors.push(error.message));
+    page.on("request", (request) => {
+      const film = /film-[\w-]+\.mp4/.exec(request.url());
+      if (film) clips.add(film[0]);
+    });
+    await page.setViewportSize({ width, height });
     await page.goto(`/${locale}`);
     await page.waitForTimeout(1000);
-    await seek(page, 0);
-    await expect(page.locator(CANVAS)).toBeAttached({ timeout: 30_000 });
-    // One moment in the middle of each shot: tree, cold store, dock, road, fuel, hotel.
-    for (const [index, progress] of [0.05, 0.2, 0.4, 0.63, 0.81, 0.99].entries()) {
+    for (const [index, progress] of MIDDLES.entries()) {
       await seek(page, progress);
       expect(await captions(page)).toEqual([index]);
+      await expect.poll(async () => (await footage(page)).playing).toEqual([index]);
+      const before = await footage(page);
+      expect(before.onTop).toBe(index);
+      expect(before.shown[index]).toBe(true);
+      await expect.poll(async () => (await footage(page)).times[index]).not.toBe(before.times[index]);
     }
+    const suffix = width < 768 ? "-phone.mp4" : ".mp4";
+    expect([...clips].sort()).toEqual(SHOTS.map((name) => `film-${name}${suffix}`).sort());
     await seek(page, 0);
     expect(await captions(page)).toEqual([0]);
+    expect((await footage(page)).onTop).toBe(0);
     expect(errors).toEqual([]);
   });
 }
 
-test("without WebGL the film shows a still for each shot", async ({ page }) => {
-  await page.addInitScript(() => {
-    HTMLCanvasElement.prototype.getContext = () => null;
-  });
+test("without its footage the film shows a still for each shot", async ({ page }) => {
+  await page.route("**/film-*.mp4", (route) => route.abort());
   await page.goto("/en");
   await page.waitForTimeout(1000);
-  await seek(page, 0);
-  await expect(page.locator(`${FILM}[data-still]`)).toBeAttached({ timeout: 30_000 });
-  const stills = page.locator(`${FILM} [data-next-still]`);
-  await expect(stills).toHaveCount(5);
-  const shown = () =>
-    stills.evaluateAll((all) => all.filter((el) => getComputedStyle(el).opacity === "1").length);
-  for (const [index, progress] of [0.05, 0.2, 0.4, 0.63, 0.81, 0.99].entries()) {
+  for (const [index, progress] of MIDDLES.entries()) {
     await seek(page, progress);
-    expect(await shown()).toBe(index);
+    const now = await footage(page);
+    expect(now.onTop).toBe(index);
+    expect(now.shown).toEqual(SHOTS.map(() => false));
+    const still = page.locator(`${FILM} [data-film-shot]`).nth(index).locator("img");
+    await expect
+      .poll(() => still.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+      .toBeGreaterThan(0);
   }
-  await expect(stills.last().locator("img")).toHaveJSProperty("complete", true);
-  expect(
-    await stills.last().locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth),
-  ).toBeGreaterThan(0);
 });
 
 for (const [name, options] of [
@@ -67,6 +90,8 @@ for (const [name, options] of [
   test(`${name}: stills and all captions, nothing moves`, async ({ browser, baseURL }) => {
     const context = await browser.newContext({ ...options, baseURL });
     const page = await context.newPage();
+    const clips: string[] = [];
+    page.on("request", (request) => request.url().endsWith(".mp4") && clips.push(request.url()));
     await page.goto("/en");
     const all = await page.locator(`${FILM} [data-caption]`).all();
     expect(all).toHaveLength(6);
@@ -76,29 +101,28 @@ for (const [name, options] of [
       await expect(caption).toHaveCSS("opacity", "1");
       await expect(caption.locator("img")).toBeVisible();
     }
-    await expect(page.locator(`${FILM} canvas`)).toBeHidden();
+    await expect(page.locator(`${FILM} [data-film-shot]`).first()).toBeHidden();
+    expect(clips).toEqual([]);
     await context.close();
   });
 }
 
-test("the pause button stops the drive", async ({ page }) => {
+test("the pause button stops the film, also after scrolling on", async ({ page }) => {
   test.slow();
   await page.goto("/en");
   await page.waitForTimeout(1000);
-  // On the open road, where the truck rolls on between scrolls.
-  await seek(page, 0.66);
-  await expect(page.locator(CANVAS)).toBeAttached({ timeout: 30_000 });
-  await page.waitForTimeout(3000);
-  const picture = () => page.locator(`${FILM} canvas`).screenshot();
-  const before = await picture();
-  await page.waitForTimeout(400);
-  expect((await picture()).equals(before)).toBe(false);
-  await page.locator(FILM).getByRole("button").click();
-  await page.mouse.move(5, 400);
-  await page.waitForTimeout(1500);
-  const paused = await picture();
+  await seek(page, MIDDLES[3]);
+  await expect.poll(async () => (await footage(page)).playing).toEqual([3]);
+  const button = page.locator(FILM).getByRole("button");
+  await button.click();
+  await expect.poll(async () => (await footage(page)).playing).toEqual([]);
+  const paused = (await footage(page)).times[3];
   await page.waitForTimeout(600);
-  expect((await picture()).equals(paused)).toBe(true);
+  expect((await footage(page)).times[3]).toBe(paused);
+  await seek(page, MIDDLES[4]);
+  expect((await footage(page)).playing).toEqual([]);
+  await button.click();
+  await expect.poll(async () => (await footage(page)).playing).toEqual([4]);
 });
 
 test("the film can be skipped", async ({ page }) => {
@@ -113,12 +137,10 @@ test("the film can be skipped", async ({ page }) => {
   expect(Math.abs(top)).toBeLessThan(120);
 });
 
-test("the film's code loads only when a visitor stops near the film", async ({ page }) => {
+test("the film's footage loads only when a visitor stops near the film", async ({ page }) => {
   const film: string[] = [];
-  page.on("response", async (response) => {
-    if (!/\.js(\?|$)/.test(response.url())) return;
-    const text = await response.text().catch(() => "");
-    if (text.includes("WebGLRenderer")) film.push(response.url());
+  page.on("request", (request) => {
+    if (/film-[\w-]+\.mp4/.test(request.url())) film.push(request.url());
   });
   await page.goto("/en");
   await page.waitForTimeout(2000);
@@ -127,7 +149,7 @@ test("the film's code loads only when a visitor stops near the film", async ({ p
   await page.locator('header a[href$="#contact"]').first().click();
   await page.waitForTimeout(3000);
   expect(film).toEqual([]);
-  await seek(page, 0.1);
-  await expect(page.locator(CANVAS)).toBeAttached({ timeout: 30_000 });
-  expect(film.length).toBeGreaterThan(0);
+  // Only the shot on screen and the next one.
+  await seek(page, 0.05);
+  await expect.poll(() => film.length).toBe(2);
 });

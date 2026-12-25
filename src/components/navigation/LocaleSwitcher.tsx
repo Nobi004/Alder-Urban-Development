@@ -48,12 +48,11 @@ export function LocaleSwitcher({ className, label }: LocaleSwitcherProps) {
             scroll={false}
             aria-current={active ? "true" : undefined}
             className={cn(
-              "rounded-sm px-2 py-1 text-[0.72rem] font-semibold uppercase tracking-[0.16em] transition-colors duration-fast ease-out-expo",
-              candidate === "ar" && "tracking-normal",
+              "rounded-sm px-2 py-1 text-label font-semibold transition-colors duration-fast ease-out-expo",
               active
                 ? "underline decoration-1 underline-offset-4"
                 : // Dimmed by colour, not opacity, which would dim the focus ring too.
-                  "text-current/60 hover:text-current",
+                  "text-current/75 hover:text-current",
             )}
           >
             {siteConfig.localeNames[candidate]}

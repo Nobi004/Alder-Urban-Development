@@ -1,7 +1,9 @@
 import { timingSafeEqual } from "crypto";
 
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+
+import { CONTACT_TAG } from "@/lib/api/cache-tags";
 
 /**
  * Content-publish webhook — called by the FastAPI backend after a
@@ -39,6 +41,10 @@ export async function POST(request: Request) {
 
   for (const path of paths) {
     revalidatePath(path);
+  }
+  // The footer of every page shows the contact details.
+  if (paths.some((path) => path.endsWith("/contact"))) {
+    revalidateTag(CONTACT_TAG, { expire: 0 });
   }
 
   return NextResponse.json({ revalidated: paths });

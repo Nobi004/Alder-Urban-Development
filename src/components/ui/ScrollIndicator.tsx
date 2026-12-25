@@ -21,10 +21,10 @@ export function ScrollIndicator({ label, className }: ScrollIndicatorProps) {
       aria-hidden="true"
       className={cn("flex items-center gap-4 select-none", className)}
     >
-      <span className="tracking-label text-[0.6rem] font-medium text-paper/60">
+      <span className="text-label font-medium text-paper/75">
         {label}
       </span>
-      <span className="relative block h-14 w-px overflow-hidden bg-paper/20">
+      <span className="relative block h-10 w-px overflow-hidden bg-paper/20">
         <span className="absolute inset-x-0 top-0 h-1/2 bg-gold-400 animate-scroll-hairline in-data-[motion-paused]:[animation-play-state:paused]" />
       </span>
     </div>

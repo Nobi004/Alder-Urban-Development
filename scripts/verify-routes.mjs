@@ -114,11 +114,11 @@ async function main() {
       "/en exposes the Arabic alternate",
     );
     assert(
-      html.includes("One group. Three business areas."),
+      html.includes("We feed, fuel"),
       "/en renders the hero statement",
     );
     assert(
-      html.includes("Corporate Introduction"),
+      html.includes("About Alder"),
       "/en renders the corporate introduction",
     );
   }
@@ -136,15 +136,15 @@ async function main() {
       "/ar does not leak English nav labels",
     );
     assert(
-      html.includes("مجموعة واحدة. ثلاثة مجالات عمل."),
+      html.includes("غذاء ووقود"),
       "/ar renders the Arabic hero statement",
     );
     assert(
-      html.includes("نبذة تعريفية عن الشركة"),
+      html.includes("عن ألدر"),
       "/ar renders the Arabic corporate introduction",
     );
     assert(
-      !html.includes("One group. Three business areas."),
+      !html.includes("We feed, fuel"),
       "/ar does not leak English hero copy",
     );
   }

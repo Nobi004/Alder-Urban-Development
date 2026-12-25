@@ -3,17 +3,18 @@
 Read this first. Update it at the end of every task: keep it short, remove what
 is no longer true, and add one line to the log.
 
-**Last updated:** 2026-12-25
+**Last updated:** 2026-12-26
 
 ## Current state
 
 - The admin panel (phases B1 to B9) is in `feat/admin-panel`, not yet in `main`.
   The pull request is [#2](https://github.com/Nobi004/Alder-Urban-Development/pull/2).
-- The public site is one homepage in two languages.
-- The homepage has a scroll-driven 3D film after the introduction: one crate of
-  oranges goes from the tree to a cold store, the loading dock, the night road, a
-  fuel station and a hotel. It replaced the food route and fuel road effects; the
-  food and fuel lists are now plain rows.
+- The public site is one homepage in two languages. It was redesigned on the
+  branch `feat/site-redesign` (not committed): new colours and type scale, real
+  footage, demo content in every gap ([decisions.md](decisions.md)).
+- The homepage has a scroll-driven film after the introduction: six real shots,
+  from the harvest to a warehouse, the loading dock, the road, a fuel station and
+  a hotel. All moving pictures are licensed stock clips ([decisions.md](decisions.md)).
 - The frontend is set up for Vercel. The backend has no host yet
   ([decisions.md](decisions.md)).
 
@@ -37,17 +38,25 @@ None recorded. The 12 found on 2026-12-25 are fixed (see the log).
 - The new animations were tested only in Chrome on this computer: no real phone,
   Safari, Firefox or screen reader.
 - The frontend has no unit tests. PostgreSQL has not been tested.
-- Admin edits to nav, settings, careers, contact and legal do not appear on the
-  public site.
+- Admin edits to nav, site settings and legal do not appear on the public site.
+  `GET /settings/site` needs a login, so the footer cannot read it.
+- News and careers on the homepage have no pages of their own yet. With
+  `DEMO_CONTENT=false` and nothing published, the News and Careers menu links lead
+  nowhere until those pages exist.
+- The new Arabic copy needs a native check.
+- The stock clips show no Alder logo. The tyre shot is only 720p.
+- Old stock videos in `public/media/` (`hero*.mp4`, `scene-*`) are no longer used.
 - Uploads will not reach a Vercel frontend ([architecture.md](architecture.md#media)).
 - Problems in the `deploy/` templates are listed in [decisions.md](decisions.md).
 
 ## Next steps
 
-The owner's current priority is front-end animation. Waves 0 to 3, the 3D film and
-the final checks in [animation-plan.md](animation-plan.md) are done, except the
-test on real phones and Safari (Z1). The owner approved the full film on
-2026-12-25. Next: commit this work (step 1 below).
+The owner approved a redesign plan on 2026-12-25. Done: design system, demo
+content, homepage. **Waiting for the owner to approve the homepage look.** Then:
+
+1. Sectors menu in the header, and three sector pages.
+2. About, News, Careers, Contact, privacy and terms pages.
+3. Arabic, phone, accessibility and speed pass.
 
 The steps below are the rest of the backlog, which the owner has not confirmed.
 
@@ -73,6 +82,9 @@ Open product and hosting questions are in [requirements.md](requirements.md#tbd)
 
 | Date | Change |
 | --- | --- |
+| 2026-12-26 | Real footage in place of every 3D picture and video: hero, introduction cards, scroll film, fuel section and stills. Removed `three` and the 3D scene. A menu jump past the film no longer downloads a clip. |
+| 2026-12-26 | More motion after the owner's review: seven five-second shots from our own 3D world for the introduction cards and the fuel section, cards dealt from a stack, text that lights up while reading. |
+| 2026-12-25 | Homepage redesign: colours, type scale, shared parts, truck hero, pictures from the 3D film, shorter film, Why Alder, news, careers, contact and footer with demo content behind `DEMO_CONTENT`. |
 | 2026-12-25 | Full 3D film on the homepage: harvest, cold store, fuel station and hotel added. The sample page `/journey`, the food route and the fuel road are removed. Fixed a two-second freeze when the film starts. |
 | 2026-12-25 | Sample of the 3D supply chain film (loading and night road) at `/en/journey` and `/ar/journey`, with browser tests. Added `three`. The homepage did not change. |
 | 2026-12-25 | Animation waves 2 and 3: every homepage section, header, menu, footer and language switch. Removed `framer-motion`. 20 more browser tests. |

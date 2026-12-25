@@ -1,6 +1,49 @@
 # Decisions
 
+## 2026-12-26 — Real footage instead of 3D
+
+The owner found the 3D pictures and film cartoon-like and asked for real video.
+
+- **All 3D media is replaced** by 12 clips from Pexels, which the owner approved.
+  The free licence allows commercial use and editing.
+- **The film keeps its six chapters** and still follows the scroll, but each shot
+  now plays in real time. `three` and the 3D scene are removed; they are in git
+  history.
+- **One colour treatment** for every clip, so they look like one company.
+- **No other company's name shows large.** Two labels are blurred and one clip is
+  cut before a brand sign appears. Stock clips cannot show the Alder logo.
+- The people in the clips are not Alder staff, so no text may say they are.
+
+**Later:** replace the clips with Alder's own footage. Keep the file names in
+`public/media/footage/` and no code changes.
+
+## 2026-12-25 — Demo content behind one switch, and the redesign
+
+**Decision:** the owner asked for a professional site with no empty fields, and
+chose realistic demo content for everything that is missing.
+
+- `DEMO_CONTENT` (on unless it is `false`) fills gaps from `src/lib/demo/`. For
+  each field: published content, then demo content, then hide the block. One
+  published article or role replaces the whole demo list.
+- While it is on, the footer says the site shows sample content and every page
+  is `noindex`. It is read at build time, so a change needs a new build.
+- This is the only exception to the rule against invented company facts. Even
+  demo content has no people, clients, partners, certificates or licence
+  numbers. The email is at `example.com` and no real phone number starts with
+  `+966 11 000`.
+- **Look:** ivory sections for reading, green-black sections for pictures and
+  film, gold only as an accent. One type scale, nothing below 13px.
+- **Pictures** were rendered from our own 3D scene. Replaced by real footage on
+  2026-12-26.
+
+**Before launch:** put real content in the admin panel, set
+`DEMO_CONTENT=false`, build again. Figures and office hours have no admin field
+yet. The sentences in `messages/*.json` describe services in general terms and
+stay on when demo content is off: the owner must confirm them.
+
 ## 2026-12-25 — 3D film drawn in the browser with three.js
+
+**Replaced on 2026-12-26 by real footage (above).**
 
 The owner asked for cinematic 3D that focuses on the products and the supply
 chain. They approved a sample of two shots, then the full film of six on the homepage.
@@ -24,7 +67,7 @@ chain. They approved a sample of two shots, then the full film of six on the hom
 
 - The public site gets the animation set in [animation-plan.md](animation-plan.md),
   built around one gold line that runs through the page.
-- Only the 3D film is held on screen while it plays (first food and fuel, until the
+- Only the scroll film is held on screen while it plays (first food and fuel, until the
   film replaced them). This replaces the "no pinning" rule in
   [video-motion-plan.md](video-motion-plan.md). Its other rules stay.
 - "Pinned" is done with `position: sticky`, not ScrollTrigger's `pin`: `pin` uses

@@ -9,7 +9,7 @@ desktop. WebGL is decided after wave 3.
 | Wave 1: building blocks | Done, some of them inside the first section that uses them |
 | Wave 2: sections | Done. The owner approved the hero style on 2026-12-25. |
 | Wave 3: site-wide details | Done |
-| Wave 5: 3D film | Done, on the homepage |
+| Wave 5: 3D film | Done, then replaced by a film of real footage on 2026-12-26 |
 | Wave 4: WebGL and other options | **Waiting for the owner.** Recommended: wait. |
 | Final wave | Z2 and Z3 done. Z1 needs the owner's phones. |
 

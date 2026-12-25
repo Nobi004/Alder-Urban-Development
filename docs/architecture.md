@@ -37,39 +37,35 @@ FastAPI ── POST /api/revalidate ──▶ Next.js   (after a content change)
   language and cookies are not used.
 - `src/app/[locale]/layout.tsx` is a root layout: there is no `src/app/layout.tsx`.
   It sets `lang` and `dir`.
-- The only public page is the homepage: hero, introduction, 3D film, three sector scenes
-  (food, hospitality, fuel), highlights, news, contact. Any other path under a
+- The only public page is the homepage: hero, introduction, scroll film, three sector scenes
+  (food, hospitality, fuel), why Alder, news, careers, contact. Any other path under a
   locale gives a localized 404.
 - `robots.ts` and `sitemap.ts` generate `/robots.txt` and `/sitemap.xml`.
 
-### The 3D film
+### The scroll film
 
-`src/components/journey/JourneyFilm.tsx` holds the page part: a sticky stage,
-captions, stills and scroll position. It loads `scene/createJourney.ts` when a
-visitor stops near it. The scene draws only while the film is visible, and the
-picture gets smaller by itself on slow computers.
+`src/components/journey/JourneyFilm.tsx` is a sticky stage with six filmed shots.
+Scrolling wipes each shot over the one before; the shot on screen plays in real
+time. A shot and the next one load when a visitor stays on it for a moment, and
+phones get a tall version. Stills lie underneath, and replace the film with
+reduced motion or without JavaScript.
 
-| File | Holds |
-| --- | --- |
-| `timeline.ts` | When everything happens, in "reel time"; how the truck drives. No three.js. |
-| `scene/shots.ts` | The camera's path |
-| `scene/moods.ts` | Light, haze and sky for each shot |
-| `scene/grove.ts`, `coldstore.ts`, `world.ts`, `station.ts`, `hotel.ts` | The sets; `world.ts` is the dock, road and city |
-| `scene/truck.ts`, `cargo.ts` | The truck; all crates and the path of the hero crate |
-
-The truck stays in place and the world moves past it.
+`scripts/build-footage.mjs` makes every file in `public/media/footage/` from the
+original clips, with one colour treatment. The originals are not in the
+repository: `public/media/ASSET-LICENSES.md` lists where they come from.
 
 ### Where homepage content comes from
 
 | Section | Source | When nothing is published or the backend is off |
 | --- | --- | --- |
 | Hero, introduction, sector scenes | Published `content_blocks` | `messages/*.json` and `src/lib/demo/` |
-| News | Published `news` rows, 6 at most | Placeholder copy from `messages/*.json` |
-| Highlights, contact | `messages/*.json` only | Same |
+| News, careers, contact details | Published entries | `src/lib/demo/` while `DEMO_CONTENT` is on, else hidden |
+| Figures, office hours | `src/lib/demo/` only | Hidden |
+| Why Alder | `messages/*.json` only | Same |
 | Navigation | `primaryNav` in `src/lib/config/site.ts` | Same |
 
 Not used by the public site, although the admin panel can edit them: nav items,
-site settings, careers, contact details and legal pages.
+site settings and legal pages.
 
 Reads go through `src/lib/api/repository.ts` with `cache: "no-store"`.
 

@@ -291,11 +291,11 @@ export function Gallery({
     >
       {header}
 
-      <div className="relative mt-5 overflow-hidden border border-white/10 bg-ink-900">
+      <div className="relative overflow-hidden bg-ink-900 text-paper">
         <div
           ref={windowRef}
           data-cursor-label-target={total > 1 ? "" : undefined}
-          className="relative aspect-[16/10] w-full overflow-hidden sm:aspect-[16/9]"
+          className="relative aspect-4/3 w-full overflow-hidden sm:aspect-video lg:aspect-21/10"
         >
           <div ref={zoomRef} className="absolute inset-0">
             <div ref={stripRef} className="flex size-full select-none">
@@ -311,7 +311,7 @@ export function Gallery({
                       alt={item.alt}
                       fill
                       draggable={false}
-                      sizes="(min-width: 1024px) 40vw, 100vw"
+                      sizes="(min-width: 80rem) 72rem, 100vw"
                       className="object-cover"
                     />
                   </div>
@@ -329,7 +329,7 @@ export function Gallery({
         <figcaption className="flex items-center justify-between gap-4 border-t border-white/10 px-4 py-3">
           <p
             aria-live="polite"
-            className="text-[0.68rem] tracking-[0.18em] text-ink-300 uppercase tabular-nums rtl:tracking-normal"
+            className="text-label text-paper/80 tabular-nums"
           >
             {statusTemplate
               .replace("{current}", String(index + 1))
@@ -343,7 +343,7 @@ export function Gallery({
                   type="button"
                   onClick={() => goRef.current(-1)}
                   aria-label={previousLabel}
-                  className="grid size-9 place-items-center border border-white/15 text-paper transition-colors duration-fast ease-out-expo hover:border-gold-400 hover:text-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600"
+                  className="grid size-11 place-items-center border border-white/15 text-paper transition-colors duration-fast ease-out-expo hover:border-gold-400 hover:text-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600"
                 >
                   <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
                 </button>
@@ -353,7 +353,7 @@ export function Gallery({
                   type="button"
                   onClick={() => goRef.current(1)}
                   aria-label={nextLabel}
-                  className="grid size-9 place-items-center border border-white/15 text-paper transition-colors duration-fast ease-out-expo hover:border-gold-400 hover:text-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600"
+                  className="grid size-11 place-items-center border border-white/15 text-paper transition-colors duration-fast ease-out-expo hover:border-gold-400 hover:text-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600"
                 >
                   <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
                 </button>

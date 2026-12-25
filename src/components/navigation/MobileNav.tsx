@@ -215,7 +215,7 @@ function MenuPanel({ open, onClose, reducedMotion, onClosed }: MenuPanelProps) {
       )}
     >
       <div className="flex shrink-0 items-center justify-between px-6 py-5">
-        <span className="text-[0.7rem] tracking-label opacity-60">{t("mainNavigation")}</span>
+        <span className="text-label text-paper/75">{t("mainNavigation")}</span>
         <button
           ref={closeButtonRef}
           type="button"
@@ -239,7 +239,7 @@ function MenuPanel({ open, onClose, reducedMotion, onClosed }: MenuPanelProps) {
             links when the list is taller than a short landscape screen. */}
         <DesktopNav
           className="my-auto w-full flex-col items-start gap-1"
-          itemClassName="font-display text-[length:clamp(2.2rem,9vw,4rem)] leading-[1.15] font-light tracking-[var(--tracking-display)] whitespace-normal normal-case after:bottom-0 rtl:leading-[1.4]"
+          itemClassName="font-display text-[length:clamp(2.2rem,9vw,4rem)] leading-[1.15] font-light tracking-[var(--tracking-display)] whitespace-normal after:bottom-0 rtl:leading-[1.4]"
           onNavigate={onClose}
         />
       </nav>

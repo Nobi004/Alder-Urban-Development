@@ -8,10 +8,14 @@ web. **Every asset in this folder is documented in [`ASSET-LICENSES.md`](./ASSET
 
 | Asset | Used by | Notes |
 | --- | --- | --- |
-| `hero.mp4` / `hero.webm` / `hero-720.mp4` / `hero-poster.jpg` | `HomeHero` → `HeroMedia` → `HeroVideo` | Aerial twilight skyline film |
-| `scene-food.mp4` / `.webm` / `-720.mp4` / `-poster.jpg` | `SectorScene` (food) via `SceneMedia` | Aerial logistics yard |
-| `scene-hospitality.mp4` / `.webm` / `-720.mp4` / `-poster.jpg` | `SectorScene` (hospitality) | Chandelier lobby |
-| `scene-fuel.mp4` / `.webm` / `-720.mp4` / `-poster.jpg` | `SectorScene` (fuel) | Dusk forecourt, unbranded |
+| `footage/hero-*` | `HeroMedia` | truck on a road at dusk; one framing per reading direction, one for phones |
+| `footage/film-*` | `JourneyFilm` | six looping shots, wide and phone (`-phone`) |
+| `footage/card-*`, `footage/station-*` | `SectorCards`, `StationStory` | short shots that play once |
+| `footage/still-*` | gallery, news, contact | single frames |
+| `hero.mp4` / `hero.webm` / `hero-720.mp4` / `hero-poster.jpg` | nothing (old) | Aerial twilight skyline film |
+| `scene-food.mp4` / `.webm` / `-720.mp4` / `-poster.jpg` | nothing (old) | Aerial logistics yard |
+| `scene-hospitality.mp4` / `.webm` / `-720.mp4` / `-poster.jpg` | nothing (old) | Chandelier lobby |
+| `scene-fuel.mp4` / `.webm` / `-720.mp4` / `-poster.jpg` | nothing (old) | Dusk forecourt, unbranded |
 | `gallery/*.jpg` | demo galleries (`src/lib/demo/*`) | frames extracted from the clips above |
 
 ## Rules

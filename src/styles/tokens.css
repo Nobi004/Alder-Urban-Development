@@ -2,9 +2,10 @@
  * ---------------------------------------------------------------------------
  * DESIGN TOKENS — ALDER URBAN DEVELOPMENT
  * ---------------------------------------------------------------------------
- * The ink ramp and the gold accent are derived from the supplied logo
- * artwork (`public/brand/alder-logo.svg`): true black, chrome-tuned greys
- * and a three-step gold ramp. Typography is still a provisional pairing.
+ * The gold ramp comes from the supplied logo artwork
+ * (`public/brand/alder-logo.svg`). The ink ramp is a black with a little
+ * green in it, named after the alder tree, so dark sections feel warmer than
+ * true black. Typography is still a provisional pairing.
  * These values are NOT official brand guidelines — swap them for the
  * authoritative ones when the guidelines arrive.
  *
@@ -15,16 +16,19 @@
  */
 
 @theme {
-  /* --- Surface / ink ramp (chrome-tuned; 950 matches the logo's black) --- */
-  --color-ink-950: #000000;
-  --color-ink-900: #131719;
-  --color-ink-700: #2a3035;
-  --color-ink-500: #5a646b;
-  --color-ink-300: #99a3aa;
-  --color-ink-100: #d7dde1;
+  /* --- Surface / ink ramp (green-black) ---------------------------------- */
+  --color-ink-950: #08120f;
+  --color-ink-900: #0f1d18;
+  --color-ink-700: #26362f;
+  --color-ink-500: #53625b;
+  --color-ink-300: #9aa9a2;
+  --color-ink-100: #d6ddd8;
 
-  --color-paper: #f5f2ec;
-  --color-paper-dim: #ebe6dd;
+  --color-paper: #f8f5ee;
+  --color-paper-dim: #eee9de;
+
+  /* --- Mid-green: links and hover states on light surfaces --------------- */
+  --color-pine: #1d5240;
 
   /* --- Accent: gold derived from the logo --------------------------------
    *  600 dark   — gold text on paper/paper-dim (≥4.5:1 on both)
@@ -38,6 +42,28 @@
   /* --- Typography (provisional pairing; see README) ---------------------- */
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-cormorant), ui-serif, Georgia, serif;
+
+  /* --- Type scale --------------------------------------------------------
+   *  The only text sizes on the public site; nothing is below 13px. Line
+   *  heights are variables because Arabic needs more room (see `base`).
+   *  A new size must also be listed in `src/lib/utils/cn.ts`.
+   */
+  --text-display: clamp(min(2.9rem, 13vw), 7.4vw, 7.25rem);
+  --text-display--line-height: var(--leading-display);
+  --text-h1: clamp(min(2.6rem, 12vw), 6vw, 5.75rem);
+  --text-h1--line-height: var(--leading-display);
+  --text-h2: clamp(min(2.3rem, 11vw), 4.7vw, 4.5rem);
+  --text-h2--line-height: var(--leading-heading);
+  --text-h3: clamp(1.6rem, 2.3vw, 2.25rem);
+  --text-h3--line-height: var(--leading-title);
+  --text-lead: clamp(1.125rem, 1.45vw, 1.375rem);
+  --text-lead--line-height: var(--leading-lead);
+  --text-body: 1.0625rem;
+  --text-body--line-height: var(--leading-body);
+  --text-small: 0.9375rem;
+  --text-small--line-height: var(--leading-body);
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.5;
 
   /* --- Motion (shared by CSS transitions and GSAP) ----------------------- */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -62,7 +88,20 @@
   }
 }
 
-/* The 3D film: any screen, but only with motion and JavaScript. */
+/*
+ * Colours that follow the section they are in. `Section` sets `data-tone`, so
+ * a shared part such as `Button` or `SectorList` is written once and is right
+ * on light and dark.
+ */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+}
+
+/* The scroll film: any screen, but only with motion and JavaScript. */
 @custom-variant film {
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     @slot;
@@ -124,22 +163,53 @@
     /* Arabic is a connected script: tracking must not pull glyphs apart. */
     --tracking-display: 0em;
     --tracking-label: 0em;
-    --hero-glow-x: 82%;
-    --hero-shaft: 256deg;
+    /* Room for dots and marks above and below the letters. */
+    --leading-display: 1.22;
+    --leading-heading: 1.32;
+    --leading-title: 1.45;
+    --leading-lead: 1.8;
+    --leading-body: 1.9;
   }
 
   :root {
     color-scheme: light;
     /* Latin defaults — see `tracking-display` / `tracking-label`. */
-    --tracking-display: -0.015em;
-    --tracking-label: 0.3em;
-    /*
-     * Hero atmosphere geometry. The fallback media layer is asymmetric, so its
-     * light source and shaft have to follow the reading direction — the same
-     * values are mirrored for RTL rather than rewriting the gradient.
-     */
-    --hero-glow-x: 18%;
-    --hero-shaft: 104deg;
+    --tracking-display: -0.02em;
+    --tracking-label: 0.08em;
+    --leading-display: 0.96;
+    --leading-heading: 1.04;
+    --leading-title: 1.15;
+    --leading-lead: 1.5;
+    --leading-body: 1.65;
+  }
+
+  :root,
+  [data-tone="light"] {
+    --surface: var(--color-paper);
+    --fg: var(--color-ink-950);
+    --muted: var(--color-ink-500);
+    --line: color-mix(in srgb, var(--color-ink-950) 16%, transparent);
+    --accent: var(--color-gold-600);
+  }
+
+  [data-tone="sand"] {
+    --surface: var(--color-paper-dim);
+    --fg: var(--color-ink-950);
+    --muted: var(--color-ink-500);
+    --line: color-mix(in srgb, var(--color-ink-950) 18%, transparent);
+    --accent: var(--color-gold-600);
+  }
+
+  [data-tone="dark"] {
+    --surface: var(--color-ink-950);
+    --fg: var(--color-paper);
+    --muted: color-mix(in srgb, var(--color-paper) 74%, transparent);
+    --line: color-mix(in srgb, var(--color-paper) 18%, transparent);
+    --accent: var(--color-gold-400);
+  }
+
+  [data-tone="dark"] :focus-visible {
+    outline-color: var(--color-gold-400);
   }
 
   /*

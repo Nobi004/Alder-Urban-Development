@@ -3,7 +3,6 @@
 import type { CSSProperties } from "react";
 import { useId, useRef } from "react";
 import Image from "next/image";
-import { Container } from "@/components/layout/Container";
 import { gsap } from "@/lib/motion/gsap";
 import { EASE, MEDIA, SCRUB } from "@/lib/motion/tokens";
 import { useScopedGsap } from "@/lib/motion/useScopedGsap";
@@ -15,6 +14,8 @@ interface Room {
   description: string;
   image?: string;
   imageAlt?: string;
+  /** Short labels at the foot of the card. */
+  features?: readonly string[];
 }
 
 interface RoomStackProps {
@@ -131,10 +132,10 @@ export function RoomStack({ title, rooms }: RoomStackProps) {
   if (rooms.length === 0) return null;
 
   return (
-    <Container className="pb-20 md:pb-28">
-      <p id={titleId} className="tracking-label text-[0.62rem] font-medium text-gold-400">
+    <div className="mt-16 md:mt-24">
+      <h3 id={titleId} className="text-small font-semibold text-accent">
         {title}
-      </p>
+      </h3>
       {/* Flex, so the last card's margin stays inside the list and gives the
           stack room to hold. */}
       <ul
@@ -179,31 +180,33 @@ export function RoomStack({ title, rooms }: RoomStackProps) {
                 </div>
               ) : null}
 
-              <div className="flex min-w-0 flex-1 flex-col justify-between gap-6 p-6 md:gap-10 md:p-8 lg:p-12">
-                <p
-                  aria-hidden="true"
-                  className="flex items-center gap-4 text-xs font-medium text-gold-400 tabular-nums"
-                >
-                  {String(index + 1).padStart(2, "0")}
-                  <span className="h-px w-10 bg-gold-400/50" />
-                </p>
+              <div className="flex min-w-0 flex-1 flex-col p-6 md:p-8 lg:p-12">
                 <div
                   className={cn(
                     !room.image && "md:grid md:grid-cols-2 md:items-end md:gap-12",
                   )}
                 >
-                  <h3 className="font-display text-[clamp(1.9rem,3.4vw,3.25rem)] leading-[1.08] font-light tracking-display wrap-break-word text-paper rtl:leading-[1.35]">
+                  <h4 className="font-display text-h2 font-normal tracking-display wrap-break-word text-paper">
                     {room.name}
-                  </h3>
+                  </h4>
                   <p
                     className={cn(
-                      "mt-4 max-w-prose text-sm leading-relaxed text-paper/70 md:text-base",
+                      "mt-4 max-w-prose text-body text-muted",
                       !room.image && "md:mt-0",
                     )}
                   >
                     {room.description}
                   </p>
                 </div>
+                {room.features && room.features.length > 0 && (
+                  <ul className="mt-auto flex flex-wrap gap-2 pt-8">
+                    {room.features.map((feature) => (
+                      <li key={feature} className="border border-line px-3 py-1.5 text-label">
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
 
               <div
@@ -215,6 +218,6 @@ export function RoomStack({ title, rooms }: RoomStackProps) {
           </li>
         ))}
       </ul>
-    </Container>
+    </div>
   );
 }

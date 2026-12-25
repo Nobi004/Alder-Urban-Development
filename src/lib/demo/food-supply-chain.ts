@@ -14,9 +14,9 @@ export const foodCategories: readonly DemoEntry[] = [
   { id: "distribution", labelKey: "distributionLabel", blurbKey: "distributionBlurb" },
 ];
 
-/** Stills extracted from the licensed food footage. */
+/** Frames from the filmed clips (see ASSET-LICENSES.md). */
 export const foodGallery: readonly DemoGalleryItem[] = [
-  { src: "/media/gallery/food-1.jpg", altKey: "galleryFood1Alt" },
-  { src: "/media/gallery/food-2.jpg", altKey: "galleryFood2Alt" },
-  { src: "/media/gallery/food-3.jpg", altKey: "galleryFood3Alt" },
+  { src: "/media/footage/still-grove.jpg", altKey: "galleryFood1Alt" },
+  { src: "/media/footage/still-sorting.jpg", altKey: "galleryFood2Alt" },
+  { src: "/media/footage/still-loading.jpg", altKey: "galleryFood3Alt" },
 ];

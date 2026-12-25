@@ -3,33 +3,6 @@ import { expect, test } from "@playwright/test";
 /** Regression tests for problems found when the hero was reviewed. */
 
 for (const locale of ["en", "ar"]) {
-  for (const mode of ["reduced motion", "no JavaScript"]) {
-    test(`${locale}: every ribbon name is on screen with ${mode}`, async ({ browser }) => {
-      const context = await browser.newContext({
-        viewport: { width: 375, height: 812 },
-        ...(mode === "no JavaScript"
-          ? { javaScriptEnabled: false }
-          : { reducedMotion: "reduce" as const }),
-      });
-      const page = await context.newPage();
-      await page.goto(`/${locale}`);
-      const names =
-        locale === "en"
-          ? ["Food Supply Chain", "Hospitality", "Fuel Stations"]
-          : ["سلسلة إمداد الأغذية", "الضيافة", "محطات الوقود"];
-      for (const name of names) {
-        const box = await page
-          .locator("#hero + div")
-          .getByText(name, { exact: true })
-          .first()
-          .boundingBox();
-        expect(box?.x).toBeGreaterThanOrEqual(0);
-        expect((box?.x ?? 0) + (box?.width ?? 999)).toBeLessThanOrEqual(375);
-      }
-      await context.close();
-    });
-  }
-
   test(`${locale}: headline words stay on screen during the exit`, async ({ page }) => {
     for (const [width, height] of [[768, 1024], [1280, 800]]) {
       await page.setViewportSize({ width, height });
@@ -89,7 +62,7 @@ test("the hero footage can be paused and stays paused", async ({ page }) => {
 test("introduction links are in the tab order before their reveal", async ({ page }) => {
   await page.goto("/en");
   await page.waitForTimeout(500);
-  await page.locator("#hero + div button").focus();
+  await page.locator("#hero button").focus();
   await page.keyboard.press("Tab");
   await expect(page.locator("#intro a").first()).toBeFocused();
 });

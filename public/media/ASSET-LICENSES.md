@@ -1,6 +1,6 @@
 # Asset Licences — `public/media/`
 
-Except for the six `journey-*.jpg` stills (own work, see below), every video,
+Every video,
 poster and gallery still shipped in this folder is stock footage
 downloaded from **Pexels** and re-encoded locally for the web. Nothing is
 hotlinked; nothing is unlicensed.
@@ -9,12 +9,38 @@ hotlinked; nothing is unlicensed.
 free for commercial and non-commercial use, no attribution required, modification
 allowed. Attribution is given here as good practice.
 
-**Retrieved:** 5–6 December 2026. Direct file URLs are the Pexels CDN links the
+**Retrieved:** 5–6 December 2026; `footage/` on 26 December 2026. Direct file URLs are the Pexels CDN links the
 originals were downloaded from; page URLs are the canonical author pages.
 
 ---
 
-## Videos (homepage films)
+## Footage in use (`footage/`)
+
+Made with `scripts/build-footage.mjs`: cut, cropped, graded in one colour
+treatment and compressed. The lettering on the vest in 10817415 and on the
+forklift in 6079419 is blurred. All under the Pexels License. The people shown are
+not Alder staff and do not endorse Alder: do not write copy that says so.
+
+| Files | Title | Author | Source page |
+| --- | --- | --- | --- |
+| `hero-*`, `still-dusk` | Aerial Footage of Truck on the Road | Kelly | <https://www.pexels.com/video/aerial-footage-of-truck-on-the-road-9339061/> |
+| `film-harvest*`, `still-harvest` | Woman Tending Orange Tree | Gustavo Fring | <https://www.pexels.com/video/woman-tending-orange-tree-5450548/> |
+| `film-storage*`, `still-storage` | Workers with Safety Helmets in Warehouse | Низам  DRedd | <https://www.pexels.com/video/workers-with-safety-helmets-in-warehouse-10817415/> |
+| `film-loading*`, `still-loading` | A Person Operating a Fork Lifter | Kelly | <https://www.pexels.com/video/a-person-operating-a-fork-lifter-6079419/> |
+| `film-road*`, `still-truck` | Truck on Road on Plains | Jaco | <https://www.pexels.com/video/truck-on-road-on-plains-14554258/> |
+| `film-fuel*`, `station-fuel` | A Person Refilling Gas on a Car | Shoot With Riyas | <https://www.pexels.com/video/a-person-refilling-gas-on-a-car-9109484/> |
+| `film-hotel*`, `card-hotel`, `still-lobby` | Bellboy Walking Behind Two Women | cottonbro studio | <https://www.pexels.com/video/bellboy-walking-behind-two-women-6474637/> |
+| `card-food`, `still-grove` | Ripe Oranges on the Tree | hasan kurt | <https://www.pexels.com/video/ripe-oranges-on-the-tree-12177475/> |
+| `still-sorting` | Workers Sorting Tomatoes | Amar  Preciado | <https://www.pexels.com/video/workers-sorting-tomatoes-8633312/> |
+| `card-fuel`, `station-arrive`, `still-station` | Gas Station | Konsta Nurkkala | <https://www.pexels.com/video/gas-station-14603999/> |
+| `station-shop` | Filling A Cup From An Instant Coffee Making Machine Dispenser | cottonbro studio | <https://www.pexels.com/video/filling-a-cup-from-an-instant-coffee-making-machine-dispenser-3201877/> |
+| `station-care` | Person Checking Tire Pressure | Anastasia  Shuraeva | <https://www.pexels.com/video/person-checking-tire-pressure-8470711/> |
+
+The files must be limited range, BT.709, or Chrome can stop with a decode error.
+
+---
+
+## Older videos (no longer used)
 
 Each film ships as `*.mp4` (1080p H.264), `*-720.mp4` (720p H.264),
 `*.webm` (VP9) and `*-poster.jpg` — all derived from the same source clip.
@@ -176,16 +202,6 @@ PSNR matching against the downloaded originals).
 | Original file | https://videos.pexels.com/video-files/11050698/11050698-hd_1920_1080_60fps.mp4 |
 | Frame | ≈ 5.5 s |
 | Licence | Pexels License |
-
----
-
-## Own work
-
-### `journey-harvest.jpg`, `journey-cold-store.jpg`, `journey-loading.jpg`, `journey-road.jpg`, `journey-fuel.jpg`, `journey-hotel.jpg` — stills of the 3D film
-
-Rendered from this project's own 3D scene (`src/components/journey/scene/`). No
-third-party models, textures or pictures. They show the Alder logo from
-`public/brand/`.
 
 ---
 

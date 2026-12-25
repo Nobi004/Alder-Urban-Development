@@ -1,7 +1,8 @@
 /**
  * Repository layer — fetches public-site content from the FastAPI backend
- * (`/api/v1/content`, `/api/v1/nav`). Every public page reads through this
- * layer instead of `messages/*.json` or `src/lib/demo/*`.
+ * (`/api/v1/content`, `/news`, `/careers`, `/contact`). Pages do not use the
+ * news, careers and contact readers directly: `src/lib/content/` fills their
+ * gaps first.
  *
  * Content blocks are keyed by (block_type, entity_id, locale):
  *   - block_type="hero", entity_id="" → singleton hero content
@@ -17,10 +18,12 @@
  * the change.
  */
 
+import { cacheLife, cacheTag } from "next/cache";
 import { cookies } from "next/headers";
 
 import { FASTAPI_INTERNAL, SESSION_COOKIE } from "@/lib/admin/constants";
-import type { ContentBlock, NavItem, News } from "@/lib/admin/types";
+import type { Career, Contact, ContentBlock, NavItem, News } from "@/lib/admin/types";
+import { CONTACT_TAG } from "./cache-tags";
 
 class RepositoryError extends Error {
   constructor(readonly status: number, message: string) {
@@ -94,12 +97,8 @@ export async function getNavItems(): Promise<NavItem[]> {
 }
 
 /**
- * Fetch the public news list, newest first.
- *
- * `GET /news` returns every row (drafts included), so drafts are filtered
- * here — only `status === "published"` may surface on the public site.
- * Returns an empty list when the backend is unreachable so callers can
- * fall back to placeholder copy.
+ * Published news, newest first. Signed-in staff also receive drafts from the
+ * API, so they are filtered out here. Empty when the backend is unreachable.
  */
 export async function getPublishedNews(): Promise<News[]> {
   try {
@@ -107,5 +106,35 @@ export async function getPublishedNews(): Promise<News[]> {
     return items.filter((item) => item.status === "published");
   } catch {
     return [];
+  }
+}
+
+/** Published roles, newest first. Works like `getPublishedNews`. */
+export async function getPublishedCareers(): Promise<Career[]> {
+  try {
+    const items = await repoFetch<Career[]>("/careers");
+    return items.filter((item) => item.status === "published");
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Contact details, or null when none are saved or the backend is off.
+ *
+ * Cached, because the footer of every page shows them and must not make the
+ * whole site wait for the backend. Sent without the visitor's cookie: the
+ * answer is the same for everyone. The publish webhook clears it at once;
+ * without the webhook a change shows within a minute.
+ */
+export async function getContactRow(): Promise<Contact | null> {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 60, expire: 3600 });
+  cacheTag(CONTACT_TAG);
+  try {
+    const res = await fetch(`${FASTAPI_INTERNAL}/api/v1/contact`);
+    return res.ok ? ((await res.json()) as Contact) : null;
+  } catch {
+    return null;
   }
 }

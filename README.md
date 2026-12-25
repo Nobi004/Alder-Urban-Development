@@ -122,16 +122,17 @@ See [docs/architecture.md](docs/architecture.md) for the full picture.
 │   ├── components/
 │   │   ├── admin/         # admin editors and navigation
 │   │   ├── layout/        # Container, Section, SiteHeader, SiteFooter, SkipLink
-│   │   ├── media/         # HeroMedia, HeroVideo, SceneMedia
-│   │   ├── motion/        # reusable effects: reveals, thread, cursor, smooth scroll
+│   │   ├── media/         # HeroMedia, HeroVideo, MotionPause
+│   │   ├── motion/        # reusable effects: reveals, cursor, smooth scroll
 │   │   ├── navigation/    # DesktopNav, MobileNav, LocaleSwitcher
 │   │   ├── sections/      # one folder per homepage section
-│   │   └── ui/            # LogoMark, Gallery, DemoLabel, ScrollIndicator
+│   │   └── ui/            # Button, SectionHeader, Picture, Stat, Gallery, LogoMark
 │   ├── lib/
 │   │   ├── admin/         # admin API client, session, types
 │   │   ├── api/           # public site reads from the backend
 │   │   ├── config/site.ts # navigation, media slots, section ids
-│   │   ├── demo/          # structure of the fallback demo content
+│   │   ├── content/       # published, then demo, then hidden
+│   │   ├── demo/          # demo content
 │   │   ├── fonts.ts       # font definitions
 │   │   ├── motion/        # gsap, tokens, useScopedGsap, reduced-motion
 │   │   └── seo/           # metadata + hreflang
@@ -140,7 +141,7 @@ See [docs/architecture.md](docs/architecture.md) for the full picture.
 │   ├── app/               # FastAPI: api/, core/, db/, services/, ai/, ops/
 │   ├── scripts/           # smoke_e2e.py — manual end-to-end test
 │   └── tests/             # pytest
-├── scripts/               # check.mjs, verify-routes.mjs
+├── scripts/               # check.mjs, verify-routes.mjs, build-footage.mjs
 ├── deploy/                # untested templates for a future VPS
 └── docs/
 ```
@@ -167,9 +168,9 @@ See [docs/architecture.md](docs/architecture.md) for the full picture.
    `gsap` / `ScrollTrigger` / `useScopedGsap` from `src/lib/motion/*` only.
    That module owns plugin registration, context cleanup and the
    reduced-motion gate.
-7. **No company facts beyond the brief.** The code contains no address, phone,
-   e-mail, founding year or claim. Sample content on the homepage carries a
-   visible demo label.
+7. **Demo content behind one switch.** Gaps are filled from `src/lib/demo/`
+   while `DEMO_CONTENT` is on; the footer says so and search engines are
+   blocked. See [docs/decisions.md](docs/decisions.md).
 8. **FastAPI is the only security boundary.** The checks in Next.js exist for
    convenience.
 
@@ -181,10 +182,11 @@ See [docs/architecture.md](docs/architecture.md) for the full picture.
 
 | Group | Tokens | Notes |
 | --- | --- | --- |
-| Ink ramp | `ink-950 … ink-100` | logo black → chrome-tuned pale grey |
+| Ink ramp | `ink-950 … ink-100` | green-black → pale grey-green |
 | Surfaces | `paper`, `paper-dim` | warm off-white, alternating section tint |
 | Accent | `gold-600/500/400` | logo gold: 600 = text on paper (AA), 500 = mid, 400 = on dark |
-| Type | `--font-sans`, `--font-display` | swapped for Arabic under `[dir="rtl"]` |
+| Section colours | `surface`, `fg`, `muted`, `line`, `accent` | follow the tone set by `Section` |
+| Type | `--font-sans`, `--font-display`, `text-display … text-label` | fonts and line heights change for Arabic under `[dir="rtl"]` |
 | Motion | `--ease-out-expo`, `--duration-fast/base/slow` | shared by CSS **and** GSAP |
 
 ### Provisional typography
@@ -255,7 +257,7 @@ import { usePrefersReducedMotion } from "@/lib/motion/reduced-motion";
   scrolling.
 - **`drag.ts`** registers GSAP's drag plugins. Load it with `import()`, only
   when something draggable is near the screen.
-- **The 3D film** is held with CSS `position: sticky` and the `film:` Tailwind
+- **The scroll film** is held with CSS `position: sticky` and the `film:` Tailwind
   variant, not ScrollTrigger's `pin`. Its height is set before JavaScript loads, so
   the page never jumps.
 - **`src/styles/motion.css`** holds the hero entrance and the language
@@ -271,18 +273,15 @@ The approved plan and its status: [docs/animation-plan.md](docs/animation-plan.m
 | `HeroScene` | CSS, at first paint | shutters part from a gold line, headline rises by letter (by word in Arabic), copy fades in |
 | `useHeroExit` | scrub (`scrub: 0.6`, not pinned) | picture closes into a rounded window, headline words drift apart, copy fades out |
 | `PointerGlow` | mouse, desktop only | gold light follows the cursor in the hero |
-| `SectorRibbon` | continuous, with a pause button | sector names; speed and direction follow the scroll |
-| `IntroScene`, `StatementFill` | one-shot, then scrub | rule and headline reveal; the statement fills with ink word by word |
-| `SectorPreview` | mouse, desktop only | a picture follows the cursor over the sector rows |
-| `SectorScene` | scrub | cross-dissolve between the three sector scenes |
-| `JourneyFilm` | scroll, held on screen | the 3D film: one crate from the tree to the hotel |
+| `Reveal` | one-shot, then scrub | section headlines rise out of masks; pictures drift inside their frames |
+| `JourneyFilm` | scroll, held on screen | six filmed shots, from the harvest to the hotel; each wipes over the last |
 | `SectorList` | scrub | a bar of light crosses each food category and fuel service |
 | `Gallery`, `CursorLabel` | drag | drag strip with buttons and arrow keys; "Drag" label beside the cursor |
-| `Doorway`, `RoomStack` | scrub | the film opens from a doorway; room cards stack |
-| `HighlightsPanels` | one-shot, then hover | shutters open; the hovered panel grows |
-| `NewsList` | one-shot, then hover | rows rise from their lines; an empty state when nothing is published |
-| `ContactClosing` | scrub | the headline fills with gold and a frame draws around it |
-| `GoldThread`, `ScrollProgress` | scroll | gold line across section joins; page progress under the header |
+| `SectorCards` | scrub, then one-shot | the three cards are dealt out of one stack; each picture plays a short shot |
+| `ReadingLight` | scrub | the introduction turns from gold to ink word by word |
+| `StationStory` | scroll | the station stays on screen and plays one shot per service |
+| `RoomStack` | scrub | room cards stack |
+| `ScrollProgress` | scroll | page progress under the header |
 | `SiteHeader`, `MobileNav`, `DesktopNav` | scroll, click, hover | header hides on the way down; menu curtain; rolling link text |
 | `FooterReveal` | scrub, then one-shot | footer uncovers from below; the large wordmark rises |
 | `PageFade` | language switch | cross-fade between English and Arabic |
@@ -321,14 +320,13 @@ re-measured once after `document.fonts.ready`. No scroll hijacking.
 | Section | Content source |
 | --- | --- |
 | Hero, introduction | Published content blocks, else `messages/*.json` |
+| Figures | `src/lib/demo/` |
 | Food supply chain, hospitality, fuel stations | Published content blocks, else `messages/*.json` and `src/lib/demo/` |
-| Highlights | `messages/*.json` |
-| News | Up to 6 published articles, else placeholder copy |
-| Contact | `messages/*.json` |
+| Why Alder | `messages/*.json` |
+| News, careers, contact | Published entries, else `src/lib/demo/` |
 
-Section ids, navigation (`primaryNav`) and media slots (`heroMedia`,
-`sceneMedia`) are in `src/lib/config/site.ts`. Setting `heroMedia` to `null`
-shows a CSS-only fallback. All footage is licensed stock, recorded in
+Section ids, navigation (`primaryNav`), the hero footage (`heroMedia`) and the
+sector pictures are in `src/lib/config/site.ts`. Sources are recorded in
 [`public/media/ASSET-LICENSES.md`](public/media/ASSET-LICENSES.md).
 
 ---

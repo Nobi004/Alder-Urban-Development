@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { routing, type Locale } from "@/i18n/routing";
 import { siteConfig } from "@/lib/config/site";
+import { DEMO_CONTENT } from "@/lib/content/demo-mode";
 
 /**
  * Canonical origin for SEO surfaces — `NEXT_PUBLIC_SITE_URL` when set,
@@ -57,9 +58,11 @@ export async function createMetadata(locale: Locale): Promise<Metadata> {
       title: t("title"),
       description: t("description"),
     },
+    // Invented content must not reach search results. `robots.txt` still allows
+    // crawling: a crawler that may not read the page would not see this.
     robots: {
-      index: true,
-      follow: true,
+      index: !DEMO_CONTENT,
+      follow: !DEMO_CONTENT,
     },
   };
 }

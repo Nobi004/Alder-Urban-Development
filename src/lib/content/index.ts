@@ -1,0 +1,151 @@
+/**
+ * What the public pages show. For every field the rule is the same: published
+ * content first, then demo content, and otherwise nothing. Callers hide what
+ * comes back empty.
+ */
+import type { Career, News } from "@/lib/admin/types";
+import {
+  getContactRow,
+  getPublishedCareers,
+  getPublishedNews,
+} from "@/lib/api/repository";
+import { demoContact } from "@/lib/demo/contact";
+import { demoFigures } from "@/lib/demo/figures";
+import { demoJobs } from "@/lib/demo/jobs";
+import { demoNews } from "@/lib/demo/news";
+import { DEMO_CONTENT } from "./demo-mode";
+
+export { DEMO_CONTENT };
+
+export interface Article {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  /** Paragraphs. */
+  body: string[];
+  image: string | null;
+  /** ISO date for `<time>`, or null when unknown. */
+  published: string | null;
+  /** The same date in the reader's language. */
+  date: string;
+}
+
+export interface Job {
+  id: string;
+  title: string;
+  department: string;
+  location: string;
+}
+
+export interface ContactDetails {
+  address: string;
+  phone: string;
+  email: string;
+  mapUrl: string;
+  /** No field in the admin panel yet, so demo only. */
+  hours: string;
+}
+
+export interface Figure {
+  id: string;
+  value: string;
+  label: string;
+}
+
+const EXCERPT_LENGTH = 170;
+
+function formatDate(iso: string | null, locale: string): string {
+  const date = new Date(iso ?? "");
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat(`${locale}-u-ca-gregory-nu-latn`, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "Asia/Riyadh",
+  }).format(date);
+}
+
+/** The start of a text, cut at a word. */
+function excerptOf(body: string): string {
+  const clean = body.trim().replace(/\s+/g, " ");
+  if (clean.length <= EXCERPT_LENGTH) return clean;
+  const cut = clean.slice(0, EXCERPT_LENGTH);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[.,،؛;:]$/, "")}…`;
+}
+
+type NewsRow = Pick<
+  News,
+  | "id"
+  | "slug"
+  | "title_en"
+  | "title_ar"
+  | "body_en"
+  | "body_ar"
+  | "featured_image_url"
+  | "published_at"
+>;
+
+function toArticle(row: NewsRow, locale: string): Article {
+  const arabic = locale === "ar";
+  const body = (arabic ? row.body_ar : row.body_en)
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: (arabic ? row.title_ar : row.title_en).trim(),
+    excerpt: excerptOf(body[0] ?? ""),
+    body,
+    image: row.featured_image_url || null,
+    published: row.published_at,
+    date: formatDate(row.published_at, locale),
+  };
+}
+
+/** Newest first. One published article replaces the whole demo list. */
+export async function getNews(locale: string): Promise<Article[]> {
+  const published = (await getPublishedNews())
+    .map((row) => toArticle(row, locale))
+    .filter((article) => article.title);
+  if (published.length > 0 || !DEMO_CONTENT) return published;
+  return demoNews.map((row) => toArticle(row, locale));
+}
+
+/** One published role replaces the whole demo list. */
+export async function getJobs(locale: string): Promise<Job[]> {
+  const published = (await getPublishedCareers())
+    .map(({ id, title, department, location }: Career) => ({ id, title, department, location }))
+    .filter((job) => job.title.trim());
+  if (published.length > 0 || !DEMO_CONTENT) return published;
+  return demoJobs.map(({ id, en, ar }) => ({ id, ...(locale === "ar" ? ar : en) }));
+}
+
+/** Filled in field by field. */
+export async function getContact(locale: string): Promise<ContactDetails> {
+  const row = await getContactRow();
+  const arabic = locale === "ar";
+  const demo = arabic ? demoContact.ar : demoContact.en;
+  const either = (real: string | null | undefined, sample: string) =>
+    real?.trim() || (DEMO_CONTENT ? sample : "");
+  return {
+    address: either(arabic ? row?.address_ar : row?.address_en, demo.address),
+    phone: either(row?.phone, demoContact.phone),
+    email: either(row?.email, demoContact.email),
+    // Never a demo map: it would point at somebody else's building.
+    mapUrl: /^https?:\/\//.test(row?.map_url ?? "") ? row!.map_url! : "",
+    hours: DEMO_CONTENT ? demo.hours : "",
+  };
+}
+
+/** No admin field yet, so nothing shows when demo content is off. */
+export function getFigures(locale: string): Figure[] {
+  if (!DEMO_CONTENT) return [];
+  const format = new Intl.NumberFormat(`${locale}-u-nu-latn`);
+  return demoFigures.map(({ id, value, en, ar }) => ({
+    id,
+    value: format.format(value),
+    label: locale === "ar" ? ar : en,
+  }));
+}

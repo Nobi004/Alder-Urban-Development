@@ -6,8 +6,9 @@ const SECTIONS = [
   "food-supply-chain",
   "hospitality",
   "fuel-stations",
-  "highlights",
+  "why-alder",
   "news",
+  "careers",
   "contact",
 ];
 
