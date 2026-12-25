@@ -1,5 +1,40 @@
 # Decisions
 
+## 2026-12-25 — 3D film drawn in the browser with three.js
+
+The owner asked for cinematic 3D that focuses on the products and the supply
+chain. They approved a sample of two shots, then the full film of six on the homepage.
+
+- **Live 3D, not video.** The film follows the scroll in both directions, works
+  in both languages, and needs no footage.
+- **Plain `three`, no React wrapper.** One scene, one component, less JavaScript.
+  It loads only when the film is near the screen, so other pages do not pay for it.
+- **Every model is made in code.** No model files to load, license or replace.
+  The look is stylised, not photographic.
+- **It replaces the food route and the fuel road.** Three held scenes on one page
+  would tell the same story three times. The food and fuel lists stay, as rows.
+- **It is 12 screens long**, so it has a visible "Skip the film" link.
+- **The number of lights never changes.** Hiding one makes three.js rebuild every
+  shader, which froze the page for two seconds. Dim a light, do not hide it.
+- **Stills stand in** for reduced motion, no JavaScript and no WebGL.
+
+## 2026-12-25 — Motion-led public site
+
+**Decision**
+
+- The public site gets the animation set in [animation-plan.md](animation-plan.md),
+  built around one gold line that runs through the page.
+- Only the 3D film is held on screen while it plays (first food and fuel, until the
+  film replaced them). This replaces the "no pinning" rule in
+  [video-motion-plan.md](video-motion-plan.md). Its other rules stay.
+- "Pinned" is done with `position: sticky`, not ScrollTrigger's `pin`: `pin` uses
+  `position: fixed`, which breaks inside the blurred section panels.
+- `framer-motion` was removed. GSAP is the only animation engine.
+- Smooth scroll uses Lenis, on desktop only. GSAP's ScrollSmoother moves the page
+  with transforms, which breaks the `position: sticky` our scenes rely on.
+- The hero entrance is CSS, not JavaScript. On a slow phone the page is visible
+  before scripts run, so a scripted entrance would flash.
+
 ## 2026-12-25 — Vercel for the frontend now, VPS later
 
 **Decision**
