@@ -1,75 +1,48 @@
 import { getTranslations } from "next-intl/server";
-import { homeSections } from "@/lib/config/site";
+
+import { getContentPage } from "@/lib/api/pageResolver";
+import { JourneyFilm, type JourneyShot } from "@/components/journey/JourneyFilm";
 import { HomeHero } from "@/components/sections/HomeHero";
 import { CorporateIntro } from "@/components/sections/CorporateIntro";
 import { HomeScenes } from "@/components/sections/HomeScenes";
-import {
-  HighlightsBand,
-  NewsBand,
-  ContactClosing,
-} from "@/components/sections/HomeBands";
+import { WhyAlder } from "@/components/sections/WhyAlder";
+import { NewsSection } from "@/components/sections/NewsSection";
+import { CareersSection } from "@/components/sections/CareersSection";
+import { ContactSection } from "@/components/sections/ContactSection";
+
+export const instant = false;
 
 /**
- * Homepage = hero + corporate intro + the three cinematic sector scenes +
- * two slim editorial bands + the cinematic closing.
- *
- * The order comes from the `homeSections` registry in `src/lib/config/site.ts`;
- * this file only decides which component renders which slot. The three
- * sectors render together (one server round-trip for their shared
- * translations) and keep the registry's order inside `HomeScenes`.
+ * The homepage. Light sections are for reading, dark ones for pictures and
+ * film. Every section fills its own gaps (see `src/lib/content/`), so the page
+ * is complete when the backend is off or has little published.
  */
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "Home" });
+  const journey = await getTranslations({ locale, namespace: "Journey" });
 
-  const bandProps = (id: string) => ({
-    id,
-    labelledBy: `${id}-title`,
-    headlineLines: [t(`${id}.headlineLine1`), t(`${id}.headlineLine2`)],
-    body: t(`${id}.body`),
-  });
+  let content;
+  try {
+    content = await getContentPage(locale);
+  } catch {
+    content = { hero: null, intro: null, sectorScenes: {} };
+  }
 
   return (
     <>
-      <HomeHero />
-      <CorporateIntro />
-      <HomeScenes />
-
-      {/* Registry order for the tail: highlights → news → contact. */}
-      {homeSections
-        .filter((section) =>
-          ["highlights", "news", "contact"].includes(section.id),
-        )
-        .map((section) =>
-          section.id === "highlights" ? (
-            <HighlightsBand
-              key={section.id}
-              {...bandProps(section.id)}
-              lines={[
-                t("highlights.foodLine"),
-                t("highlights.hospitalityLine"),
-                t("highlights.fuelLine"),
-              ]}
-            />
-          ) : section.id === "news" ? (
-            <NewsBand
-              key={section.id}
-              {...bandProps(section.id)}
-            />
-          ) : (
-            <ContactClosing
-              key={section.id}
-              id={section.id}
-              labelledBy={`${section.id}-title`}
-              headlineLines={[
-                t("contact.headlineLine1"),
-                t("contact.headlineLine2"),
-              ]}
-              body={t("contact.body")}
-              note={t("contact.note")}
-            />
-          ),
-        )}
+      <HomeHero hero={content.hero} />
+      <CorporateIntro intro={content.intro} />
+      <JourneyFilm
+        id="journey"
+        title={journey("title")}
+        skip={{ label: journey("skip"), href: "#food-supply-chain" }}
+        shots={journey.raw("shots") as JourneyShot[]}
+      />
+      <HomeScenes scenes={content.sectorScenes} />
+      <WhyAlder />
+      <NewsSection />
+      <CareersSection />
+      <ContactSection />
     </>
   );
 }

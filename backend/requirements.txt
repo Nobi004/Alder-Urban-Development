@@ -1,0 +1,18 @@
+fastapi>=0.141,<1
+uvicorn[standard]>=0.52
+sqlalchemy>=2.0.52
+pydantic[email]>=2.13
+pydantic-settings>=2.15
+python-jose>=3.5
+python-multipart>=0.0.32
+python-dotenv>=1.2
+bcrypt>=4.3
+# production database driver (SQLite used for dev/tests)
+psycopg[binary]>=3.2
+# test
+pytest>=9.2
+httpx>=0.28
+
+# AI (B9)
+groq>=0.8.0
+cryptography>=42.0.0

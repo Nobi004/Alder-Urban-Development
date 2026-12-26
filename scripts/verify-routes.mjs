@@ -7,8 +7,12 @@
  *   GET /              -> 3xx redirect to /en        (deterministic canonical)
  *   GET /en            -> 200, lang="en", dir="ltr"
  *   GET /ar            -> 200, lang="ar", dir="rtl", Arabic copy present
+ *   GET /<locale>/sectors/<sector> -> 200, own title and address, in the sitemap
+ *   GET /<locale>/<about|news|careers|contact|privacy|terms> -> the same
  *   GET /en/nope       -> 404
  *   GET /ar/nope       -> 404
+ *   GET /en/%E0%A4%A   -> 404 (broken percent code), also with a file extension,
+ *                         under /media, and under /admin with a session cookie
  *
  * Exits non-zero if any assertion fails.
  */
@@ -114,11 +118,11 @@ async function main() {
       "/en exposes the Arabic alternate",
     );
     assert(
-      html.includes("One group. Three business areas."),
+      html.includes("We feed, fuel"),
       "/en renders the hero statement",
     );
     assert(
-      html.includes("Corporate Introduction"),
+      html.includes("About Alder"),
       "/en renders the corporate introduction",
     );
   }
@@ -136,24 +140,78 @@ async function main() {
       "/ar does not leak English nav labels",
     );
     assert(
-      html.includes("مجموعة واحدة. ثلاثة مجالات عمل."),
+      html.includes("غذاء ووقود"),
       "/ar renders the Arabic hero statement",
     );
     assert(
-      html.includes("نبذة تعريفية عن الشركة"),
+      html.includes("عن ألدر"),
       "/ar renders the Arabic corporate introduction",
     );
     assert(
-      !html.includes("One group. Three business areas."),
+      !html.includes("We feed, fuel"),
       "/ar does not leak English hero copy",
     );
   }
 
-  // 4. Unknown routes are 404 in both locales
-  for (const path of ["/en/definitely-not-a-route", "/ar/definitely-not-a-route"]) {
+  // 4. Pages below the homepage
+  {
+    const names = {
+      "sectors/food-supply-chain": { en: "Food Supply Chain", ar: "سلسلة إمداد الأغذية" },
+      "sectors/hospitality": { en: "Hospitality", ar: "الضيافة" },
+      "sectors/fuel-stations": { en: "Fuel Stations", ar: "محطات الوقود" },
+      about: { en: "About", ar: "من نحن" },
+      news: { en: "News", ar: "الأخبار" },
+      careers: { en: "Careers", ar: "الوظائف" },
+      contact: { en: "Contact", ar: "تواصل معنا" },
+      privacy: { en: "Privacy", ar: "الخصوصية" },
+      terms: { en: "Terms of use", ar: "شروط الاستخدام" },
+    };
+    const sitemap = await (await fetch(`${BASE}/sitemap.xml`)).text();
+    for (const [page, titles] of Object.entries(names)) {
+      for (const locale of ["en", "ar"]) {
+        const path = `/${locale}/${page}`;
+        const res = await fetch(`${BASE}${path}`, { redirect: "manual" });
+        const html = await res.text();
+        assert(res.status === 200, `GET ${path} -> 200 (got ${res.status})`);
+        assert(html.includes(`<title>${titles[locale]} | `), `${path} has its own title`);
+        assert(
+          new RegExp(`rel="canonical" href="[^"]*${path}"`).test(html),
+          `${path} is its own canonical address`,
+        );
+        assert(sitemap.includes(`${path}</loc>`), `${path} is in the sitemap`);
+      }
+    }
+  }
+
+  // 5. Unknown routes are 404 in both locales
+  for (const path of [
+    "/en/definitely-not-a-route",
+    "/ar/definitely-not-a-route",
+    "/en/sectors/definitely-not-a-sector",
+    "/ar/sectors/definitely-not-a-sector",
+  ]) {
     const res = await fetch(`${BASE}${path}`, { redirect: "manual" });
     assert(res.status === 404, `GET ${path} -> 404 (got ${res.status})`);
   }
+
+  // 6. A broken percent code leads to the 404 page of its language, not to an error
+  for (const [path, target] of [
+    ["/en/news/%E0%A4%A", "/en/not-found"],
+    ["/ar/%E0%A4%A", "/ar/not-found"],
+    ["/en/%E0%A4%A.html", "/en/not-found"],
+    ["/media/%E0%A4%A.jpg", "/en/not-found"],
+    ["/admin/%E0%A4%A", "/en/not-found"],
+  ]) {
+    const res = await fetch(`${BASE}${path}`, { headers: { cookie: "alder_session=x" } });
+    assert(
+      res.status === 404 && res.url.endsWith(target),
+      `GET ${path} -> 404 at ${target} (got ${res.status} at ${res.url})`,
+    );
+  }
+
+  // 7. A file whose name holds a valid percent code is still a file
+  const encoded = await fetch(`${BASE}/media/gallery/room%2D1.jpg`, { redirect: "manual" });
+  assert(encoded.status === 200, `GET /media/gallery/room%2D1.jpg -> 200 (got ${encoded.status})`);
 
   console.log("");
   if (failures.length > 0) {

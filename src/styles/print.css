@@ -1,0 +1,247 @@
+/*
+ * The public site on paper: dark text on white, every text visible, a still in
+ * place of each shot. Imported by the public layout only.
+ *
+ * `!important` throughout: scroll effects leave inline styles on what they move,
+ * and paper needs the finished state wherever the visitor stopped scrolling.
+ * The film and the sticky parts are off already, because their styles ask for a
+ * screen (`film` in tokens.css, `STICKY` in the components).
+ */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  :root {
+    --text-display: 2.5rem;
+    --text-h1: 2.25rem;
+    --text-h2: 1.75rem;
+    --text-h3: 1.25rem;
+    --text-lead: 1.0625rem;
+    --text-body: 0.9375rem;
+    --text-small: 0.875rem;
+    --print-picture: 6.5cm;
+  }
+
+  html,
+  body {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* --- Colour and movement ------------------------------------------------ */
+
+  *,
+  *::before,
+  *::after {
+    min-height: 0 !important;
+    border-color: var(--color-ink-300) !important;
+    background: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    mix-blend-mode: normal !important;
+    opacity: 1 !important;
+    transform: none !important;
+    translate: none !important;
+    scale: none !important;
+    rotate: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* Drawings keep their own colours, and hidden text its clipping. */
+  *:not(svg, svg *),
+  *::before,
+  *::after {
+    color: var(--color-ink-950) !important;
+  }
+
+  *:not(.sr-only) {
+    clip-path: none !important;
+  }
+
+  /* --- Not for paper ------------------------------------------------------ */
+
+  body > header,
+  body > a[href="#main"],
+  [role="dialog"],
+  button,
+  video,
+  a svg,
+  summary svg,
+  .motion-shutter,
+  .motion-horizon,
+  [data-hero-dim],
+  [data-door],
+  [data-night],
+  [data-room-dim],
+  [data-row-light],
+  [data-newsprint],
+  [data-roller],
+  [data-lit],
+  [data-tick],
+  [data-note-tick],
+  [data-shot] ~ [data-shot],
+  [data-cursor-label-target] ~ *,
+  figure:has([data-strip]) figcaption,
+  figure:has([data-strip]) + *,
+  [data-footer-wordmark] {
+    display: none !important;
+  }
+
+  /* --- Pictures ----------------------------------------------------------- */
+
+  /* A still that fills its section behind the text goes above the text. */
+  [data-hero-frame],
+  [data-hero-view],
+  #hospitality [data-view],
+  [data-window] {
+    position: relative !important;
+    display: block !important;
+    height: var(--print-picture) !important;
+  }
+
+  section:has(> :is([data-hero-frame], [data-hero-view])),
+  #hospitality div:has(> [data-view]),
+  a:has(> [data-window]) {
+    display: block !important;
+  }
+
+  section:has(> :is([data-hero-frame], [data-hero-view])) > :last-child,
+  #hospitality [data-view] ~ :last-child,
+  [data-window] + * {
+    padding-block: 1.5rem 1rem !important;
+  }
+
+  /* The phone hero leaves room for its text below the picture. */
+  [data-hero-frame] img {
+    height: 100% !important;
+  }
+
+  div:has(> [data-picture]),
+  div:has(> [data-shot]),
+  [data-frame],
+  [data-caption] > div:first-child {
+    max-height: var(--print-picture) !important;
+  }
+
+  /* The three sectors, side by side, with their names below. */
+  ul:has(> [data-intro-item]) {
+    grid-template-columns: repeat(3, 1fr) !important;
+    padding: 0 !important;
+  }
+
+  [data-intro-item] {
+    top: 0 !important;
+  }
+
+  [data-sector-card] > span {
+    position: static !important;
+    padding: 0.75rem 0 0 !important;
+  }
+
+  /* A strip shows all its pictures. */
+  figure:has([data-strip]) div:has([data-strip]) {
+    position: static !important;
+    height: auto !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+  }
+
+  [data-strip] {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    height: auto !important;
+  }
+
+  [data-strip] > * {
+    width: auto !important;
+    height: auto !important;
+  }
+
+  [data-strip] > * > :first-child {
+    position: relative !important;
+    aspect-ratio: 4 / 3;
+  }
+
+  [data-strip] [data-word] {
+    position: static !important;
+    padding-top: 0.5rem;
+    font-size: var(--text-h3) !important;
+    line-height: 1.4 !important;
+  }
+
+  /* Made for a dark background, so they bring it along. */
+  footer img,
+  svg[role="img"] {
+    background: var(--color-ink-900) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  footer img {
+    padding: 0.5rem;
+  }
+
+  /* --- Text --------------------------------------------------------------- */
+
+  main section {
+    padding-block: 1.75rem !important;
+  }
+
+  main section:has(> :is([data-hero-frame], [data-hero-view])),
+  main section#hospitality {
+    padding-block: 0 1.75rem !important;
+  }
+
+  /* Closed answers. */
+  details::details-content {
+    display: block !important;
+    block-size: auto !important;
+    overflow: visible !important;
+    content-visibility: visible !important;
+    transition: none !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+
+  /* Beside its text a headline would hold the whole row to what follows. */
+  .grid > :is(h1, h2) {
+    break-after: auto;
+  }
+
+  footer,
+  [data-hero-frame],
+  [data-hero-view],
+  [data-view],
+  [data-window],
+  p,
+  dl > div,
+  figure,
+  details,
+  [data-sector-row],
+  [data-service],
+  [data-caption],
+  [data-room-card],
+  [data-stop],
+  [data-story],
+  [data-row] {
+    break-inside: avoid;
+  }
+
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+}
