@@ -16,9 +16,14 @@ const texts = () =>
       Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent?.trim()),
   );
 
-async function openStill(page: Page, locale: string) {
+const SECTOR_PAGES = ["food-supply-chain", "hospitality", "fuel-stations"].map(
+  (sector) => `en/sectors/${sector}`,
+);
+
+/** `address` is a language, or a page below it. */
+async function openStill(page: Page, address: string) {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(`/${locale}`);
+  await page.goto(`/${address}`);
   await page.waitForTimeout(500);
 }
 
@@ -68,9 +73,12 @@ for (const locale of ["en", "ar"]) {
   });
 
   test(`${locale}: no text is smaller than 13px`, async ({ page }) => {
-    for (const size of SIZES) {
+    // One sector page stands for all three: they share their parts.
+    for (const [size, address] of [locale, `${locale}/sectors/hospitality`].flatMap((address) =>
+      SIZES.map((size) => [size, address] as const),
+    )) {
       await page.setViewportSize(size);
-      await openStill(page, locale);
+      await openStill(page, address);
       const small = await page.evaluate(
         `(${texts})().filter((el) => parseFloat(getComputedStyle(el).fontSize) < 13).map((el) => el.textContent)`,
       );
@@ -79,41 +87,43 @@ for (const locale of ["en", "ar"]) {
   });
 }
 
-test("text on plain backgrounds has enough contrast", async ({ page }) => {
-  await openStill(page, "en");
-  const weak = await page.evaluate(`(() => {
-    const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-    const rgba = (colour) => {
-      canvas.clearRect(0, 0, 1, 1);
-      canvas.fillStyle = colour;
-      canvas.fillRect(0, 0, 1, 1);
-      const [r, g, b, a] = canvas.getImageData(0, 0, 1, 1).data;
-      return [r, g, b, a / 255];
-    };
-    const over = (top, under) => top.slice(0, 3).map((v, i) => v * top[3] + under[i] * (1 - top[3]));
-    const light = (c) => {
-      const [r, g, b] = c.map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    };
-    return (${texts})().flatMap((el) => {
-      let node = el;
-      let back = rgba("transparent");
-      while (node && back[3] < 1) {
-        // Floating over a picture, like the header: no plain background to measure.
-        if (/fixed|absolute/.test(getComputedStyle(node).position)) return [];
-        back = rgba(getComputedStyle(node).backgroundColor);
-        node = node.parentElement;
-      }
-      if (back[3] < 1) return [];
-      const style = getComputedStyle(el);
-      const [a, b] = [light(over(rgba(style.color), back)), light(back.slice(0, 3))];
-      const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-      const need = parseFloat(style.fontSize) >= 24 ? 3 : 4.5;
-      return ratio < need ? [el.textContent.slice(0, 40) + " " + ratio.toFixed(2)] : [];
-    });
-  })()`);
-  expect(weak).toEqual([]);
-});
+for (const address of ["en", ...SECTOR_PAGES]) {
+  test(`/${address}: text on plain backgrounds has enough contrast`, async ({ page }) => {
+    await openStill(page, address);
+    const weak = await page.evaluate(`(() => {
+      const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      const rgba = (colour) => {
+        canvas.clearRect(0, 0, 1, 1);
+        canvas.fillStyle = colour;
+        canvas.fillRect(0, 0, 1, 1);
+        const [r, g, b, a] = canvas.getImageData(0, 0, 1, 1).data;
+        return [r, g, b, a / 255];
+      };
+      const over = (top, under) => top.slice(0, 3).map((v, i) => v * top[3] + under[i] * (1 - top[3]));
+      const light = (c) => {
+        const [r, g, b] = c.map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      return (${texts})().flatMap((el) => {
+        let node = el;
+        let back = rgba("transparent");
+        while (node && back[3] < 1) {
+          // Floating over a picture, like the header: no plain background to measure.
+          if (/fixed|absolute/.test(getComputedStyle(node).position)) return [];
+          back = rgba(getComputedStyle(node).backgroundColor);
+          node = node.parentElement;
+        }
+        if (back[3] < 1) return [];
+        const style = getComputedStyle(el);
+        const [a, b] = [light(over(rgba(style.color), back)), light(back.slice(0, 3))];
+        const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        const need = parseFloat(style.fontSize) >= 24 ? 3 : 4.5;
+        return ratio < need ? [el.textContent.slice(0, 40) + " " + ratio.toFixed(2)] : [];
+      });
+    })()`);
+    expect(weak).toEqual([]);
+  });
+}
 
 test("demo content is announced and kept out of search engines", async ({ page }) => {
   await openStill(page, "en");

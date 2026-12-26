@@ -38,6 +38,28 @@
     animation: motion-fade 0.6s var(--ease-out-expo) backwards;
     animation-delay: var(--motion-delay, 0.4s);
   }
+
+  /* The header's sector panel unrolls from under the header. */
+  .motion-drop {
+    animation: motion-drop 0.45s var(--ease-out-expo);
+  }
+
+  /* An answer unfolds, in browsers that can animate to its natural height. */
+  .questions {
+    interpolate-size: allow-keywords;
+  }
+
+  .questions::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.45s var(--ease-out-expo),
+      content-visibility 0.45s allow-discrete;
+  }
+
+  .questions[open]::details-content {
+    block-size: auto;
+  }
 }
 
 @keyframes motion-shutter {
@@ -64,6 +86,12 @@
 @keyframes motion-rise {
   from {
     transform: translateY(120%);
+  }
+}
+
+@keyframes motion-drop {
+  from {
+    clip-path: inset(0 0 100% 0);
   }
 }
 

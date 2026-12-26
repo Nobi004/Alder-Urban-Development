@@ -30,7 +30,7 @@ audiences and the full page plan.
 | P8 | Published news appears on the homepage | Built |
 | P9 | Navigation, site settings and contact details edited in the admin appear on the site | Contact details built; the rest not built |
 | P10 | Public pages for careers, news articles and legal | Not built |
-| P11 | Sector, about and investor pages from the site plan | Not built |
+| P11 | Sector, about and investor pages from the site plan | Partial: the three sector pages are built. About is next; investor pages are not planned. |
 
 ## Admin panel
 

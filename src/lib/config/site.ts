@@ -32,11 +32,14 @@ export type SectorId = "food-supply-chain" | "hospitality" | "fuel-stations";
 /** Homepage sections the navigation can point at. */
 export type SectionId = SectorId | "intro" | "news" | "careers" | "contact";
 
+/** The page of a sector. Its homepage section keeps the id as an anchor. */
+export const sectorPath = (id: SectorId) => `/sectors/${id}` as const;
+
 export interface NavItem {
-  /** Section this item points at. */
+  /** Page or homepage section this item stands for. */
   section: SectionId;
-  /** In-page anchor (without the leading `#`). */
-  hash: string;
+  /** Where it leads: a page, or a section of the homepage. */
+  href: string | { pathname: string; hash: string };
   /** Key inside the `Nav` message namespace. */
   labelKey:
     | "about"
@@ -48,15 +51,15 @@ export interface NavItem {
     | "contact";
 }
 
-/** Primary navigation — anchors into the homepage for the foundation build. */
+/** Primary navigation. The sectors have pages; the rest are homepage sections so far. */
 export const primaryNav: readonly NavItem[] = [
-  { section: "intro", hash: "intro", labelKey: "about" },
-  { section: "food-supply-chain", hash: "food-supply-chain", labelKey: "foodSupplyChain" },
-  { section: "hospitality", hash: "hospitality", labelKey: "hospitality" },
-  { section: "fuel-stations", hash: "fuel-stations", labelKey: "fuelStations" },
-  { section: "news", hash: "news", labelKey: "news" },
-  { section: "careers", hash: "careers", labelKey: "careers" },
-  { section: "contact", hash: "contact", labelKey: "contact" },
+  { section: "intro", href: { pathname: "/", hash: "intro" }, labelKey: "about" },
+  { section: "food-supply-chain", href: sectorPath("food-supply-chain"), labelKey: "foodSupplyChain" },
+  { section: "hospitality", href: sectorPath("hospitality"), labelKey: "hospitality" },
+  { section: "fuel-stations", href: sectorPath("fuel-stations"), labelKey: "fuelStations" },
+  { section: "news", href: { pathname: "/", hash: "news" }, labelKey: "news" },
+  { section: "careers", href: { pathname: "/", hash: "careers" }, labelKey: "careers" },
+  { section: "contact", href: { pathname: "/", hash: "contact" }, labelKey: "contact" },
 ];
 
 /**
@@ -120,4 +123,24 @@ export const sectorShots: Record<SectorId, { picture: string; clip: string }> = 
     picture: "/media/footage/card-fuel.jpg",
     clip: "/media/footage/card-fuel.mp4",
   },
+};
+
+/** The opening shot of a sector page, wide and tall. */
+export interface SectorOpening {
+  wide: { poster: string; clip: string };
+  phone: { poster: string; clip: string };
+  /** The others play once and hold their last frame. */
+  loop: boolean;
+}
+
+const opening = (name: string, loop: boolean): SectorOpening => ({
+  wide: { poster: `/media/footage/${name}.jpg`, clip: `/media/footage/${name}.mp4` },
+  phone: { poster: `/media/footage/${name}-phone.jpg`, clip: `/media/footage/${name}-phone.mp4` },
+  loop,
+});
+
+export const sectorOpenings: Record<SectorId, SectorOpening> = {
+  "food-supply-chain": opening("film-harvest", true),
+  hospitality: opening("film-hotel", true),
+  "fuel-stations": opening("station-wide", false),
 };

@@ -147,6 +147,8 @@ export function SiteHeader({ variant = "over-hero" }: SiteHeaderProps) {
         data-scrolled={solid}
         className={cn(
           "fixed inset-x-0 top-0 z-50 border-b [&_:focus-visible]:outline-gold-400 transition-[color,background-color,border-color,translate] duration-[300ms,300ms,300ms,400ms] ease-out-expo",
+          // One surface with the open sectors panel.
+          "has-[nav_[aria-expanded=true]]:bg-ink-950",
           // Moved, not removed: it stays in the tab order and returns on focus.
           hidden && !menuOpen && "focus-within:translate-y-0 motion-safe:-translate-y-full",
           solid
@@ -163,7 +165,7 @@ export function SiteHeader({ variant = "over-hero" }: SiteHeaderProps) {
           </Link>
 
           <nav aria-label={t("mainNavigation")} className="hidden xl:block">
-            <DesktopNav items={NAV_ITEMS} />
+            <DesktopNav items={NAV_ITEMS} sectorsMenu />
           </nav>
 
           <div className="flex items-center gap-3">

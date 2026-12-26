@@ -3,7 +3,8 @@
 Bilingual (English / Arabic) corporate website for **Alder Urban
 Development**, Saudi Arabia, with a staff admin panel.
 
-- **Public site:** a cinematic homepage at `/en` and `/ar` (Next.js).
+- **Public site:** a cinematic homepage and three sector pages, in English (`/en`)
+  and Arabic (`/ar`) (Next.js).
 - **Admin panel:** `/admin`, for editing content, media, users and settings.
 - **Backend:** a FastAPI service in `backend/` with sign-in, permissions, an
   audit log and versioned content blocks.
@@ -126,6 +127,7 @@ See [docs/architecture.md](docs/architecture.md) for the full picture.
 │   │   ├── motion/        # reusable effects: reveals, cursor, smooth scroll
 │   │   ├── navigation/    # DesktopNav, MobileNav, LocaleSwitcher
 │   │   ├── sections/      # one folder per homepage section
+│   │   ├── sectors/       # the sector page template and its parts
 │   │   └── ui/            # Button, SectionHeader, Picture, Stat, Gallery, LogoMark
 │   ├── lib/
 │   │   ├── admin/         # admin API client, session, types
@@ -283,6 +285,11 @@ The approved plan and its status: [docs/animation-plan.md](docs/animation-plan.m
 | `NewsPress` | time | grey newsprint; a gold roller prints the colour, once |
 | `HotelArrival` | scrub, time | two doors part, the lights come up, the clip plays once |
 | `RoomStack` | scrub | room cards stack |
+| `SectorHero` | CSS, then scrub | a sector page opens on its own footage; the picture sinks and darkens on the way out |
+| `SectorServices` | scrub, then one-shot | pictures open towards their text, their shots play once, gold lines draw |
+| `SectorProcess` | scrub | a road turns gold and lights each step it reaches |
+| `NextSector` | scrub | a window onto the next sector opens to full width |
+| `SectorsMenu`, `Questions` | CSS | the header panel unrolls; answers unfold |
 | `ScrollProgress` | scroll | page progress under the header |
 | `SiteHeader`, `MobileNav`, `DesktopNav` | scroll, click, hover | header hides on the way down; menu curtain; rolling link text |
 | `FooterReveal` | scrub, then one-shot | footer uncovers from below; the large wordmark rises |
@@ -305,7 +312,8 @@ re-measured once after `document.fonts.ready`. No scroll hijacking.
   scrolling down and returns on the way up, on focus and on section links.
   Pages without a dark hero pass `variant="solid"`.
 - **Desktop (≥ 1280 px):** wordmark, primary nav with an inline-start
-  underline that grows correctly in both directions, language switch.
+  underline that grows correctly in both directions, a Sectors panel with
+  pictures (click, keyboard or pointing), language switch.
 - **Below 1280 px:** full-screen overlay — focus moved in on open and
   restored on close, Tab trapped inside, `Escape` closes, body scroll
   locked, `aria-expanded` on the trigger, unmounted (not just hidden) while
@@ -368,8 +376,8 @@ Bugs are tracked in [docs/progress.md](docs/progress.md). Other limits:
 
 1. **Brand derived, not official.** Colours and logo are reconstructed from the
    supplied artwork; typefaces are placeholders.
-2. **One public page.** Navigation links are anchors on the homepage. There are
-   no public pages for news articles, careers or legal.
+2. **Four public pages.** The homepage and three sector pages. About, News,
+   Careers and Contact are still sections of the homepage.
 3. **Some admin content is not shown publicly:** navigation, site settings,
    careers, contact and legal.
 4. **`NEXT_PUBLIC_SITE_URL` unset → `http://localhost:3000`.** Set it before

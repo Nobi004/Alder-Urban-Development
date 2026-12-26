@@ -45,12 +45,12 @@ test("a clicked menu link glides and lands on its section", async ({ page }) => 
     };
     requestAnimationFrame(sample);
   });
-  await page.locator("header nav a[href*='#hospitality']").click();
+  await page.locator("header nav a[href*='#news']").click();
   await page.waitForTimeout(1800);
   const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
   await page.waitForTimeout(600);
   const top = await page
-    .locator("#hospitality")
+    .locator("#news")
     .evaluate((el) => el.getBoundingClientRect().top);
   expect(top).toBeGreaterThanOrEqual(-2);
   expect(top).toBeLessThan(200);

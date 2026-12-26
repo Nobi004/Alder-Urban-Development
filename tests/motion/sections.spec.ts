@@ -94,13 +94,13 @@ test("a link in the menu moves keyboard focus to its section", async ({ page }) 
   await page.waitForTimeout(1000);
   await page.locator("header button[aria-haspopup]").click();
   await page.waitForTimeout(1200);
-  await page.locator('[role="dialog"] a[href$="#food-supply-chain"]').focus();
+  await page.locator('[role="dialog"] a[href$="#contact"]').focus();
   await page.keyboard.press("Enter");
   await page.waitForTimeout(1500);
-  expect(await page.evaluate(() => document.activeElement?.id)).toBe("food-supply-chain");
+  expect(await page.evaluate(() => document.activeElement?.id)).toBe("contact");
   await page.keyboard.press("Tab");
   expect(
-    await page.evaluate(() => Boolean(document.activeElement?.closest("#food-supply-chain"))),
+    await page.evaluate(() => Boolean(document.activeElement?.closest("#contact"))),
   ).toBe(true);
 });
 

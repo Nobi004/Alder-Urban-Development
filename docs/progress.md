@@ -9,7 +9,8 @@ is no longer true, and add one line to the log.
 
 - The admin panel (phases B1 to B9) is in `feat/admin-panel`, not yet in `main`.
   The pull request is [#2](https://github.com/Nobi004/Alder-Urban-Development/pull/2).
-- The public site is one homepage in two languages. It was redesigned on the
+- The public site is a homepage and three sector pages (`/sectors/...`) in two
+  languages. The header has a Sectors menu. It was redesigned on the
   branch `feat/site-redesign` (pushed, no pull request): new colours and type scale, real
   footage, demo content in every gap ([decisions.md](decisions.md)).
 - The homepage has a scroll-driven film after the introduction: six real shots,
@@ -44,7 +45,10 @@ None recorded. The 12 found on 2026-12-25 are fixed (see the log).
 - News and careers on the homepage have no pages of their own yet. With
   `DEMO_CONTENT=false` and nothing published, the News and Careers menu links lead
   nowhere until those pages exist.
-- The new Arabic copy needs a native check.
+- The new Arabic copy needs a native check, the sector pages included.
+- The promises, service details, steps and questions on the sector pages are sample
+  text in the messages. The admin panel cannot edit them; they hide when
+  `DEMO_CONTENT=false`. The one-line statement under each page title always shows.
 - The Alder logo in the clips is added to stock footage; no real Alder vehicle or
   site is shown. The tyre shot is only 720p.
 - Old stock videos in `public/media/` (`hero*.mp4`, `scene-*`) are no longer used on the site. Keep `scene-hospitality.mp4`: the hotel clip is cut from it.
@@ -54,11 +58,10 @@ None recorded. The 12 found on 2026-12-25 are fixed (see the log).
 ## Next steps
 
 The owner approved a redesign plan on 2026-12-25. Done: design system, demo
-content, homepage. **Waiting for the owner to approve the homepage look.** Then:
+content, homepage (look approved), Sectors menu and three sector pages. Then:
 
-1. Sectors menu in the header, and three sector pages.
-2. About, News, Careers, Contact, privacy and terms pages.
-3. Arabic, phone, accessibility and speed pass.
+1. About, News, Careers, Contact, privacy and terms pages.
+2. Arabic, phone, accessibility and speed pass.
 
 The steps below are the rest of the backlog, which the owner has not confirmed.
 
@@ -84,6 +87,7 @@ Open product and hosting questions are in [requirements.md](requirements.md#tbd)
 
 | Date | Change |
 | --- | --- |
+| 2026-12-26 | Three sector pages in both languages (opening shot, overview, services, steps, pictures, questions, next sector) and a Sectors menu with pictures. Homepage cards, sections and footer link to them. Own titles, addresses and sitemap entries. New `pages.spec.ts`; tests that used the Hospitality menu link now use News, because the sectors lead to pages. |
 | 2026-12-26 | News: pictures arrive as grey newsprint and a gold roller prints their colour, once. Two more browser tests. |
 | 2026-12-26 | QA of the food and hotel sections: pausing a clip that still loads now works, the food strip fits a phone held sideways, the hotel headline is readable there, and the fuel section no longer warns without notes. Two more browser tests. |
 | 2026-12-26 | Hotel opening: two doors part on scroll, the lights come up and the chandelier clip plays once. Another venue's sign is blurred. Three more browser tests. |

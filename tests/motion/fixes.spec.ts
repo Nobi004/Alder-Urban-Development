@@ -70,20 +70,20 @@ test("introduction links are in the tab order before their reveal", async ({ pag
 test.describe("section links", () => {
   /** Distance from the section's top to the bottom of the fixed header. */
   const gap = () =>
-    document.querySelector("#hospitality")!.getBoundingClientRect().top -
+    document.querySelector("#news")!.getBoundingClientRect().top -
     document.querySelector("header")!.getBoundingClientRect().bottom;
 
   for (const delay of [0, 120, 250]) {
     test(`double click ${delay} ms apart lands on the section`, async ({ page }) => {
       await page.goto("/en");
       await page.waitForTimeout(1300);
-      const link = page.locator("header nav a[href*='#hospitality']");
+      const link = page.locator("header nav a[href*='#news']");
       await link.click();
       if (delay) await page.waitForTimeout(delay);
       await link.click();
       await page.waitForTimeout(2000);
       expect(Math.abs(await page.evaluate(gap))).toBeLessThan(4);
-      await expect(page).toHaveURL(/#hospitality$/);
+      await expect(page).toHaveURL(/#news$/);
     });
   }
 
@@ -92,13 +92,13 @@ test.describe("section links", () => {
   }) => {
     await page.goto("/en");
     await page.waitForTimeout(1300);
-    const link = page.locator("header nav a[href*='#hospitality']");
+    const link = page.locator("header nav a[href*='#news']");
     await link.click();
     await page.waitForTimeout(1900);
     await page.mouse.move(640, 400);
     await page.mouse.wheel(0, 600);
     await page.waitForTimeout(1300);
-    const top = () => document.querySelector("#hospitality")!.getBoundingClientRect().top;
+    const top = () => document.querySelector("#news")!.getBoundingClientRect().top;
     expect(await page.evaluate(top)).toBeLessThan(-480);
     // Scrolling down hid the header; a small scroll up brings the link back.
     await page.mouse.wheel(0, -40);
@@ -113,7 +113,7 @@ test.describe("section links", () => {
     await page.goto("/en");
     await page.waitForTimeout(1300);
     await page.getByRole("button", { name: "Open navigation menu" }).click();
-    await page.getByRole("dialog").getByRole("link", { name: "Hospitality" }).click();
+    await page.getByRole("dialog").getByRole("link", { name: "News" }).click();
     await page.waitForTimeout(2200);
     expect(Math.abs(await page.evaluate(gap))).toBeLessThan(4);
   });

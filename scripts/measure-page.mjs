@@ -1,7 +1,8 @@
 /**
- * Measures the homepage: LCP, layout shift, JavaScript size, longest task.
+ * Measures the homepage, or another public page: LCP, layout shift, JavaScript size, longest task.
  *
  * Usage: npm run build, then `node scripts/measure-page.mjs [label]`
+ * `MEASURE_PATH=/sectors/hospitality` measures that page instead.
  * Results are printed and saved to evidence/perf-<label>.json (not committed).
  *
  * The phone run slows the CPU 4x and the network to 9 Mbit/s with 170 ms delay.
@@ -12,6 +13,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "@playwright/test";
 
 const label = process.argv[2] ?? "latest";
+const PAGE = process.env.MEASURE_PATH ?? "";
 const PORT = 3218;
 const BASE = `http://127.0.0.1:${PORT}`;
 const NO_BACKEND = "http://127.0.0.1:59999";
@@ -58,7 +60,7 @@ async function measure(browser, locale, name) {
       l.getEntries().forEach((e) => (window.__m.longest = Math.max(window.__m.longest, e.duration))))
       .observe({ type: "longtask", buffered: true });
   });
-  await page.goto(`${BASE}/${locale}`, { waitUntil: "load" });
+  await page.goto(`${BASE}/${locale}${PAGE}`, { waitUntil: "load" });
   await page.waitForTimeout(1800);
   const lcp = await page.evaluate(() => window.__m.lcp);
   // Frame pacing while scrolling through the hero.

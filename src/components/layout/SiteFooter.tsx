@@ -33,7 +33,7 @@ export async function SiteFooter() {
       {items.map((item) => (
         <li key={item.section}>
           <Link
-            href={{ pathname: "/", hash: item.hash }}
+            href={item.href}
             className="inline-block py-1 text-paper/85 transition-colors duration-fast hover:text-gold-400"
           >
             {nav(item.labelKey)}

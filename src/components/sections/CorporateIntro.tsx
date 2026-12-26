@@ -7,7 +7,7 @@ import { LineReveal } from "@/components/motion/LineReveal";
 import { ReadingLight } from "@/components/motion/ReadingLight";
 import { Reveal } from "@/components/motion/Reveal";
 import { Stat } from "@/components/ui/Stat";
-import { sectorNav, sectorShots } from "@/lib/config/site";
+import { sectorNav, sectorPath, sectorShots } from "@/lib/config/site";
 import { getFigures } from "@/lib/content";
 import { SectorCards } from "./SectorCards";
 
@@ -55,7 +55,7 @@ export async function CorporateIntro({ intro }: { intro: IntroContent | null }) 
             <SectorCards
               cards={sectorNav.map((item) => ({
                 id: item.section,
-                hash: item.hash,
+                href: sectorPath(item.section),
                 label: nav(item.labelKey),
                 ...sectorShots[item.section],
               }))}

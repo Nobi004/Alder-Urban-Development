@@ -94,6 +94,9 @@ const JOBS = {
   "hotel-arrive": { ...CHANDELIER, crop: [1920, 1012, 0, 0], size: 1920, crf: 24 },
   "hotel-arrive-phone": { ...CHANDELIER, crop: [700, 1012, 566, 0], size: 720, crf: 25 },
   "station-arrive": { ...PUMP, from: 0, to: 3.2, crop: [1200, 1080, 330, 0], size: 1200 },
+  // The page about the stations: the whole width of the same shot.
+  "station-wide": { ...PUMP, from: 0, to: 3.2, crop: [1920, 1080, 0, 0], size: 1920 },
+  "station-wide-phone": { ...PUMP, from: 0, to: 3.2, crop: tall(1920, 1080, 0.48), size: 648, crf: 26 },
   "station-fuel": { ...REFUEL, from: 2, to: 7, crop: [1200, 1080, 100, 0], size: 1200 },
   "station-shop": { id: "3201877", fix: "eq=gamma=1.05,colortemperature=5600", from: 3, to: 8, crop: [1200, 1080, 330, 0], size: 1200 },
   "station-care": { id: "8470711", fix: "eq=gamma=1.08,colortemperature=5400", from: 2, to: 7, crop: [800, 720, 300, 0], size: 1200 },

@@ -7,6 +7,7 @@
  *   GET /              -> 3xx redirect to /en        (deterministic canonical)
  *   GET /en            -> 200, lang="en", dir="ltr"
  *   GET /ar            -> 200, lang="ar", dir="rtl", Arabic copy present
+ *   GET /<locale>/sectors/<sector> -> 200, own title and address, in the sitemap
  *   GET /en/nope       -> 404
  *   GET /ar/nope       -> 404
  *
@@ -149,8 +150,37 @@ async function main() {
     );
   }
 
-  // 4. Unknown routes are 404 in both locales
-  for (const path of ["/en/definitely-not-a-route", "/ar/definitely-not-a-route"]) {
+  // 4. Sector pages
+  {
+    const names = {
+      "food-supply-chain": { en: "Food Supply Chain", ar: "سلسلة إمداد الأغذية" },
+      hospitality: { en: "Hospitality", ar: "الضيافة" },
+      "fuel-stations": { en: "Fuel Stations", ar: "محطات الوقود" },
+    };
+    const sitemap = await (await fetch(`${BASE}/sitemap.xml`)).text();
+    for (const [sector, titles] of Object.entries(names)) {
+      for (const locale of ["en", "ar"]) {
+        const path = `/${locale}/sectors/${sector}`;
+        const res = await fetch(`${BASE}${path}`, { redirect: "manual" });
+        const html = await res.text();
+        assert(res.status === 200, `GET ${path} -> 200 (got ${res.status})`);
+        assert(html.includes(`<title>${titles[locale]} | `), `${path} has its own title`);
+        assert(
+          new RegExp(`rel="canonical" href="[^"]*${path}"`).test(html),
+          `${path} is its own canonical address`,
+        );
+        assert(sitemap.includes(`${path}</loc>`), `${path} is in the sitemap`);
+      }
+    }
+  }
+
+  // 5. Unknown routes are 404 in both locales
+  for (const path of [
+    "/en/definitely-not-a-route",
+    "/ar/definitely-not-a-route",
+    "/en/sectors/definitely-not-a-sector",
+    "/ar/sectors/definitely-not-a-sector",
+  ]) {
     const res = await fetch(`${BASE}${path}`, { redirect: "manual" });
     assert(res.status === 404, `GET ${path} -> 404 (got ${res.status})`);
   }

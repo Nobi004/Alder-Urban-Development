@@ -1,9 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
-import { primaryNav, type NavItem } from "@/lib/config/site";
+import { Link, usePathname } from "@/i18n/navigation";
+import { primaryNav, sectorNav, type NavItem } from "@/lib/config/site";
 import { cn } from "@/lib/utils/cn";
+import { SectorsMenu } from "./SectorsMenu";
 
 interface DesktopNavProps {
   /** Defaults to the whole primary navigation. */
@@ -14,6 +15,8 @@ interface DesktopNavProps {
   itemClassName?: string;
   /** Called after a link is activated — used to close the mobile overlay. */
   onNavigate?: () => void;
+  /** Gathers the sectors in one menu with pictures, instead of three links. */
+  sectorsMenu?: boolean;
 }
 
 /** Both copies travel together: one label height plus the mask's padding. */
@@ -27,7 +30,7 @@ const ROLL =
  *
  * It moves inner spans only: the mobile menu animates the <li> and the <a>.
  */
-function RollingLabel({ children }: { children: string }) {
+export function RollingLabel({ children }: { children: string }) {
   return (
     /*
      * The padding gives dots and descenders room inside the mask; the negative
@@ -54,9 +57,8 @@ function RollingLabel({ children }: { children: string }) {
 }
 
 /**
- * Primary navigation list. Items are anchors into the homepage for the
- * foundation build; when sector pages exist they become real routes by
- * changing only `primaryNav` in `src/lib/config/site.ts`.
+ * Primary navigation list. Where an item leads is set by `primaryNav` in
+ * `src/lib/config/site.ts`.
  *
  * The underline grows from the inline start edge, so it reads correctly in
  * both directions.
@@ -66,25 +68,40 @@ export function DesktopNav({
   className,
   itemClassName,
   onNavigate,
+  sectorsMenu = false,
 }: DesktopNavProps) {
   const t = useTranslations("Nav");
+  const pathname = usePathname();
+  const isSector = (item: NavItem) => sectorNav.some(({ section }) => section === item.section);
 
   return (
     <ul className={cn("flex items-center gap-5 xl:gap-7", className)}>
-      {items.map((item) => (
-        <li key={item.section}>
-          <Link
-            href={{ pathname: "/", hash: item.hash }}
-            onClick={onNavigate}
-            className={cn(
-              "group/link relative inline-block py-1 text-small font-medium whitespace-nowrap after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-base after:ease-out-expo hover:after:scale-x-100 focus-visible:after:scale-x-100 rtl:after:origin-right",
-              itemClassName,
-            )}
-          >
-            <RollingLabel>{t(item.labelKey)}</RollingLabel>
-          </Link>
-        </li>
-      ))}
+      {items.map((item) => {
+        if (sectorsMenu && isSector(item)) {
+          return item.section === sectorNav[0].section ? (
+            <li key="sectors">
+              <SectorsMenu />
+            </li>
+          ) : null;
+        }
+        const current = item.href === pathname;
+        return (
+          <li key={item.section}>
+            <Link
+              href={item.href}
+              onClick={onNavigate}
+              aria-current={current ? "page" : undefined}
+              className={cn(
+                "group/link relative inline-block py-1 text-small font-medium whitespace-nowrap after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-base after:ease-out-expo hover:after:scale-x-100 focus-visible:after:scale-x-100 rtl:after:origin-right",
+                current && "text-gold-400 after:scale-x-100",
+                itemClassName,
+              )}
+            >
+              <RollingLabel>{t(item.labelKey)}</RollingLabel>
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }

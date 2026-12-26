@@ -11,7 +11,7 @@ import { useScopedGsap } from "@/lib/motion/useScopedGsap";
 
 interface SectorCard {
   id: string;
-  hash: string;
+  href: string;
   label: string;
   picture: string;
   clip: string;
@@ -125,7 +125,7 @@ export function SectorCards({ cards }: { cards: readonly SectorCard[] }) {
         >
           <Link
             data-sector-card
-            href={{ pathname: "/", hash: card.hash }}
+            href={card.href}
             className="group/card relative block overflow-hidden bg-ink-950 text-paper"
           >
             <Picture

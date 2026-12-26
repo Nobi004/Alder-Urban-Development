@@ -2,12 +2,15 @@ import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { LineReveal } from "@/components/motion/LineReveal";
 import { Reveal } from "@/components/motion/Reveal";
-import { pick, type SectorSceneProps } from "../sectorContent";
+import { Button } from "@/components/ui/Button";
+import { sectorPath } from "@/lib/config/site";
+import { pick } from "@/lib/content/pick";
+import type { SectorSceneProps } from "../sectorContent";
 import { HotelArrival } from "./HotelArrival";
 import { RoomStack } from "./RoomStack";
 
 /** Hospitality: the hotel across the whole screen, then its rooms. */
-export function HospitalityScene({ content, copy }: SectorSceneProps) {
+export function HospitalityScene({ content, copy, moreLabel }: SectorSceneProps) {
   const amenities = content.amenities ?? [];
   const rooms = content.rooms ?? [];
 
@@ -30,6 +33,9 @@ export function HospitalityScene({ content, copy }: SectorSceneProps) {
             <div className="max-w-[36rem] lg:col-span-7">
               <p className="text-lead text-pretty">{content.lead}</p>
               <p className="mt-4 text-body text-pretty text-muted">{content.body}</p>
+              <Button href={sectorPath("hospitality")} className="mt-7">
+                {moreLabel}
+              </Button>
             </div>
             {content.amenitiesTitle && amenities.length > 0 && (
               <div className="lg:col-span-5">

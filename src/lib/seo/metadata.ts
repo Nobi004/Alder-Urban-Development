@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { routing, type Locale } from "@/i18n/routing";
-import { siteConfig } from "@/lib/config/site";
+import { sectorNav, sectorPath, siteConfig, type SectorId } from "@/lib/config/site";
 import { DEMO_CONTENT } from "@/lib/content/demo-mode";
+import { sectorKeys } from "@/lib/content/sector";
 
 /**
  * Canonical origin for SEO surfaces — `NEXT_PUBLIC_SITE_URL` when set,
@@ -17,46 +19,54 @@ export function resolveOrigin(): string {
   return siteConfig.defaultOrigin;
 }
 
+interface PageMeta {
+  /** Without the locale, e.g. `/sectors/hospitality`. */
+  path: string;
+  title: string;
+  description: string;
+}
+
 /**
- * Locale-aware metadata for every page.
+ * Locale-aware metadata for every page. Without `page` it is the homepage's.
  *
  * `alternates.languages` publishes hreflang pairs for both locales, and the
  * next-intl proxy mirrors them onto the `Link` response header. The canonical
  * origin comes from NEXT_PUBLIC_SITE_URL — no domain is hardcoded.
  */
-export async function createMetadata(locale: Locale): Promise<Metadata> {
+export async function createMetadata(locale: Locale, page?: PageMeta): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "Meta" });
   const origin = resolveOrigin();
+  const path = page?.path ?? "";
   const languages: Record<string, string> = {
-    en: `${origin}/en`,
-    ar: `${origin}/ar`,
-    "x-default": `${origin}/en`,
+    en: `${origin}/en${path}`,
+    ar: `${origin}/ar${path}`,
+    "x-default": `${origin}/en${path}`,
   };
+  const description = page?.description ?? t("description");
+  const fullTitle = page ? `${page.title} | ${t("title")}` : t("title");
 
   return {
     metadataBase: new URL(origin),
-    title: {
-      default: t("title"),
-      template: t("titleTemplate"),
-    },
-    description: t("description"),
+    // The layout's template adds the company name to a page title.
+    title: page ? page.title : { default: t("title"), template: t("titleTemplate") },
+    description,
     alternates: {
-      canonical: `/${locale}`,
+      canonical: `/${locale}${path}`,
       languages,
     },
     openGraph: {
       type: "website",
       siteName: t("siteName"),
-      title: t("title"),
-      description: t("description"),
-      url: `/${locale}`,
+      title: fullTitle,
+      description,
+      url: `/${locale}${path}`,
       locale: locale === "ar" ? "ar_SA" : "en_US",
       alternateLocale: locale === "ar" ? ["en_US"] : ["ar_SA"],
     },
     twitter: {
       card: "summary_large_image",
-      title: t("title"),
-      description: t("description"),
+      title: fullTitle,
+      description,
     },
     // Invented content must not reach search results. `robots.txt` still allows
     // crawling: a crawler that may not read the page would not see this.
@@ -73,3 +83,18 @@ export function absoluteUrl(pathname: string): string {
 }
 
 export const supportedLocales = routing.locales;
+
+/** Metadata of a sector's page. An unknown language gets none: its page is a 404. */
+export async function createSectorMetadata(locale: string, sector: SectorId): Promise<Metadata> {
+  if (!hasLocale(routing.locales, locale)) return {};
+  const [nav, pages] = await Promise.all([
+    getTranslations({ locale, namespace: "Nav" }),
+    getTranslations({ locale, namespace: "SectorPages" }),
+  ]);
+  const item = sectorNav.find(({ section }) => section === sector);
+  return createMetadata(locale, {
+    path: sectorPath(sector),
+    title: item ? nav(item.labelKey) : "",
+    description: pages(`${sectorKeys[sector]}.description`),
+  });
+}

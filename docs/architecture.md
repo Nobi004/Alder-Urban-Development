@@ -37,7 +37,9 @@ FastAPI ── POST /api/revalidate ──▶ Next.js   (after a content change)
   language and cookies are not used.
 - `src/app/[locale]/layout.tsx` is a root layout: there is no `src/app/layout.tsx`.
   It sets `lang` and `dir`.
-- The only public page is the homepage: hero, introduction, scroll film, three sector scenes
+- Public pages: the homepage and one page per sector
+  (`src/app/[locale]/sectors/`, all built by `src/components/sectors/SectorPage.tsx`).
+  The homepage: hero, introduction, scroll film, three sector scenes
   (food, hospitality, fuel), why Alder, news, careers, contact. Any other path under a
   locale gives a localized 404.
 - `robots.ts` and `sitemap.ts` generate `/robots.txt` and `/sitemap.xml`.

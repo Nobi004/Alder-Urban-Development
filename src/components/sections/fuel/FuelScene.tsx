@@ -1,12 +1,15 @@
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { Reveal } from "@/components/motion/Reveal";
+import { Button } from "@/components/ui/Button";
+import { sectorPath } from "@/lib/config/site";
+import { pick } from "@/lib/content/pick";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { pick, type SectorSceneProps } from "../sectorContent";
+import type { SectorSceneProps } from "../sectorContent";
 import { StationStory } from "./StationStory";
 
 /** Fuel stations: the station stays in view while its services are read. */
-export function FuelScene({ content, copy }: SectorSceneProps) {
+export function FuelScene({ content, copy, moreLabel }: SectorSceneProps) {
   return (
     <Reveal>
       {/* The picture fills the section from edge to edge, so no padding. */}
@@ -26,6 +29,7 @@ export function FuelScene({ content, copy }: SectorSceneProps) {
                 lines={content.headlineLines}
                 lead={content.lead}
                 body={content.body}
+                action={<Button href={sectorPath("fuel-stations")}>{moreLabel}</Button>}
               />
             }
             title={content.servicesTitle}

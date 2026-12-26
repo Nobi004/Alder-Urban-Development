@@ -35,7 +35,7 @@ not Alder staff and do not endorse Alder: do not write copy that says so.
 | `card-food`, `strip-orchard*` | Ripe Oranges on the Tree | hasan kurt | <https://www.pexels.com/video/ripe-oranges-on-the-tree-12177475/> |
 | `strip-sorting*` | Workers Sorting Tomatoes | Amar  Preciado | <https://www.pexels.com/video/workers-sorting-tomatoes-8633312/> |
 | `hotel-arrive*` (cut from `scene-hospitality.mp4`) | Elegant Chandelier in Luxurious Hotel Lobby | Caleb Oquendo | <https://www.pexels.com/video/elegant-chandelier-in-luxurious-hotel-lobby-34555902/> |
-| `card-fuel`, `station-arrive`, `still-station` | Gas Station | Konsta Nurkkala | <https://www.pexels.com/video/gas-station-14603999/> |
+| `card-fuel`, `station-arrive`, `station-wide*`, `still-station` | Gas Station | Konsta Nurkkala | <https://www.pexels.com/video/gas-station-14603999/> |
 | `station-shop` | Filling A Cup From An Instant Coffee Making Machine Dispenser | cottonbro studio | <https://www.pexels.com/video/filling-a-cup-from-an-instant-coffee-making-machine-dispenser-3201877/> |
 | `station-care` | Person Checking Tire Pressure | Anastasia  Shuraeva | <https://www.pexels.com/video/person-checking-tire-pressure-8470711/> |
 

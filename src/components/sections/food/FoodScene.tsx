@@ -2,11 +2,14 @@ import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { CursorLabel } from "@/components/motion/CursorLabel";
 import { Reveal } from "@/components/motion/Reveal";
+import { Button } from "@/components/ui/Button";
+import { sectorPath } from "@/lib/config/site";
+import { pick } from "@/lib/content/pick";
 import { Gallery, type GalleryItem } from "@/components/ui/Gallery";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { foodCategoryPictures } from "@/lib/demo";
 import { SectorList } from "../SectorList";
-import { pick, type SectorSceneProps } from "../sectorContent";
+import type { SectorSceneProps } from "../sectorContent";
 
 interface FoodSceneProps extends SectorSceneProps {
   gallery: {
@@ -22,7 +25,7 @@ interface FoodSceneProps extends SectorSceneProps {
 }
 
 /** Food supply chain: three filmed stages in one strip, then what we handle. */
-export function FoodScene({ content, copy, gallery }: FoodSceneProps) {
+export function FoodScene({ content, copy, moreLabel, gallery }: FoodSceneProps) {
   return (
     <Reveal>
       <Section id="food-supply-chain" labelledBy="food-supply-chain-title" tone="light">
@@ -32,6 +35,7 @@ export function FoodScene({ content, copy, gallery }: FoodSceneProps) {
             lines={content.headlineLines}
             lead={content.lead}
             body={content.body}
+            action={<Button href={sectorPath("food-supply-chain")}>{moreLabel}</Button>}
           />
           <div className="relative mt-12 md:mt-16">
             <Gallery

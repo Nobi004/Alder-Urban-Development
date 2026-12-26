@@ -2,6 +2,7 @@
   "Nav": {
     "home": "Home",
     "about": "About",
+    "sectors": "Sectors",
     "foodSupplyChain": "Food Supply Chain",
     "hospitality": "Hospitality",
     "fuelStations": "Fuel Stations",
@@ -274,6 +275,285 @@
   },
   "Actions": {
     "exploreSectors": "Explore our sectors",
-    "contactUs": "Contact us"
+    "contactUs": "Contact us",
+    "moreFood": "More about our food supply",
+    "moreHospitality": "More about our hotels",
+    "moreFuel": "More about our stations"
+  },
+  "SectorPages": {
+    "common": {
+      "breadcrumb": "Breadcrumb",
+      "explore": "See what we do",
+      "contact": "Talk to the team",
+      "promises": "What you can count on",
+      "questionsLine1": "Good questions,",
+      "questionsLine2": "short answers.",
+      "questionsBody": "Something else on your mind? Tell us what you need and we will bring you to the right person.",
+      "next": "Next sector"
+    },
+    "food": {
+      "description": "How Alder buys, stores and delivers fresh, chilled, frozen and dry food in Saudi Arabia.",
+      "statement": "Fresh, chilled, frozen and dry food, bought well, stored properly and delivered on time.",
+      "promises": [
+        {
+          "title": "One team, one order",
+          "text": "The people who buy your food also plan its storage and its route."
+        },
+        {
+          "title": "The right temperature",
+          "text": "Every handover is checked, so chilled stays chilled and frozen stays frozen."
+        },
+        {
+          "title": "Less waste",
+          "text": "We order against what is needed, and the oldest stock always leaves first."
+        }
+      ],
+      "servicesLine1": "What we supply,",
+      "servicesLine2": "and how it travels.",
+      "details": {
+        "freshProduceLabel": [
+          "Fruit, vegetables and herbs",
+          "Sorted and graded by hand",
+          "By the crate or by the pallet"
+        ],
+        "chilledFrozenLabel": [
+          "Dairy, meat, poultry and frozen food",
+          "Chilled and frozen stock kept apart",
+          "Temperature recorded on the way in and out"
+        ],
+        "dryGoodsLabel": [
+          "Rice, flour, oil and canned food",
+          "Oldest stock leaves first",
+          "Full pallets or mixed orders"
+        ],
+        "distributionLabel": [
+          "Night deliveries, when roads are clear",
+          "Stops grouped by district",
+          "A delivery window agreed in advance"
+        ]
+      },
+      "processLine1": "How an order",
+      "processLine2": "reaches you.",
+      "process": [
+        {
+          "title": "Source",
+          "text": "We agree quantities with growers and suppliers before the season starts."
+        },
+        {
+          "title": "Check",
+          "text": "Everything is weighed, inspected and labelled when it arrives."
+        },
+        {
+          "title": "Store",
+          "text": "Each product goes to the room that suits it."
+        },
+        {
+          "title": "Load",
+          "text": "Orders are packed in the evening and leave in the order they will be delivered."
+        },
+        {
+          "title": "Deliver",
+          "text": "The driver hands over the goods, and the temperature is checked once more."
+        }
+      ],
+      "galleryTitle": "A day in the supply chain",
+      "gallery": [
+        {
+          "title": "Sorted",
+          "alt": "Workers sorting tomatoes in a packing hall"
+        },
+        {
+          "title": "Weighed",
+          "alt": "Green bananas in a crate on a scale"
+        },
+        {
+          "title": "Delivered",
+          "alt": "A road at dusk, seen from above"
+        }
+      ],
+      "questions": [
+        {
+          "question": "Who do you supply?",
+          "answer": "Shops, restaurants, hotels and caterers. If you buy food for others, we can probably help."
+        },
+        {
+          "question": "Can I order different products together?",
+          "answer": "Yes. Fresh, chilled, frozen and dry goods can travel in one delivery, each at its own temperature."
+        },
+        {
+          "question": "Is there a smallest order?",
+          "answer": "It depends on the product and the distance. Tell us what you need and we will suggest the simplest way."
+        },
+        {
+          "question": "When do you deliver?",
+          "answer": "Mostly at night and early in the morning, so your shelves are full when you open."
+        }
+      ]
+    },
+    "hospitality": {
+      "description": "Alder hotels in Saudi Arabia: rooms and suites, amenities, and what to expect from arrival to checkout.",
+      "statement": "Hotels for people who have travelled far enough today: quiet rooms, good food and a warm welcome.",
+      "promises": [
+        {
+          "title": "A quiet night",
+          "text": "Thick curtains, good beds and corridors that stay calm after ten."
+        },
+        {
+          "title": "Food with a short journey",
+          "text": "Our kitchens order from our own supply chain, so breakfast is fresh."
+        },
+        {
+          "title": "Someone at the desk",
+          "text": "The front desk is open all night, however late you arrive."
+        }
+      ],
+      "servicesLine1": "A room for",
+      "servicesLine2": "every kind of stay.",
+      "details": {
+        "deluxeKingName": [
+          "King bed",
+          "Desk with good light",
+          "For one or two guests"
+        ],
+        "doubleDeluxeName": [
+          "Double bed and lounge chairs",
+          "Room for a child’s bed",
+          "For couples and small families"
+        ],
+        "executiveSuiteName": [
+          "Bedroom and separate living room",
+          "Table for four",
+          "For longer stays and small meetings"
+        ]
+      },
+      "processLine1": "From the road",
+      "processLine2": "to your room.",
+      "process": [
+        {
+          "title": "Before you travel",
+          "text": "Tell us when you expect to arrive and what you need."
+        },
+        {
+          "title": "Arrive",
+          "text": "We take the bags. Check-in is short, at any hour."
+        },
+        {
+          "title": "Stay",
+          "text": "Breakfast, room service and the fitness room are there when you want them."
+        },
+        {
+          "title": "Leave",
+          "text": "Check out quickly, and ask us about the road ahead."
+        }
+      ],
+      "galleryTitle": "Inside our hotels",
+      "gallery": [
+        {
+          "title": "Lounge",
+          "alt": "Seats and bookshelves in a bright hotel lounge"
+        },
+        {
+          "title": "Quiet",
+          "alt": "A long hotel corridor with white walls"
+        },
+        {
+          "title": "Lobby",
+          "alt": "A chandelier and flowers in a hotel lobby"
+        }
+      ],
+      "questions": [
+        {
+          "question": "How do I book a room?",
+          "answer": "Write to us or call. Online booking is not available on this site yet."
+        },
+        {
+          "question": "Can I arrive late at night?",
+          "answer": "Yes. The front desk is open all night. Tell us roughly when to expect you."
+        },
+        {
+          "question": "Do you host meetings?",
+          "answer": "Small ones, yes. The executive suite has a table for four, and we can arrange coffee and lunch."
+        },
+        {
+          "question": "Can you host a company or a group?",
+          "answer": "Yes. Tell us how many people and which dates, and we will answer with one offer for everyone."
+        }
+      ]
+    },
+    "fuel": {
+      "description": "Alder fuel stations in Saudi Arabia: petrol and diesel, a shop with fresh food, and basic vehicle care.",
+      "statement": "Fuel, fresh coffee and air for the tyres, in a place that is easy to enter and easy to leave.",
+      "promises": [
+        {
+          "title": "In and out",
+          "text": "Wide lanes and clear signs keep the queue moving."
+        },
+        {
+          "title": "Bright all night",
+          "text": "Even light across the forecourt, the shop and the parking."
+        },
+        {
+          "title": "Clean every time",
+          "text": "Pumps, floors and washrooms are checked through the day."
+        }
+      ],
+      "servicesLine1": "Everything a stop",
+      "servicesLine2": "should have.",
+      "details": {
+        "fuelServicesLabel": [
+          "Petrol and diesel",
+          "Lanes that fit a truck",
+          "Staff to help at the pump"
+        ],
+        "convenienceRetailLabel": [
+          "Coffee and fresh sandwiches",
+          "Water, snacks and travel essentials",
+          "Food from our own supply chain"
+        ],
+        "vehicleServicesLabel": [
+          "Tyre pressure and water",
+          "Oil and wiper blades",
+          "Help with small problems"
+        ]
+      },
+      "processLine1": "One stop,",
+      "processLine2": "step by step.",
+      "process": [
+        {
+          "title": "Turn in",
+          "text": "One clear entrance, with signs you can read from the road."
+        },
+        {
+          "title": "Fill up",
+          "text": "Choose a lane. There is room on both sides of the pump."
+        },
+        {
+          "title": "Step inside",
+          "text": "Coffee, food and a clean washroom are a few steps away."
+        },
+        {
+          "title": "Drive on",
+          "text": "A separate exit puts you back on the road."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Are the stations open at night?",
+          "answer": "Yes. Our stations work through the night, and so do their shops."
+        },
+        {
+          "question": "Can trucks use them?",
+          "answer": "Yes. The lanes are wide enough for trucks, with space to turn."
+        },
+        {
+          "question": "Do you offer company accounts?",
+          "answer": "Tell us about your fleet and we will explain what is possible."
+        },
+        {
+          "question": "Where is the nearest station?",
+          "answer": "A station map is not on this site yet. Write to us and we will help you find one."
+        }
+      ]
+    }
   }
 }
