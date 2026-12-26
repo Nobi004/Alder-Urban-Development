@@ -51,7 +51,8 @@ phones get a tall version. Stills lie underneath, and replace the film with
 reduced motion or without JavaScript.
 
 `scripts/build-footage.mjs` makes every file in `public/media/footage/` from the
-original clips, with one colour treatment. The originals are not in the
+original clips, with one colour treatment. Before that, `scripts/brand-footage/`
+puts the Alder colours and logo on five of them. The originals are not in the
 repository: `public/media/ASSET-LICENSES.md` lists where they come from.
 
 ### Where homepage content comes from

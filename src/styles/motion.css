@@ -94,3 +94,13 @@ html:active-view-transition-type(locale-switch)::view-transition-new(root) {
     view-transition-name: none !important;
   }
 }
+
+/* Newsprint over a news picture, before its colour is printed (NewsPress). */
+.newsprint {
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--color-ink-950) 45%, transparent) 28%, transparent 34%)
+      0 0 / 5px 5px,
+    color-mix(in srgb, var(--color-paper) 30%, transparent);
+  -webkit-backdrop-filter: grayscale(1) contrast(1.1);
+  backdrop-filter: grayscale(1) contrast(1.1);
+}

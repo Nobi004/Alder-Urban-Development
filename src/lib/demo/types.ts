@@ -44,6 +44,14 @@ export interface DemoGalleryItem {
   altKey: string;
 }
 
+/** A filmed slide. `src` is the last frame of the clip. */
+export interface DemoGalleryClip extends DemoGalleryItem {
+  clip: string;
+  phoneClip: string;
+  /** One word for the stage it shows. */
+  titleKey: string;
+}
+
 /** An illustrative station-experience note (fuel scene). */
 export interface DemoNote {
   id: string;

@@ -74,7 +74,7 @@ To add a new admin-managed content type, follow
 | `backend/app/ai/`, `backend/app/ops/` | AI assist, stock management |
 | `backend/tests/` | Backend tests |
 | `tests/motion/` | Browser tests of the public site. The frontend has no unit tests. |
-| `scripts/` | `check.mjs` (full gate), `verify-routes.mjs` (route checks), `build-footage.mjs` (cuts and grades the filmed clips) |
+| `scripts/` | `check.mjs` (full gate), `verify-routes.mjs` (route checks), `build-footage.mjs` (cuts and grades the filmed clips), `brand-footage/` (puts the Alder look on them) |
 | `deploy/` | Untested templates for a future VPS |
 
 ## Commands

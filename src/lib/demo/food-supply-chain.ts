@@ -1,4 +1,4 @@
-import type { DemoEntry, DemoGalleryItem } from "./types";
+import type { DemoEntry, DemoGalleryClip } from "./types";
 
 /**
  * Food Supply Chain — illustrative demo content.
@@ -14,9 +14,25 @@ export const foodCategories: readonly DemoEntry[] = [
   { id: "distribution", labelKey: "distributionLabel", blurbKey: "distributionBlurb" },
 ];
 
-/** Frames from the filmed clips (see ASSET-LICENSES.md). */
-export const foodGallery: readonly DemoGalleryItem[] = [
-  { src: "/media/footage/still-grove.jpg", altKey: "galleryFood1Alt" },
-  { src: "/media/footage/still-sorting.jpg", altKey: "galleryFood2Alt" },
-  { src: "/media/footage/still-loading.jpg", altKey: "galleryFood3Alt" },
+const shot = (name: string, key: string): DemoGalleryClip => ({
+  src: `/media/footage/strip-${name}.jpg`,
+  clip: `/media/footage/strip-${name}.mp4`,
+  phoneClip: `/media/footage/strip-${name}-phone.mp4`,
+  altKey: `${key}Alt`,
+  titleKey: `${key}Title`,
+});
+
+/** Filmed clips (see ASSET-LICENSES.md), in the order the food travels. */
+export const foodGallery: readonly DemoGalleryClip[] = [
+  shot("orchard", "galleryFood1"),
+  shot("sorting", "galleryFood2"),
+  shot("loading", "galleryFood3"),
+];
+
+/** One picture for each category row, used in order. */
+export const foodCategoryPictures: readonly string[] = [
+  "/media/footage/still-harvest.jpg",
+  "/media/footage/still-loading.jpg",
+  "/media/footage/still-storage.jpg",
+  "/media/footage/still-truck.jpg",
 ];

@@ -66,8 +66,11 @@
           "distributionBlurb": "Warehousing, route planning and our own refrigerated fleet, down to the last delivery."
         },
         "galleryTitle": "The supply chain in pictures",
+        "galleryFood1Title": "Picked",
         "galleryFood1Alt": "Ripe oranges on a tree in an orchard",
+        "galleryFood2Title": "Sorted",
         "galleryFood2Alt": "Workers sorting tomatoes in a packing hall",
+        "galleryFood3Title": "Shipped",
         "galleryFood3Alt": "A forklift loading a trailer at a warehouse dock"
       },
       "hospitality": {
@@ -262,6 +265,8 @@
     "note": "Preview: this site shows sample content."
   },
   "Gallery": {
+    "play": "Play the clips",
+    "pause": "Pause the clips",
     "previous": "Previous image",
     "next": "Next image",
     "status": "Image {current} of {total}",

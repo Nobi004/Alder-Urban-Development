@@ -141,7 +141,7 @@ See [docs/architecture.md](docs/architecture.md) for the full picture.
 │   ├── app/               # FastAPI: api/, core/, db/, services/, ai/, ops/
 │   ├── scripts/           # smoke_e2e.py — manual end-to-end test
 │   └── tests/             # pytest
-├── scripts/               # check.mjs, verify-routes.mjs, build-footage.mjs
+├── scripts/               # check.mjs, verify-routes.mjs, build-footage.mjs, brand-footage/
 ├── deploy/                # untested templates for a future VPS
 └── docs/
 ```
@@ -275,11 +275,13 @@ The approved plan and its status: [docs/animation-plan.md](docs/animation-plan.m
 | `PointerGlow` | mouse, desktop only | gold light follows the cursor in the hero |
 | `Reveal` | one-shot, then scrub | section headlines rise out of masks; pictures drift inside their frames |
 | `JourneyFilm` | scroll, held on screen | six filmed shots, from the harvest to the hotel; each wipes over the last |
-| `SectorList` | scrub | a bar of light crosses each food category and fuel service |
-| `Gallery`, `CursorLabel` | drag | drag strip with buttons and arrow keys; "Drag" label beside the cursor |
+| `SectorList` | scrub | each food category: gold line, name slides in, picture opens, a bar of light crosses the row |
+| `Gallery`, `CursorLabel` | scrub, time, drag | opens like a window, plays its clips once with a pause button, drag strip with buttons and arrow keys; "Drag" label beside the cursor |
 | `SectorCards` | scrub, then one-shot | the three cards are dealt out of one stack; each picture plays a short shot |
 | `ReadingLight` | scrub | the introduction turns from gold to ink word by word |
 | `StationStory` | scroll | the station stays on screen and plays one shot per service |
+| `NewsPress` | time | grey newsprint; a gold roller prints the colour, once |
+| `HotelArrival` | scrub, time | two doors part, the lights come up, the clip plays once |
 | `RoomStack` | scrub | room cards stack |
 | `ScrollProgress` | scroll | page progress under the header |
 | `SiteHeader`, `MobileNav`, `DesktopNav` | scroll, click, hover | header hides on the way down; menu curtain; rolling link text |

@@ -5,7 +5,7 @@
  * lives in `messages/*.json`; media files and their provenance live in
  * `public/media/` (see `ASSET-LICENSES.md`).
  */
-export { foodCategories, foodGallery } from "./food-supply-chain";
+export { foodCategories, foodCategoryPictures, foodGallery } from "./food-supply-chain";
 export {
   hospitalityRooms,
   hospitalityAmenities,

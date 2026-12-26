@@ -4,10 +4,11 @@
  *   node scripts/build-footage.mjs <folder with the originals> [name ...]
  *
  * The originals are `<Pexels id>.mp4`; `public/media/ASSET-LICENSES.md` lists
- * them. They are not in the repository. Needs ffmpeg on the PATH.
+ * them. They are not in the repository. `scripts/brand-footage/` puts the Alder
+ * look on some of them first. Needs ffmpeg on the PATH.
  */
 import { execFile } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { cpus } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -35,10 +36,26 @@ const DISSOLVE = 0.8;
 const ROAD = { id: "9339061", fix: "eq=contrast=1.14:brightness=-0.01:gamma=1.2", loop: true, lead: 0, from: 1.6, to: 11.5 };
 const HARVEST = { id: "5450548", fix: "eq=gamma=0.86", loop: true, from: 4.8, to: 12.5 };
 const STORAGE = { id: "10817415", blur: [130, 44, "975+(t-3.2)*13", 478], fix: "eq=gamma=0.98", loop: true, from: 3.8, to: 12 };
-const LOADING = { id: "6079419", blur: [136, 58, 898, 596], fix: "eq=gamma=0.9", loop: true, from: 10.8, to: 18.5 };
+const LOADING = { id: "6079419", fix: "eq=gamma=0.9", loop: true, from: 10.8, to: 18.5 };
 const OPEN_ROAD = { id: "14554258", fix: "eq=gamma=0.8:contrast=1.12:saturation=1.2,colortemperature=5600", fps: 25, loop: true, from: 0.8, to: 9 };
 const REFUEL = { id: "9109484", fix: "eq=gamma=0.8:saturation=0.8" };
 const LOBBY = { id: "6474637", fix: "eq=gamma=0.86" };
+/** A place that moves: `[second, pixel]` pairs, straight lines between them. */
+const path = (points) =>
+  points
+    .slice(1)
+    .reduceRight(
+      (rest, [t, y], i) => {
+        const [t0, y0] = points[i];
+        return `if(lt(t,${t}),${y0}+(t-${t0})*${((y - y0) / (t - t0)).toFixed(3)},${rest})`;
+      },
+      String(points.at(-1)[1]),
+    );
+/** The name of another venue on the wall, followed while the camera tilts. */
+const WALL_SIGN = path([[0.25, 939], [0.5, 894], [1, 820], [1.5, 759], [2, 708], [2.5, 666], [3, 629], [3.5, 592], [4, 565], [4.5, 541], [5, 528], [5.5, 515]]);
+
+/** From the repository: an older cut, whose original is no longer kept. */
+const CHANDELIER = { file: "public/media/scene-hospitality.mp4", blur: [116, 46, 556, WALL_SIGN], fix: "eq=gamma=1.12", from: 0.4, to: 5.4 };
 const PUMP = { id: "14603999", fix: "colortemperature=5400" };
 
 /** The middle of a tall crop for phones, as a share of the picture's width. */
@@ -51,13 +68,19 @@ const film = (name, shot, focus, width = 1920) => ({
   [`film-${name}-phone`]: { ...shot, crop: tall(width, 1080, focus), size: 648, crf: 26 },
 });
 
+/** A wide shot that plays once in the food section's strip of pictures. */
+const strip = (name, shot) => ({
+  [`strip-${name}`]: { ...shot, crop: [1920, 1080, 0, 0], size: 1600, crf: 27 },
+  [`strip-${name}-phone`]: { ...shot, crop: [1920, 1080, 0, 0], size: 960, crf: 27 },
+});
+
 const JOBS = {
   // The road runs beside the headline: right of it in English, left in Arabic.
   "hero-ltr": { ...ROAD, crop: [2000, 1124, 0, 130], size: 1920, crf: 23, webm: true },
   "hero-rtl": { ...ROAD, crop: [2000, 1124, 560, 130], size: 1920, crf: 23, webm: true },
   "hero-phone": { ...ROAD, crop: [586, 1040, 1010, 400], size: 720, crf: 25 },
   ...film("harvest", HARVEST, 0.4),
-  ...film("storage", STORAGE, 0.56),
+  ...film("storage", STORAGE, 0.66),
   ...film("loading", LOADING, 0.5),
   ...film("road", OPEN_ROAD, 0.45),
   ...film("fuel", { ...REFUEL, loop: true, from: 2.8, to: 7 }, 0.33),
@@ -65,6 +88,11 @@ const JOBS = {
   "card-food": { id: "12177475", fix: "eq=gamma=0.9", from: 1, to: 6, crop: [864, 1080, 150, 0], size: 864 },
   "card-hotel": { ...LOBBY, from: 1.6, to: 6.2, crop: [864, 1080, 480, 0], size: 864 },
   "card-fuel": { ...PUMP, from: 0, to: 3.2, crop: [864, 1080, 520, 0], size: 864 },
+  ...strip("orchard", { id: "12177475", fix: "eq=gamma=0.9", from: 8, to: 13 }),
+  ...strip("sorting", { id: "8633312", fix: "eq=gamma=0.9", from: 0.5, to: 5.5 }),
+  ...strip("loading", { ...LOADING, loop: false, from: 12, to: 17 }),
+  "hotel-arrive": { ...CHANDELIER, crop: [1920, 1012, 0, 0], size: 1920, crf: 24 },
+  "hotel-arrive-phone": { ...CHANDELIER, crop: [700, 1012, 566, 0], size: 720, crf: 25 },
   "station-arrive": { ...PUMP, from: 0, to: 3.2, crop: [1200, 1080, 330, 0], size: 1200 },
   "station-fuel": { ...REFUEL, from: 2, to: 7, crop: [1200, 1080, 100, 0], size: 1200 },
   "station-shop": { id: "3201877", fix: "eq=gamma=1.05,colortemperature=5600", from: 3, to: 8, crop: [1200, 1080, 330, 0], size: 1200 },
@@ -73,9 +101,7 @@ const JOBS = {
 
 /** Single frames, for sections without moving footage. */
 const STILLS = {
-  "still-grove": { id: "12177475", fix: "eq=gamma=0.9", at: 12 },
   "still-harvest": { ...HARVEST, at: 9 },
-  "still-sorting": { id: "8633312", fix: "eq=gamma=0.9", at: 1 },
   "still-loading": { ...LOADING, at: 13 },
   "still-storage": { ...STORAGE, at: 10 },
   "still-station": { ...PUMP, at: 2.2 },
@@ -88,6 +114,12 @@ const TAGS = ["-color_range", "tv", "-colorspace", "bt709", "-color_primaries", 
 const finish = "format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709";
 const ffmpeg = (...args) => run("ffmpeg", ["-v", "error", "-y", ...args]);
 
+/** The clip as Alder's, from `scripts/brand-footage/`, or else the original. */
+const original = (id) => {
+  const branded = join(source, `${id}-alder.mp4`);
+  return existsSync(branded) ? branded : join(source, `${id}.mp4`);
+};
+
 /** The original, with its lettering blurred. */
 const hide = (blur) => {
   if (!blur) return "[0:v]null";
@@ -99,8 +131,8 @@ const hide = (blur) => {
 };
 
 async function clip(name, job) {
-  const { id, fix, crop, size, crf = 25, fps, blur, loop, from, to, lead = from - DISSOLVE, webm } = job;
-  const input = join(source, `${id}.mp4`);
+  const { id, file: kept, fix, crop, size, crf = 25, fps, blur, loop, from, to, lead = from - DISSOLVE, webm } = job;
+  const input = kept ?? original(id);
   const file = join(OUT, name);
   const shape = `crop=${crop.join(":")},${fix},${LOOK},scale=${size}:-2:flags=lanczos,settb=AVTB${fps ? `,fps=${fps}` : ""}`;
   const graph = loop
@@ -108,7 +140,7 @@ async function clip(name, job) {
       `[b]trim=${lead}:${from},setpts=PTS-STARTPTS,${shape}[head];` +
       `[body][head]xfade=duration=${DISSOLVE - 0.02}:offset=${(to - from - DISSOLVE).toFixed(3)},${finish}[v]`
     : `${hide(blur)},trim=${from}:${to},setpts=PTS-STARTPTS,${shape},${finish}[v]`;
-  const common = ["-i", input, "-filter_complex", graph, "-map", "[v]", "-an", ...TAGS];
+  const common = ["-copyts", "-i", input, "-filter_complex", graph, "-map", "[v]", "-an", ...TAGS];
   await ffmpeg(...common, "-c:v", "libx264", "-preset", "slow", "-crf", String(crf), "-movflags", "+faststart", `${file}.mp4`);
   if (webm) await ffmpeg(...common, "-c:v", "libvpx-vp9", "-crf", "34", "-b:v", "0", "-row-mt", "1", "-cpu-used", "3", `${file}.webm`);
   // The still under a loop is its first frame, under the others the last one.
@@ -117,7 +149,7 @@ async function clip(name, job) {
 
 const still = (name, { id, fix, blur, at }) =>
   ffmpeg(
-    ...["-i", join(source, `${id}.mp4`), "-frames:v", "1", "-filter_complex"],
+    ...["-copyts", "-i", original(id), "-frames:v", "1", "-filter_complex"],
     `${hide(blur)},trim=start=${at},setpts=PTS-STARTPTS,${fix},${LOOK},scale=1920:-2[v]`,
     ...["-map", "[v]", "-q:v", "3", join(OUT, `${name}.jpg`)],
   );

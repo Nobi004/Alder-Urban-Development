@@ -2,8 +2,8 @@ import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { LineReveal } from "@/components/motion/LineReveal";
 import { Reveal } from "@/components/motion/Reveal";
-import { Picture } from "@/components/ui/Picture";
 import { pick, type SectorSceneProps } from "../sectorContent";
+import { HotelArrival } from "./HotelArrival";
 import { RoomStack } from "./RoomStack";
 
 /** Hospitality: the hotel across the whole screen, then its rooms. */
@@ -14,17 +14,7 @@ export function HospitalityScene({ content, copy }: SectorSceneProps) {
   return (
     <Reveal>
       <Section id="hospitality" labelledBy="hospitality-title" tone="dark" className="py-0 md:py-0">
-        <div className="relative flex min-h-[78svh] items-end">
-          <Picture
-            src="/media/gallery/hospitality-3.jpg"
-            alt={pick(copy, "heroAlt")}
-            sizes="100vw"
-            className="absolute inset-0"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-linear-to-t from-ink-950 via-ink-950/35 to-ink-950/10"
-          />
+        <HotelArrival alt={pick(copy, "heroAlt")}>
           <Container className="relative pt-48 pb-10 md:pb-14">
             <LineReveal
               as="h2"
@@ -33,7 +23,7 @@ export function HospitalityScene({ content, copy }: SectorSceneProps) {
               className="font-display text-h1 font-normal tracking-display"
             />
           </Container>
-        </div>
+        </HotelArrival>
 
         <Container className="pb-20 md:pb-32">
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">

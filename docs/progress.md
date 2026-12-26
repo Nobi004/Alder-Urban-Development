@@ -10,11 +10,12 @@ is no longer true, and add one line to the log.
 - The admin panel (phases B1 to B9) is in `feat/admin-panel`, not yet in `main`.
   The pull request is [#2](https://github.com/Nobi004/Alder-Urban-Development/pull/2).
 - The public site is one homepage in two languages. It was redesigned on the
-  branch `feat/site-redesign` (not committed): new colours and type scale, real
+  branch `feat/site-redesign` (pushed, no pull request): new colours and type scale, real
   footage, demo content in every gap ([decisions.md](decisions.md)).
 - The homepage has a scroll-driven film after the introduction: six real shots,
   from the harvest to a warehouse, the loading dock, the road, a fuel station and
-  a hotel. All moving pictures are licensed stock clips ([decisions.md](decisions.md)).
+  a hotel. All moving pictures are licensed stock clips, with the Alder colours and
+  logo put on the objects in them ([decisions.md](decisions.md)).
 - The frontend is set up for Vercel. The backend has no host yet
   ([decisions.md](decisions.md)).
 
@@ -44,8 +45,9 @@ None recorded. The 12 found on 2026-12-25 are fixed (see the log).
   `DEMO_CONTENT=false` and nothing published, the News and Careers menu links lead
   nowhere until those pages exist.
 - The new Arabic copy needs a native check.
-- The stock clips show no Alder logo. The tyre shot is only 720p.
-- Old stock videos in `public/media/` (`hero*.mp4`, `scene-*`) are no longer used.
+- The Alder logo in the clips is added to stock footage; no real Alder vehicle or
+  site is shown. The tyre shot is only 720p.
+- Old stock videos in `public/media/` (`hero*.mp4`, `scene-*`) are no longer used on the site. Keep `scene-hospitality.mp4`: the hotel clip is cut from it.
 - Uploads will not reach a Vercel frontend ([architecture.md](architecture.md#media)).
 - Problems in the `deploy/` templates are listed in [decisions.md](decisions.md).
 
@@ -82,6 +84,11 @@ Open product and hosting questions are in [requirements.md](requirements.md#tbd)
 
 | Date | Change |
 | --- | --- |
+| 2026-12-26 | News: pictures arrive as grey newsprint and a gold roller prints their colour, once. Two more browser tests. |
+| 2026-12-26 | QA of the food and hotel sections: pausing a clip that still loads now works, the food strip fits a phone held sideways, the hotel headline is readable there, and the fuel section no longer warns without notes. Two more browser tests. |
+| 2026-12-26 | Hotel opening: two doors part on scroll, the lights come up and the chandelier clip plays once. Another venue's sign is blurred. Three more browser tests. |
+| 2026-12-26 | Food section: the picture strip opens like a window, plays three filmed stages (Picked, Sorted, Shipped) once, with a pause button and progress bars. Each row of "What we handle" has a picture that opens on scroll. Two more browser tests. |
+| 2026-12-26 | Alder colours and logo on the truck, fuel station, forklift, cartons, warehouse and hotel display in the clips; other companies' names on them removed. Tools in `scripts/brand-footage/`. |
 | 2026-12-26 | Real footage in place of every 3D picture and video: hero, introduction cards, scroll film, fuel section and stills. Removed `three` and the 3D scene. A menu jump past the film no longer downloads a clip. |
 | 2026-12-26 | More motion after the owner's review: seven five-second shots from our own 3D world for the introduction cards and the fuel section, cards dealt from a stack, text that lights up while reading. |
 | 2026-12-25 | Homepage redesign: colours, type scale, shared parts, truck hero, pictures from the 3D film, shorter film, Why Alder, news, careers, contact and footer with demo content behind `DEMO_CONTENT`. |

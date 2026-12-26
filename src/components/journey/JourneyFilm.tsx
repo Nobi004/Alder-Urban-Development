@@ -33,7 +33,7 @@ interface JourneyFilmProps {
  */
 const FOOTAGE = [
   { name: "harvest", focus: "40%" },
-  { name: "storage", focus: "56%" },
+  { name: "storage", focus: "66%" },
   { name: "loading", focus: "50%" },
   { name: "road", focus: "45%" },
   { name: "fuel", focus: "33%" },

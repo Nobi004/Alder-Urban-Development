@@ -10,8 +10,15 @@ The owner found the 3D pictures and film cartoon-like and asked for real video.
   now plays in real time. `three` and the 3D scene are removed; they are in git
   history.
 - **One colour treatment** for every clip, so they look like one company.
-- **No other company's name shows large.** Two labels are blurred and one clip is
-  cut before a brand sign appears. Stock clips cannot show the Alder logo.
+- **The clips carry the Alder look**, at the owner's request. The truck, fuel
+  station, forklift, cartons and a hotel display case are repainted with the Alder
+  colours and logo, and other companies' names on them are removed
+  (`scripts/brand-footage/`). The harvest, opening and refuelling shots have no
+  suitable surface and stay unbranded.
+- **Objects only.** Nothing is put on a person: they are not Alder staff. The
+  lettering on one vest is blurred.
+- The branded objects are not Alder property. Do not present them in text as real
+  Alder vehicles, stations or hotels.
 - The people in the clips are not Alder staff, so no text may say they are.
 
 **Later:** replace the clips with Alder's own footage. Keep the file names in

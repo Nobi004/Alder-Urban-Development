@@ -66,8 +66,11 @@
           "distributionBlurb": "تخزين وتخطيط للمسارات وأسطول مبرّد خاص بنا حتى آخر تسليم."
         },
         "galleryTitle": "سلسلة الإمداد في صور",
+        "galleryFood1Title": "نقطف",
         "galleryFood1Alt": "برتقال ناضج على شجرة في بستان",
+        "galleryFood2Title": "نفرز",
         "galleryFood2Alt": "عاملات يفرزن الطماطم في قاعة التعبئة",
+        "galleryFood3Title": "نشحن",
         "galleryFood3Alt": "رافعة شوكية تحمّل مقطورة عند رصيف المستودع"
       },
       "hospitality": {
@@ -262,6 +265,8 @@
     "note": "معاينة: يعرض هذا الموقع محتوى تجريبيًا."
   },
   "Gallery": {
+    "play": "تشغيل المقاطع",
+    "pause": "إيقاف المقاطع مؤقتًا",
     "previous": "الصورة السابقة",
     "next": "الصورة التالية",
     "status": "الصورة {current} من {total}",

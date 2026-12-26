@@ -93,6 +93,9 @@ export async function HomeScenes({
   // A published block has no pictures of its own, so these always show.
   const foodPictures = foodGallery.map((item) => ({
     src: item.src,
+    clip: item.clip,
+    phoneClip: item.phoneClip,
+    title: pick(rawSectorContent.food, item.titleKey),
     alt: pick(rawSectorContent.food, item.altKey),
   }));
 
@@ -105,6 +108,8 @@ export async function HomeScenes({
           items: foodPictures,
           previousLabel: controls("previous"),
           nextLabel: controls("next"),
+          playLabel: controls("play"),
+          pauseLabel: controls("pause"),
           statusTemplate: controls.raw("status"),
           dragLabel: controls("drag"),
         }}

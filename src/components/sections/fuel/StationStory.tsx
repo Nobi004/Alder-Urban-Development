@@ -143,13 +143,17 @@ export function StationStory({
           });
         });
 
-        gsap.from("[data-note-tick]", {
-          scaleX: 0,
-          duration: DURATION.slow,
-          ease: EASE.out,
-          stagger: 0.15,
-          scrollTrigger: { trigger: "[data-notes]", start: "top 85%", once: true },
-        });
+        // Hidden when there are none to show.
+        const notesBlock = root.querySelector("[data-notes]");
+        if (notesBlock) {
+          gsap.from("[data-note-tick]", {
+            scaleX: 0,
+            duration: DURATION.slow,
+            ease: EASE.out,
+            stagger: 0.15,
+            scrollTrigger: { trigger: notesBlock, start: "top 85%", once: true },
+          });
+        }
 
         // Next.js keeps the previous page mounted but hidden after navigation.
         return () => videos.forEach(stopClip);

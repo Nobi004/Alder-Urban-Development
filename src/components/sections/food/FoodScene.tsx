@@ -4,6 +4,7 @@ import { CursorLabel } from "@/components/motion/CursorLabel";
 import { Reveal } from "@/components/motion/Reveal";
 import { Gallery, type GalleryItem } from "@/components/ui/Gallery";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { foodCategoryPictures } from "@/lib/demo";
 import { SectorList } from "../SectorList";
 import { pick, type SectorSceneProps } from "../sectorContent";
 
@@ -12,13 +13,15 @@ interface FoodSceneProps extends SectorSceneProps {
     items: readonly GalleryItem[];
     previousLabel: string;
     nextLabel: string;
+    playLabel: string;
+    pauseLabel: string;
     statusTemplate: string;
     /** One word, shown beside the cursor. */
     dragLabel: string;
   };
 }
 
-/** Food supply chain: a wide strip of pictures, then what we handle. */
+/** Food supply chain: three filmed stages in one strip, then what we handle. */
 export function FoodScene({ content, copy, gallery }: FoodSceneProps) {
   return (
     <Reveal>
@@ -36,6 +39,8 @@ export function FoodScene({ content, copy, gallery }: FoodSceneProps) {
               label={content.galleryTitle || ""}
               previousLabel={gallery.previousLabel}
               nextLabel={gallery.nextLabel}
+              playLabel={gallery.playLabel}
+              pauseLabel={gallery.pauseLabel}
               statusTemplate={gallery.statusTemplate}
             />
             <CursorLabel text={gallery.dragLabel} />
@@ -44,8 +49,9 @@ export function FoodScene({ content, copy, gallery }: FoodSceneProps) {
             <div className="mt-14 md:mt-20">
               <SectorList
                 title={content.categoriesTitle}
-                items={(content.categories ?? []).map((entry) => ({
+                items={(content.categories ?? []).map((entry, index) => ({
                   id: entry.id,
+                  picture: foodCategoryPictures[index % foodCategoryPictures.length],
                   label: pick(copy, `categories.${entry.labelKey}`),
                   blurb: pick(copy, `categories.${entry.blurbKey}`),
                 }))}
