@@ -36,17 +36,18 @@ export function SectorCards({ cards }: { cards: readonly SectorCard[] }) {
       const videos = items.map((item) => item.querySelector("video"));
 
       gsap.matchMedia().add(MEDIA.any, () => {
-        ScrollTrigger.create({
-          trigger: root,
-          start: "top bottom+=100%",
-          once: true,
-          onEnter: () => videos.forEach((video) => void loadClip(video).catch(() => undefined)),
-        });
-
         const stops = items.map((item, index) => {
           const replay = () => {
             if (videos[index]?.paused) playClip(videos[index]);
           };
+          // Each on its own: on a phone they are far apart, and nothing is
+          // fetched before the visitor scrolls.
+          ScrollTrigger.create({
+            trigger: item.parentElement,
+            start: "top bottom+=50%",
+            once: true,
+            onEnter: () => void loadClip(videos[index]).catch(() => undefined),
+          });
           ScrollTrigger.create({
             trigger: item.parentElement,
             start: "top 70%",

@@ -15,7 +15,7 @@ export function Breadcrumbs({ items }: { items: readonly Crumb[] }) {
 
   return (
     <nav aria-label={t("SectorPages.common.breadcrumb")}>
-      <ol className="flex flex-wrap items-center gap-x-2.5 text-small text-paper/80 [&>li+li]:before:me-2.5 [&>li+li]:before:text-gold-400 [&>li+li]:before:content-['/']">
+      <ol className="flex flex-wrap items-center gap-x-2.5 text-small text-paper [&>li+li]:before:me-2.5 [&>li+li]:before:text-gold-400 [&>li+li]:before:content-['/']">
         {all.map(({ label, href }) => (
           <li key={label} aria-current={href ? undefined : "page"}>
             {href ? (

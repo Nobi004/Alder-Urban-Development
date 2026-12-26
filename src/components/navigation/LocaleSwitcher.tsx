@@ -43,11 +43,14 @@ export function LocaleSwitcher({ className, label }: LocaleSwitcherProps) {
             href={pathname}
             locale={candidate}
             hrefLang={candidate}
+            lang={candidate}
             transitionTypes={FADE_TYPES}
             // Both languages share one layout, so the visitor keeps their place.
             scroll={false}
             aria-current={active ? "true" : undefined}
             className={cn(
+              // The name of a language is written in its own typeface.
+              candidate === "ar" && "font-arabic",
               "rounded-sm px-2 py-1 text-label font-semibold transition-colors duration-fast ease-out-expo",
               active
                 ? "underline decoration-1 underline-offset-4"

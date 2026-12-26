@@ -11,6 +11,7 @@
  *   GET /<locale>/<about|news|careers|contact|privacy|terms> -> the same
  *   GET /en/nope       -> 404
  *   GET /ar/nope       -> 404
+ *   GET /en/%E0%A4%A   -> 404 (broken percent code)
  *
  * Exits non-zero if any assertion fails.
  */
@@ -190,6 +191,18 @@ async function main() {
   ]) {
     const res = await fetch(`${BASE}${path}`, { redirect: "manual" });
     assert(res.status === 404, `GET ${path} -> 404 (got ${res.status})`);
+  }
+
+  // 6. A broken percent code leads to the 404 page of its language, not to an error
+  for (const [path, target] of [
+    ["/en/news/%E0%A4%A", "/en/not-found"],
+    ["/ar/%E0%A4%A", "/ar/not-found"],
+  ]) {
+    const res = await fetch(`${BASE}${path}`);
+    assert(
+      res.status === 404 && res.url.endsWith(target),
+      `GET ${path} -> 404 at ${target} (got ${res.status} at ${res.url})`,
+    );
   }
 
   console.log("");

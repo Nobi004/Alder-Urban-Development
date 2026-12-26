@@ -42,6 +42,7 @@
   /* --- Typography (provisional pairing; see README) ---------------------- */
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-cormorant), ui-serif, Georgia, serif;
+  --font-arabic: var(--font-arabic-plex), system-ui, sans-serif;
 
   /* --- Type scale --------------------------------------------------------
    *  The only text sizes on the public site; nothing is below 13px. Line

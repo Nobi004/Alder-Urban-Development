@@ -17,7 +17,7 @@ export const manrope = Manrope({
 });
 
 export const cormorant = Cormorant_Garamond({
-  weight: ["300", "400", "500", "600"],
+  weight: ["300", "400"],
   subsets: ["latin"],
   variable: "--font-cormorant",
   display: "swap",
@@ -28,6 +28,9 @@ export const arabicPlex = IBM_Plex_Sans_Arabic({
   subsets: ["arabic", "latin"],
   variable: "--font-arabic-plex",
   display: "swap",
+  // Both languages share one layout, so preloading would send these eight files
+  // to English visitors too. The browser fetches the ones a page uses.
+  preload: false,
 });
 
 /** Class string for `<html>` — attaches all three CSS variables. */

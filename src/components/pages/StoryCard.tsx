@@ -65,7 +65,7 @@ export function StoryCard({ article, layout, heading: Heading = "h3" }: StoryCar
         >
           <Link
             href={href}
-            className="decoration-accent decoration-1 underline-offset-4 group-hover/story:underline"
+            className="inline-block py-0.5 decoration-accent decoration-1 underline-offset-4 group-hover/story:underline"
           >
             {article.title}
           </Link>

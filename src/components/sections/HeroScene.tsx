@@ -69,7 +69,7 @@ export function HeroScene({
         {/* Keeps the fixed navigation legible over the footage. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-28 md:h-44 bg-gradient-to-b from-ink-950/80 via-ink-950/30 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-28 md:h-44 bg-linear-to-b from-ink-950/85 via-ink-950/65 via-45% to-transparent"
         />
         {/* These two keep the copy legible over the footage. */}
         <div

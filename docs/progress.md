@@ -23,8 +23,8 @@ is no longer true, and add one line to the log.
 
 ## Known bugs
 
-- An address with a broken percent code, such as `/en/%E0%A4%A`, answers 500 instead
-  of 404. It happens on every path, before any page runs.
+- Without JavaScript the "not found" page is blank (its status is still 404), because
+  Next.js builds that page in the browser. Every other page can be read without it.
 
 ## Gaps
 
@@ -68,8 +68,9 @@ is no longer true, and add one line to the log.
 ## Next steps
 
 The owner approved a redesign plan on 2026-12-25. Done: design system, demo
-content, homepage (look approved), sector pages, and the About, News, Careers,
-Contact, privacy and terms pages. Then: an Arabic, phone, accessibility and speed pass.
+content, homepage (look approved), sector pages, the About, News, Careers, Contact,
+privacy and terms pages, and the Arabic, phone, accessibility and speed pass. The plan
+is complete. It has not been reviewed or merged.
 
 The steps below are the rest of the backlog, which the owner has not confirmed.
 
@@ -93,6 +94,7 @@ Open product and hosting questions are in [requirements.md](requirements.md#tbd)
 
 | Date | Change |
 | --- | --- |
+| 2026-12-26 | Final pass over every page in both languages. Header and small text over bright pictures are darker behind, so they reach contrast 4.5. English pages load 96 KB of fonts instead of 258 KB; sector card clips wait for scrolling. Main content on the simulated phone: 0.9 s on the homepage, 1.7 s on the other pages (was 1.1 and 2.1). New "not found" design. A broken percent code in an address leads to it instead of an error. New `a11y.spec.ts`; `axe-core` is now a direct dev dependency. |
 | 2026-12-26 | About, News, Careers, Contact, privacy and terms pages in both languages, with pages for each article and role. Menus, footer, homepage and sitemap lead to them. Published news, roles and legal texts replace the samples. New `published.spec.ts` checks that with a stand-in backend; tests that used menu links to homepage sections now use the hero buttons, because the menu leads to pages. |
 | 2026-12-26 | Three sector pages in both languages (opening shot, overview, services, steps, pictures, questions, next sector) and a Sectors menu with pictures. Homepage cards, sections and footer link to them. Own titles, addresses and sitemap entries. New `pages.spec.ts`; tests that used the Hospitality menu link now use News, because the sectors lead to pages. |
 | 2026-12-26 | News: pictures arrive as grey newsprint and a gold roller prints their colour, once. Two more browser tests. |

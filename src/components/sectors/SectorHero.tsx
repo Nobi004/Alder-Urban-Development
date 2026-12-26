@@ -124,11 +124,11 @@ export function SectorHero({
       </div>
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-ink-950/80 to-transparent md:h-44"
+        className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-ink-950/85 via-ink-950/65 via-45% to-transparent md:h-44"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-linear-to-t from-ink-950 via-ink-950/55 via-45% to-transparent to-85%"
+        className="absolute inset-0 bg-linear-to-t from-ink-950 via-ink-950/55 via-45% to-transparent to-85% max-md:via-ink-950/75 max-md:via-50%"
       />
       <div data-hero-dim aria-hidden="true" className="absolute inset-0 bg-ink-950 opacity-0" />
 

@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Container } from "@/components/layout/Container";
-import { Link } from "@/i18n/navigation";
+import { Button } from "@/components/ui/Button";
 
 /**
  * Localized 404, rendered inside `app/[locale]/layout.tsx` so it keeps the
@@ -24,23 +24,14 @@ export default async function NotFound() {
   const t = await getTranslations({ locale, namespace: "NotFound" });
 
   return (
-    <section className="flex min-h-[55vh] flex-col justify-center bg-ink-950 py-24 md:py-32">
+    <section data-tone="dark" className="flex min-h-[80svh] flex-col justify-center bg-ink-950 pt-32 pb-20 text-paper">
       <Container>
-        <p className="font-display text-sm font-medium tracking-[0.3em] text-gold-400">
-          {t("code")}
-        </p>
-        <h1 className="mt-6 font-display text-[clamp(2rem,5vw,4rem)] leading-[1.06] font-light tracking-display text-paper rtl:leading-[1.3]">
-          {t("title")}
-        </h1>
-        <p className="mt-6 max-w-xl text-[1.05rem] leading-relaxed text-paper/70 md:text-lg">
-          {t("message")}
-        </p>
-        <Link
-          href="/"
-          className="mt-10 inline-block border border-gold-400/70 px-6 py-3 text-sm tracking-[0.18em] text-gold-400 uppercase transition-colors duration-fast ease-out-expo hover:border-gold-400 hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600 rtl:tracking-normal"
-        >
+        <p className="text-small font-semibold text-gold-400">{t("code")}</p>
+        <h1 className="mt-4 font-display text-h1 font-normal tracking-display">{t("title")}</h1>
+        <p className="mt-6 max-w-[36rem] text-lead text-pretty text-paper/80">{t("message")}</p>
+        <Button href="/" variant="solid" className="mt-10">
           {t("homeLink")}
-        </Link>
+        </Button>
       </Container>
     </section>
   );
