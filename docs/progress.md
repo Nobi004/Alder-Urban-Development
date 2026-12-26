@@ -9,8 +9,9 @@ is no longer true, and add one line to the log.
 
 - The admin panel (phases B1 to B9) is in `feat/admin-panel`, not yet in `main`.
   The pull request is [#2](https://github.com/Nobi004/Alder-Urban-Development/pull/2).
-- The public site is a homepage and three sector pages (`/sectors/...`) in two
-  languages. The header has a Sectors menu. It was redesigned on the
+- The public site has a homepage, three sector pages (`/sectors/...`), About, News
+  (list and articles), Careers (list and roles), Contact, Privacy and Terms, in two
+  languages. It was redesigned on the
   branch `feat/site-redesign` (pushed, no pull request): new colours and type scale, real
   footage, demo content in every gap ([decisions.md](decisions.md)).
 - The homepage has a scroll-driven film after the introduction: six real shots,
@@ -22,7 +23,8 @@ is no longer true, and add one line to the log.
 
 ## Known bugs
 
-None recorded. The 12 found on 2026-12-25 are fixed (see the log).
+- An address with a broken percent code, such as `/en/%E0%A4%A`, answers 500 instead
+  of 404. It happens on every path, before any page runs.
 
 ## Gaps
 
@@ -40,12 +42,20 @@ None recorded. The 12 found on 2026-12-25 are fixed (see the log).
 - The new animations were tested only in Chrome on this computer: no real phone,
   Safari, Firefox or screen reader.
 - The frontend has no unit tests. PostgreSQL has not been tested.
-- Admin edits to nav, site settings and legal do not appear on the public site.
+- Admin edits to nav and site settings do not appear on the public site.
   `GET /settings/site` needs a login, so the footer cannot read it.
-- News and careers on the homepage have no pages of their own yet. With
-  `DEMO_CONTENT=false` and nothing published, the News and Careers menu links lead
-  nowhere until those pages exist.
-- The new Arabic copy needs a native check, the sector pages included.
+- An unknown article or role shows the "not found" page with `noindex`, but the
+  status is 200, not 404: the page has started before the entry is looked up.
+- The privacy and terms texts are drafts and say so. They need a lawyer's text, saved
+  under Legal in the admin panel.
+- About (story, vision, values, shared services, leadership roles) and the texts on
+  Careers and Contact are in the messages; the admin panel cannot edit them. Job titles
+  have one language in the admin panel, so an Arabic page shows the same title.
+- The Contact page has no form and no real map. The drawing says it is only an
+  illustration, and it hides when a map link is saved.
+- With `DEMO_CONTENT=false` and no contact details saved, the Contact page has only its
+  title and one sentence. Save the details before turning demo content off.
+- The new Arabic copy needs a native check, on every page.
 - The promises, service details, steps and questions on the sector pages are sample
   text in the messages. The admin panel cannot edit them; they hide when
   `DEMO_CONTENT=false`. The one-line statement under each page title always shows.
@@ -58,26 +68,22 @@ None recorded. The 12 found on 2026-12-25 are fixed (see the log).
 ## Next steps
 
 The owner approved a redesign plan on 2026-12-25. Done: design system, demo
-content, homepage (look approved), Sectors menu and three sector pages. Then:
-
-1. About, News, Careers, Contact, privacy and terms pages.
-2. Arabic, phone, accessibility and speed pass.
+content, homepage (look approved), sector pages, and the About, News, Careers,
+Contact, privacy and terms pages. Then: an Arabic, phone, accessibility and speed pass.
 
 The steps below are the rest of the backlog, which the owner has not confirmed.
 
 1. **Land this work:** commit, review and merge into `feat/admin-panel`, then
    merge #2 into `main`.
-2. **Connect the admin to the public site:** nav, site settings and contact
-   details first (P9 in [requirements.md](requirements.md)).
+2. **Connect the admin to the public site:** nav and site settings (P9 in [requirements.md](requirements.md)).
 3. **Choose hosting:** backend host, PostgreSQL and upload storage. Add a
    migration tool and test on PostgreSQL before real content goes in.
-4. **Public pages:** news list and article, careers, legal.
-5. **Editor quality:** proper forms for hero, intro and sector blocks, controls
+4. **Editor quality:** proper forms for hero, intro and sector blocks, controls
    that follow scopes, and a screen for the Groq key.
-6. **Before launch:** real company facts, Arabic review, browser tests of the
+5. **Before launch:** real company facts, Arabic review, browser tests of the
    admin, accessibility and performance checks.
 
-Steps 3 and 6 need decisions or content from the owner.
+Steps 3 and 5 need decisions or content from the owner.
 
 ## TBD
 
@@ -87,6 +93,7 @@ Open product and hosting questions are in [requirements.md](requirements.md#tbd)
 
 | Date | Change |
 | --- | --- |
+| 2026-12-26 | About, News, Careers, Contact, privacy and terms pages in both languages, with pages for each article and role. Menus, footer, homepage and sitemap lead to them. Published news, roles and legal texts replace the samples. New `published.spec.ts` checks that with a stand-in backend; tests that used menu links to homepage sections now use the hero buttons, because the menu leads to pages. |
 | 2026-12-26 | Three sector pages in both languages (opening shot, overview, services, steps, pictures, questions, next sector) and a Sectors menu with pictures. Homepage cards, sections and footer link to them. Own titles, addresses and sitemap entries. New `pages.spec.ts`; tests that used the Hospitality menu link now use News, because the sectors lead to pages. |
 | 2026-12-26 | News: pictures arrive as grey newsprint and a gold roller prints their colour, once. Two more browser tests. |
 | 2026-12-26 | QA of the food and hotel sections: pausing a clip that still loads now works, the food strip fits a phone held sideways, the hotel headline is readable there, and the fuel section no longer warns without notes. Two more browser tests. |

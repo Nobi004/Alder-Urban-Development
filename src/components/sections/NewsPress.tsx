@@ -29,7 +29,7 @@ export function NewsPress({ children }: { children: ReactNode }) {
           const print = index === 0 ? PRINT : PRINT * 0.75;
           const timeline = gsap.timeline({
             // Stories side by side print one after the other.
-            delay: index * 0.2,
+            delay: (index % 3) * 0.2,
             scrollTrigger: { trigger: story, start: "top 65%", once: true },
           });
 

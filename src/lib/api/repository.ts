@@ -1,7 +1,7 @@
 /**
  * Repository layer — fetches public-site content from the FastAPI backend
- * (`/api/v1/content`, `/news`, `/careers`, `/contact`). Pages do not use the
- * news, careers and contact readers directly: `src/lib/content/` fills their
+ * (`/api/v1/content`, `/news`, `/careers`, `/contact`, `/legal`). Pages do not use the
+ * news, careers, contact and legal readers directly: `src/lib/content/` fills their
  * gaps first.
  *
  * Content blocks are keyed by (block_type, entity_id, locale):
@@ -22,7 +22,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { cookies } from "next/headers";
 
 import { FASTAPI_INTERNAL, SESSION_COOKIE } from "@/lib/admin/constants";
-import type { Career, Contact, ContentBlock, NavItem, News } from "@/lib/admin/types";
+import type { Career, Contact, ContentBlock, Legal, NavItem, News } from "@/lib/admin/types";
 import { CONTACT_TAG } from "./cache-tags";
 
 class RepositoryError extends Error {
@@ -116,6 +116,15 @@ export async function getPublishedCareers(): Promise<Career[]> {
     return items.filter((item) => item.status === "published");
   } catch {
     return [];
+  }
+}
+
+/** One legal text, or null when it is not saved or the backend is off. */
+export async function getLegalRow(page: "privacy" | "terms"): Promise<Legal | null> {
+  try {
+    return await repoFetch<Legal>(`/legal/${page}`);
+  } catch {
+    return null;
   }
 }
 

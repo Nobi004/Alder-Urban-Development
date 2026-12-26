@@ -5,10 +5,10 @@ import { Section } from "@/components/layout/Section";
 import { ReadingLight } from "@/components/motion/ReadingLight";
 import { LineReveal } from "@/components/motion/LineReveal";
 import { Reveal } from "@/components/motion/Reveal";
+import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
 import { Button } from "@/components/ui/Button";
 import { Gallery } from "@/components/ui/Gallery";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { Link } from "@/i18n/navigation";
 import type { SectorSceneContent } from "@/lib/api/content";
 import { sectorNav, sectorOpenings, sectorPath, type SectorId } from "@/lib/config/site";
 import { DEMO_CONTENT } from "@/lib/content";
@@ -100,7 +100,7 @@ export async function SectorPage({ sector, locale }: { sector: SectorId; locale:
   const position = sectorNav.findIndex(({ section }) => section === sector);
   const next = sectorNav[(position + 1) % sectorNav.length];
   const name = nav(sectorNav[position].labelKey);
-  const contact = { pathname: "/", hash: "contact" };
+  const contact = "/contact";
   /** Unique across pages: Next.js keeps a page it has left in the document. */
   const id = (part: string) => `${key}-${part}`;
 
@@ -112,24 +112,12 @@ export async function SectorPage({ sector, locale }: { sector: SectorId; locale:
         statement={page.statement}
         opening={sectorOpenings[sector]}
         breadcrumb={
-          <nav aria-label={pages("common.breadcrumb")}>
-            <ol className="flex flex-wrap items-center gap-x-2.5 text-small text-paper/80 [&>li+li]:before:me-2.5 [&>li+li]:before:text-gold-400 [&>li+li]:before:content-['/']">
-              <li>
-                <Link href="/" className="inline-block py-1 hover:text-gold-400">
-                  {nav("home")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href={{ pathname: "/", hash: "sectors" }}
-                  className="inline-block py-1 hover:text-gold-400"
-                >
-                  {nav("sectors")}
-                </Link>
-              </li>
-              <li aria-current="page">{name}</li>
-            </ol>
-          </nav>
+          <Breadcrumbs
+            items={[
+              { label: nav("sectors"), href: { pathname: "/", hash: "sectors" } },
+              { label: name },
+            ]}
+          />
         }
         actions={
           <>

@@ -88,13 +88,10 @@ for (const mode of ["reduced motion", "no JavaScript"]) {
   });
 }
 
-test("a link in the menu moves keyboard focus to its section", async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 768 });
+test("a section link moves keyboard focus to its section", async ({ page }) => {
   await page.goto("/en");
   await page.waitForTimeout(1000);
-  await page.locator("header button[aria-haspopup]").click();
-  await page.waitForTimeout(1200);
-  await page.locator('[role="dialog"] a[href$="#contact"]').focus();
+  await page.locator('#hero a[href$="#contact"]').focus();
   await page.keyboard.press("Enter");
   await page.waitForTimeout(1500);
   expect(await page.evaluate(() => document.activeElement?.id)).toBe("contact");
@@ -102,6 +99,20 @@ test("a link in the menu moves keyboard focus to its section", async ({ page }) 
   expect(
     await page.evaluate(() => Boolean(document.activeElement?.closest("#contact"))),
   ).toBe(true);
+});
+
+test("a page chosen in the menu with the keyboard opens, and focus is kept", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/en");
+  await page.waitForTimeout(1000);
+  const button = page.locator("header button[aria-haspopup]");
+  await button.click();
+  await page.waitForTimeout(1200);
+  await page.locator('[role="dialog"] a[href$="/contact"]').focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/en\/contact$/);
+  await expect(page.locator('[role="dialog"]')).toHaveCount(0);
+  await expect(button).toBeFocused();
 });
 
 for (const locale of ["en", "ar"]) {

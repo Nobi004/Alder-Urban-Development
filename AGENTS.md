@@ -49,11 +49,12 @@ To add a new admin-managed content type, follow
 | Path | What is there |
 | --- | --- |
 | `src/proxy.ts` | Locale routing and the `/admin` cookie check (Next 16 name for middleware) |
-| `src/app/[locale]/` | Public site root layout, homepage, `sectors/`, localized 404 |
+| `src/app/[locale]/` | Public site root layout, homepage, `sectors/`, company and legal pages, localized 404 |
 | `src/app/admin/` | Admin UI. `login/` and `(panel)/` are separate root layouts. |
 | `src/app/api/` | Revalidate webhook, login and logout proxies |
 | `src/components/admin/` | Admin editors and navigation |
 | `src/components/sections/` | Homepage sections |
+| `src/components/pages/` | Parts of the About, News, Careers, Contact and legal pages |
 | `src/components/sectors/` | The sector pages: one template and its parts |
 | `src/lib/api/` | Public site reads from the backend |
 | `src/lib/content/` | What public pages show: published, then demo, then hidden |

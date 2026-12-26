@@ -13,7 +13,7 @@ import { LocaleSwitcher } from "@/components/navigation/LocaleSwitcher";
 import { ContactList } from "@/components/ui/ContactList";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { Link } from "@/i18n/navigation";
-import { companyNav, sectorNav, siteConfig, type NavItem } from "@/lib/config/site";
+import { companyNav, legalNav, sectorNav, siteConfig, type NavItem } from "@/lib/config/site";
 import { DEMO_CONTENT, getContact } from "@/lib/content";
 
 export async function SiteFooter() {
@@ -80,6 +80,20 @@ export async function SiteFooter() {
 
           <div className="mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-line pt-6 text-label text-muted">
             <p>{t("rights", { year })}</p>
+            <nav aria-label={t("legal")}>
+              <ul className="flex flex-wrap gap-x-6 gap-y-2">
+                {legalNav.map(({ href, labelKey }) => (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      className="inline-block py-1 transition-colors duration-fast hover:text-gold-400"
+                    >
+                      {t(labelKey)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
             {DEMO_CONTENT && <p>{demo("note")}</p>}
             <LocaleSwitcher label={a11y("localeSwitcherLabel")} className="text-fg" />
           </div>

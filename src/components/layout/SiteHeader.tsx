@@ -171,7 +171,7 @@ export function SiteHeader({ variant = "over-hero" }: SiteHeaderProps) {
           <div className="flex items-center gap-3">
             <LocaleSwitcher label={t("localeSwitcherLabel")} className="hidden sm:inline-flex" />
             <Link
-              href={{ pathname: "/", hash: "contact" }}
+              href="/contact"
               className="hidden min-h-10 items-center border border-gold-400 px-5 text-small font-semibold text-gold-400 transition-colors duration-fast hover:bg-gold-400 hover:text-ink-950 sm:inline-flex"
             >
               {nav("contact")}

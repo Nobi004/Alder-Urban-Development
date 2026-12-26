@@ -3,17 +3,22 @@
  * content first, then demo content, and otherwise nothing. Callers hide what
  * comes back empty.
  */
+import { cache } from "react";
+
 import type { Career, News } from "@/lib/admin/types";
 import {
   getContactRow,
+  getLegalRow,
   getPublishedCareers,
   getPublishedNews,
 } from "@/lib/api/repository";
 import { demoContact } from "@/lib/demo/contact";
 import { demoFigures } from "@/lib/demo/figures";
 import { demoJobs } from "@/lib/demo/jobs";
+import { demoLegal } from "@/lib/demo/legal";
 import { demoNews } from "@/lib/demo/news";
 import { DEMO_CONTENT } from "./demo-mode";
+import { parseLines, parseText, type TextBlock } from "./text";
 
 export { DEMO_CONTENT };
 
@@ -22,8 +27,7 @@ export interface Article {
   slug: string;
   title: string;
   excerpt: string;
-  /** Paragraphs. */
-  body: string[];
+  body: TextBlock[];
   image: string | null;
   /** ISO date for `<time>`, or null when unknown. */
   published: string | null;
@@ -36,6 +40,17 @@ export interface Job {
   title: string;
   department: string;
   location: string;
+  description: TextBlock[];
+  requirements: string[];
+}
+
+export interface LegalText {
+  title: string;
+  body: TextBlock[];
+  /** Sample text, not approved by anyone. */
+  draft: boolean;
+  /** Empty for sample text. */
+  updated: string;
 }
 
 export interface ContactDetails {
@@ -88,15 +103,13 @@ type NewsRow = Pick<
 
 function toArticle(row: NewsRow, locale: string): Article {
   const arabic = locale === "ar";
-  const body = (arabic ? row.body_ar : row.body_en)
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
+  const body = parseText(arabic ? row.body_ar : row.body_en);
+  const opening = body.find((block) => block.kind === "paragraph");
   return {
     id: row.id,
     slug: row.slug,
     title: (arabic ? row.title_ar : row.title_en).trim(),
-    excerpt: excerptOf(body[0] ?? ""),
+    excerpt: excerptOf(opening?.kind === "paragraph" ? opening.text : ""),
     body,
     image: row.featured_image_url || null,
     published: row.published_at,
@@ -105,22 +118,63 @@ function toArticle(row: NewsRow, locale: string): Article {
 }
 
 /** Newest first. One published article replaces the whole demo list. */
-export async function getNews(locale: string): Promise<Article[]> {
+export const getNews = cache(async (locale: string): Promise<Article[]> => {
   const published = (await getPublishedNews())
     .map((row) => toArticle(row, locale))
     .filter((article) => article.title);
   if (published.length > 0 || !DEMO_CONTENT) return published;
   return demoNews.map((row) => toArticle(row, locale));
-}
+});
 
 /** One published role replaces the whole demo list. */
-export async function getJobs(locale: string): Promise<Job[]> {
+export const getJobs = cache(async (locale: string): Promise<Job[]> => {
+  const arabic = locale === "ar";
   const published = (await getPublishedCareers())
-    .map(({ id, title, department, location }: Career) => ({ id, title, department, location }))
+    .map((row: Career) => ({
+      id: row.id,
+      title: row.title,
+      department: row.department,
+      location: row.location,
+      description: parseText(arabic ? row.description_ar : row.description_en),
+      requirements: parseLines(arabic ? row.requirements_ar : row.requirements_en),
+    }))
     .filter((job) => job.title.trim());
   if (published.length > 0 || !DEMO_CONTENT) return published;
-  return demoJobs.map(({ id, en, ar }) => ({ id, ...(locale === "ar" ? ar : en) }));
-}
+  return demoJobs.map(({ id, en, ar }) => {
+    const { description, requirements, ...facts } = arabic ? ar : en;
+    return {
+      id,
+      ...facts,
+      description: parseText(description),
+      requirements: parseLines(requirements),
+    };
+  });
+});
+
+/** Published text, else the sample draft, else null. */
+export const getLegal = cache(
+  async (page: "privacy" | "terms", locale: string): Promise<LegalText | null> => {
+    const arabic = locale === "ar";
+    const row = await getLegalRow(page);
+    const body = (arabic ? row?.body_ar : row?.body_en)?.trim();
+    if (row && body) {
+      return {
+        title: (arabic ? row.title_ar : row.title_en).trim(),
+        body: parseText(body),
+        draft: false,
+        updated: formatDate(row.updated_at, locale),
+      };
+    }
+    if (!DEMO_CONTENT) return null;
+    const demo = demoLegal[page];
+    return {
+      title: arabic ? demo.title_ar : demo.title_en,
+      body: parseText(arabic ? demo.body_ar : demo.body_en),
+      draft: true,
+      updated: "",
+    };
+  },
+);
 
 /** Filled in field by field. */
 export async function getContact(locale: string): Promise<ContactDetails> {

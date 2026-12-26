@@ -1,9 +1,21 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/** The sector pages and the menu that leads to them, without a backend. */
+/** Every page below the homepage and the menus that lead to them, without a backend. */
 
 const SECTORS = ["food-supply-chain", "hospitality", "fuel-stations"];
 const path = (locale: string, sector: string) => `/${locale}/sectors/${sector}`;
+
+const COMPANY = [
+  "about",
+  "news",
+  "news/a-second-cold-store",
+  "careers",
+  "careers/demo-fleet-planner",
+  "contact",
+  "privacy",
+  "terms",
+];
+const PAGES = [...SECTORS.map((sector) => `sectors/${sector}`), ...COMPANY];
 
 /** Collects what the browser complains about. */
 function watch(page: Page) {
@@ -24,12 +36,12 @@ async function walk(page: Page) {
 }
 
 for (const locale of ["en", "ar"]) {
-  for (const sector of SECTORS) {
-    test(`${locale}: ${sector} opens complete, on a desktop and a phone`, async ({ page }) => {
+  for (const address of PAGES) {
+    test(`${locale}: ${address} opens complete, on a desktop and a phone`, async ({ page }) => {
       const problems = watch(page);
       for (const width of [1280, 375]) {
         await page.setViewportSize({ width, height: 800 });
-        await page.goto(path(locale, sector));
+        await page.goto(`/${locale}/${address}`);
         await page.waitForTimeout(800);
         await walk(page);
         await expect(page.locator("h1")).toHaveCount(1);
@@ -42,10 +54,10 @@ for (const locale of ["en", "ar"]) {
             skipped: levels.filter((level, i) => i > 0 && level > levels[i - 1] + 1),
             twice: ids.filter((id, i) => ids.indexOf(id) !== i),
             wide: document.documentElement.scrollWidth - window.innerWidth,
-            empty: all("main :is(h1,h2,h3,h4,p,li,a)")
+            empty: all("main :is(h1,h2,h3,h4,p,li,a:not([aria-hidden]))")
               .filter((el) => {
                 const text = el.textContent?.trim() ?? "";
-                return !text || /\b(Home|Nav|SectorPages|Actions)\.[a-z]/.test(text);
+                return !text || /\b(Home|Nav|SectorPages|Pages|Actions|Footer)\.[a-z]/.test(text);
               })
               .map((el) => el.outerHTML.slice(0, 120)),
             broken: all<HTMLImageElement>("main img")
@@ -63,7 +75,7 @@ for (const locale of ["en", "ar"]) {
     test.slow();
     await page.emulateMedia({ reducedMotion: "reduce" });
     const targets = new Set<string>();
-    for (const from of [`/${locale}`, ...SECTORS.map((sector) => path(locale, sector))]) {
+    for (const from of [`/${locale}`, ...PAGES.map((address) => `/${locale}/${address}`)]) {
       await page.goto(from);
       const links = await page.evaluate(() =>
         Array.from(document.querySelectorAll<HTMLAnchorElement>("a[href]"))
@@ -72,14 +84,21 @@ for (const locale of ["en", "ar"]) {
       );
       links.forEach((link) => targets.add(link));
     }
-    for (const sector of SECTORS) expect(targets).toContain(path(locale, sector));
+    for (const address of PAGES) expect(targets).toContain(`/${locale}/${address}`);
+    // All six articles and five roles can be reached.
+    const below = (list: string) => [...targets].filter((t) => t.startsWith(`/${locale}/${list}/`) && !t.includes("#"));
+    expect(below("news")).toHaveLength(6);
+    expect(below("careers")).toHaveLength(5);
     const pages = new Map<string, string>();
     for (const target of targets) {
       const [address, hash] = target.split("#");
       if (!pages.has(address)) {
         const response = await request.get(address);
         expect(response.status(), address).toBe(200);
-        pages.set(address, await response.text());
+        const html = await response.text();
+        // A missing article answers 200 too, with this heading.
+        expect(html, address).not.toMatch(/id="not-found/);
+        pages.set(address, html);
       }
       if (hash) expect(pages.get(address), target).toContain(`id="${hash}"`);
     }
@@ -166,10 +185,10 @@ test("the phone menu leads to a page, and back returns to the homepage", async (
 test("a homepage section link works from a sector page", async ({ page }) => {
   await page.goto(path("en", "hospitality"));
   await page.waitForTimeout(1200);
-  await page.locator("header nav a[href*='#news']").click();
-  await expect(page).toHaveURL(/\/en#news$/);
+  await page.locator("main nav a[href*='#sectors']").click();
+  await expect(page).toHaveURL(/\/en#sectors$/);
   await page.waitForTimeout(2000);
-  const top = await page.locator("#news").evaluate((el) => el.getBoundingClientRect().top);
+  const top = await page.locator("#sectors").evaluate((el) => el.getBoundingClientRect().top);
   expect(Math.abs(top)).toBeLessThan(200);
 });
 
@@ -205,4 +224,46 @@ for (const mode of ["reduced motion", "no JavaScript"]) {
     await expect(page.locator("#fuel-questions details p").first()).toBeVisible();
     await context.close();
   });
+}
+
+test("the header marks where the visitor is, also on an article", async ({ page }) => {
+  const gold = (name: string) =>
+    page
+      .locator("header nav")
+      .getByRole("link", { name })
+      .evaluate((el) => getComputedStyle(el).color);
+  await page.goto("/en/news");
+  await expect(page.locator("header nav [aria-current=page]")).toHaveText(/News/);
+  expect(await gold("News")).not.toBe(await gold("Careers"));
+  await page.goto("/en/news/a-second-cold-store");
+  await expect(page.locator("header nav [aria-current=page]")).toHaveCount(0);
+  expect(await gold("News")).not.toBe(await gold("Careers"));
+});
+
+test("a role can be applied for by email, with its name as the subject", async ({ page }) => {
+  await page.goto("/en/careers");
+  await page.locator("#jobs-roles").getByRole("link", { name: "Fleet Planner" }).click();
+  await expect(page.locator("h1:visible")).toHaveText(/Fleet Planner/);
+  const href = await page.getByRole("link", { name: "Apply by email" }).getAttribute("href");
+  expect(decodeURIComponent(href!)).toBe("mailto:info@example.com?subject=Application: Fleet Planner");
+});
+
+test("legal drafts say that they are drafts", async ({ page }) => {
+  for (const address of ["privacy", "terms"]) {
+    await page.goto(`/en/${address}`);
+    await expect(page.locator("main")).toContainText("This is sample text, not legal advice");
+  }
+});
+
+for (const locale of ["en", "ar"]) {
+  for (const address of ["news/nothing", "careers/nothing"]) {
+    test(`${locale}: ${address} shows the not found page, hidden from search`, async ({ page }) => {
+      await page.goto(`/${locale}/${address}`);
+      await expect(page.locator("h1")).toHaveText(
+        locale === "en" ? /\w/ : /[\u0600-\u06ff]/,
+      );
+      await expect(page.locator("main")).toContainText("404");
+      await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
+    });
+  }
 }

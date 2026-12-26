@@ -28,9 +28,9 @@ audiences and the full page plan.
 | P6 | Motion is disabled for users who prefer reduced motion | Built |
 | P7 | Metadata, `hreflang`, sitemap and robots file per locale | Built |
 | P8 | Published news appears on the homepage | Built |
-| P9 | Navigation, site settings and contact details edited in the admin appear on the site | Contact details built; the rest not built |
-| P10 | Public pages for careers, news articles and legal | Not built |
-| P11 | Sector, about and investor pages from the site plan | Partial: the three sector pages are built. About is next; investor pages are not planned. |
+| P9 | Navigation, site settings, contact details and legal texts edited in the admin appear on the site | Contact details and legal texts built; the rest not built |
+| P10 | Public pages for careers, news articles and legal | Built. The legal texts are drafts until real ones are saved. |
+| P11 | Sector, about and investor pages from the site plan | Sector pages, About and Contact built. Investor pages are not planned. |
 
 ## Admin panel
 

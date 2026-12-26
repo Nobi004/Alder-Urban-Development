@@ -32,7 +32,7 @@ for (const locale of ["en", "ar"]) {
   });
 }
 
-test("a clicked menu link glides and lands on its section", async ({ page }) => {
+test("a clicked section link glides and lands on its section", async ({ page }) => {
   await page.goto("/en");
   await page.waitForTimeout(1500);
   // One sample per painted frame, so a jump that reaches the screen is caught.
@@ -45,12 +45,12 @@ test("a clicked menu link glides and lands on its section", async ({ page }) => 
     };
     requestAnimationFrame(sample);
   });
-  await page.locator("header nav a[href*='#news']").click();
+  await page.locator("#hero a[href*='#sectors']").click();
   await page.waitForTimeout(1800);
   const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
   await page.waitForTimeout(600);
   const top = await page
-    .locator("#news")
+    .locator("#sectors")
     .evaluate((el) => el.getBoundingClientRect().top);
   expect(top).toBeGreaterThanOrEqual(-2);
   expect(top).toBeLessThan(200);

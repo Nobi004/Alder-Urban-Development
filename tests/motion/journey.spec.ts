@@ -145,8 +145,8 @@ test("the film's footage loads only when a visitor stops near the film", async (
   await page.goto("/en");
   await page.waitForTimeout(2000);
   expect(film).toEqual([]);
-  // A menu link travels past the film without stopping.
-  await page.locator('header a[href$="#contact"]').first().click();
+  // A section link travels past the film without stopping.
+  await page.locator('#hero a[href$="#contact"]').click();
   await page.waitForTimeout(3000);
   expect(film).toEqual([]);
   // Only the shot on screen and the next one.

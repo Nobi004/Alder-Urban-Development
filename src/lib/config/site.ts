@@ -29,17 +29,16 @@ export const siteConfig = {
 /** The three business areas. */
 export type SectorId = "food-supply-chain" | "hospitality" | "fuel-stations";
 
-/** Homepage sections the navigation can point at. */
-export type SectionId = SectorId | "intro" | "news" | "careers" | "contact";
+/** The pages in the navigation. */
+export type SectionId = SectorId | "about" | "news" | "careers" | "contact";
 
 /** The page of a sector. Its homepage section keeps the id as an anchor. */
 export const sectorPath = (id: SectorId) => `/sectors/${id}` as const;
 
 export interface NavItem {
-  /** Page or homepage section this item stands for. */
+  /** The page this item stands for. */
   section: SectionId;
-  /** Where it leads: a page, or a section of the homepage. */
-  href: string | { pathname: string; hash: string };
+  href: string;
   /** Key inside the `Nav` message namespace. */
   labelKey:
     | "about"
@@ -51,15 +50,15 @@ export interface NavItem {
     | "contact";
 }
 
-/** Primary navigation. The sectors have pages; the rest are homepage sections so far. */
+/** Primary navigation. */
 export const primaryNav: readonly NavItem[] = [
-  { section: "intro", href: { pathname: "/", hash: "intro" }, labelKey: "about" },
+  { section: "about", href: "/about", labelKey: "about" },
   { section: "food-supply-chain", href: sectorPath("food-supply-chain"), labelKey: "foodSupplyChain" },
   { section: "hospitality", href: sectorPath("hospitality"), labelKey: "hospitality" },
   { section: "fuel-stations", href: sectorPath("fuel-stations"), labelKey: "fuelStations" },
-  { section: "news", href: { pathname: "/", hash: "news" }, labelKey: "news" },
-  { section: "careers", href: { pathname: "/", hash: "careers" }, labelKey: "careers" },
-  { section: "contact", href: { pathname: "/", hash: "contact" }, labelKey: "contact" },
+  { section: "news", href: "/news", labelKey: "news" },
+  { section: "careers", href: "/careers", labelKey: "careers" },
+  { section: "contact", href: "/contact", labelKey: "contact" },
 ];
 
 /**
@@ -77,6 +76,12 @@ export const sectorNav = primaryNav.filter(
 export const companyNav = primaryNav.filter(
   (item) => !sectorNav.some(({ section }) => section === item.section),
 );
+
+/** Legal texts, for the footer. */
+export const legalNav = [
+  { href: "/privacy", labelKey: "privacy" },
+  { href: "/terms", labelKey: "terms" },
+] as const;
 
 /** One loop of the hero's footage, with its still. */
 export interface HeroFootage {
@@ -125,7 +130,7 @@ export const sectorShots: Record<SectorId, { picture: string; clip: string }> = 
   },
 };
 
-/** The opening shot of a sector page, wide and tall. */
+/** The opening shot of a page, wide and tall. */
 export interface SectorOpening {
   wide: { poster: string; clip: string };
   phone: { poster: string; clip: string };
@@ -144,3 +149,18 @@ export const sectorOpenings: Record<SectorId, SectorOpening> = {
   hospitality: opening("film-hotel", true),
   "fuel-stations": opening("station-wide", false),
 };
+
+/** The opening shots of the company pages. */
+export const pageOpenings = {
+  about: opening("film-road", true),
+  news: opening("film-loading", true),
+  careers: opening("film-storage", true),
+  contact: {
+    ...opening("hotel-arrive", false),
+    // The tall clip has no still of its own.
+    phone: {
+      poster: "/media/footage/hotel-arrive.jpg",
+      clip: "/media/footage/hotel-arrive-phone.mp4",
+    },
+  },
+} satisfies Record<string, SectorOpening>;

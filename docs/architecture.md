@@ -37,12 +37,16 @@ FastAPI ── POST /api/revalidate ──▶ Next.js   (after a content change)
   language and cookies are not used.
 - `src/app/[locale]/layout.tsx` is a root layout: there is no `src/app/layout.tsx`.
   It sets `lang` and `dir`.
-- Public pages: the homepage and one page per sector
-  (`src/app/[locale]/sectors/`, all built by `src/components/sectors/SectorPage.tsx`).
+- Public pages: the homepage, one page per sector
+  (`src/app/[locale]/sectors/`, all built by `src/components/sectors/SectorPage.tsx`),
+  `about`, `news` and `news/[slug]`, `careers` and `careers/[id]`, `contact`, `privacy`
+  and `terms`. Their shared parts are in `src/components/pages/`.
   The homepage: hero, introduction, scroll film, three sector scenes
   (food, hospitality, fuel), why Alder, news, careers, contact. Any other path under a
-  locale gives a localized 404.
-- `robots.ts` and `sitemap.ts` generate `/robots.txt` and `/sitemap.xml`.
+  locale gives a localized 404. An unknown article or role shows the same page with
+  `noindex`, but with status 200.
+- `robots.ts` and `sitemap.ts` generate `/robots.txt` and `/sitemap.xml`. The sitemap is
+  built on request, so it lists the articles and roles of the moment.
 
 ### The scroll film
 
@@ -57,18 +61,23 @@ original clips, with one colour treatment. Before that, `scripts/brand-footage/`
 puts the Alder colours and logo on five of them. The originals are not in the
 repository: `public/media/ASSET-LICENSES.md` lists where they come from.
 
-### Where homepage content comes from
+### Where content comes from
 
 | Section | Source | When nothing is published or the backend is off |
 | --- | --- | --- |
 | Hero, introduction, sector scenes | Published `content_blocks` | `messages/*.json` and `src/lib/demo/` |
 | News, careers, contact details | Published entries | `src/lib/demo/` while `DEMO_CONTENT` is on, else hidden |
+| Privacy, terms | Saved legal text | `src/lib/demo/legal.ts`, marked as a draft, while `DEMO_CONTENT` is on, else a short note |
+| About, and the texts on Careers and Contact | `messages/*.json` only | Sample parts are hidden when `DEMO_CONTENT` is off |
 | Figures, office hours | `src/lib/demo/` only | Hidden |
 | Why Alder | `messages/*.json` only | Same |
 | Navigation | `primaryNav` in `src/lib/config/site.ts` | Same |
 
-Not used by the public site, although the admin panel can edit them: nav items,
-site settings and legal pages.
+Not used by the public site, although the admin panel can edit them: nav items
+and site settings.
+
+Texts from the admin editors are plain text. `src/lib/content/text.ts` reads empty lines
+as paragraphs, `## ` as a heading and `- ` as a list item. HTML is shown as typed.
 
 Reads go through `src/lib/api/repository.ts` with `cache: "no-store"`.
 

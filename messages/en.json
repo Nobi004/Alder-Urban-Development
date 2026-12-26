@@ -179,9 +179,7 @@
       "headlineLine1": "Work that people",
       "headlineLine2": "notice every day.",
       "body": "We are looking for people who like getting things right, in kitchens, cold stores, stations and offices.",
-      "listTitle": "Open roles",
-      "apply": "Apply by email",
-      "applySubject": "Application"
+      "listTitle": "Open roles"
     },
     "contact": {
       "headlineLine1": "Let’s build",
@@ -201,7 +199,10 @@
     "company": "Company",
     "sectors": "Sectors",
     "contact": "Contact",
-    "language": "Language"
+    "language": "Language",
+    "privacy": "Privacy",
+    "terms": "Terms of use",
+    "legal": "Legal"
   },
   "NotFound": {
     "code": "404",
@@ -278,7 +279,10 @@
     "contactUs": "Contact us",
     "moreFood": "More about our food supply",
     "moreHospitality": "More about our hotels",
-    "moreFuel": "More about our stations"
+    "moreFuel": "More about our stations",
+    "moreAbout": "More about Alder",
+    "allNews": "All news",
+    "allRoles": "All open roles"
   },
   "SectorPages": {
     "common": {
@@ -554,6 +558,200 @@
           "answer": "A station map is not on this site yet. Write to us and we will help you find one."
         }
       ]
+    }
+  },
+  "Pages": {
+    "about": {
+      "title": "About",
+      "description": "Who Alder is: the story, the values, how the group is organised and who leads it.",
+      "statement": "One group for food, hospitality and fuel, built on a simple idea: everyday things should work.",
+      "storyLine1": "It started with",
+      "storyLine2": "a practical question.",
+      "story": [
+        "Why should one crate of fruit pass through five companies before it reaches a table?",
+        "Answering that took us from one step to the next. Good food needed reliable trucks. Trucks needed good places to stop. And people on the road needed somewhere to sleep. Today the three businesses share one plan, one standard and one team behind the scenes."
+      ],
+      "visionTitle": "Our vision",
+      "vision": "To be the group that people across the Kingdom rely on every day, often without noticing.",
+      "missionTitle": "Our mission",
+      "mission": "To move, store and serve with care, so that food is fresh, rooms are ready and nobody waits longer than they should.",
+      "valuesLine1": "What we hold",
+      "valuesLine2": "ourselves to.",
+      "values": [
+        {
+          "title": "Care",
+          "text": "We treat food, rooms and vehicles as if we were the ones using them. Often, we are."
+        },
+        {
+          "title": "Straight talk",
+          "text": "If something will be late, we say so early and explain what happens next."
+        },
+        {
+          "title": "On time",
+          "text": "A promise has an hour as well as a day. We plan backwards from it."
+        },
+        {
+          "title": "Always better",
+          "text": "Every week each site fixes one thing that slowed it down."
+        }
+      ],
+      "groupLine1": "One group,",
+      "groupLine2": "three businesses.",
+      "groupBody": "Each business has its own team and its own experts. What they all need is run once, for everyone.",
+      "groupName": "Alder group",
+      "sharedTitle": "Shared by all three",
+      "shared": [
+        "Buying",
+        "Fleet and routes",
+        "People",
+        "Finance",
+        "Technology"
+      ],
+      "leadersLine1": "Who leads",
+      "leadersLine2": "the work.",
+      "leadersBody": "Seven roles make up the group’s leadership team.",
+      "leaders": [
+        {
+          "title": "Group Chief Executive",
+          "text": "Sets the direction and answers for the whole group."
+        },
+        {
+          "title": "Director, Food Supply Chain",
+          "text": "Buying, cold stores, warehouses and deliveries."
+        },
+        {
+          "title": "Director, Hospitality",
+          "text": "Hotels, kitchens and the guest experience."
+        },
+        {
+          "title": "Director, Fuel Stations",
+          "text": "Stations, shops and safety on site."
+        },
+        {
+          "title": "Chief Financial Officer",
+          "text": "Budgets, investment and reporting."
+        },
+        {
+          "title": "Director, People",
+          "text": "Hiring, training and working conditions."
+        },
+        {
+          "title": "Director, Technology",
+          "text": "The systems that plan, track and measure the work."
+        }
+      ],
+      "nextLabel": "Work with us"
+    },
+    "news": {
+      "title": "News",
+      "description": "News from Alder: openings, projects and improvements in food supply, hospitality and fuel stations.",
+      "statement": "Openings, projects and improvements across our three sectors.",
+      "latest": "Latest news",
+      "more": "More news",
+      "empty": "There is no news to show yet. Please come back soon."
+    },
+    "careers": {
+      "title": "Careers",
+      "description": "Open roles at Alder in food supply, hospitality, fuel stations and group services, and how to apply.",
+      "statement": "Work that people notice every day, in kitchens, cold stores, stations and offices.",
+      "whyLine1": "What you can",
+      "whyLine2": "expect from us.",
+      "why": [
+        {
+          "title": "A clear start",
+          "text": "Your first weeks are planned before you arrive, with one person to ask."
+        },
+        {
+          "title": "Room to move",
+          "text": "Food, hotels and fuel share one group, so a next step can be in another sector."
+        },
+        {
+          "title": "Fair shifts",
+          "text": "Rosters are shared early, and night work is planned with rest in mind."
+        }
+      ],
+      "rolesLine1": "Open",
+      "rolesLine2": "roles.",
+      "rolesBody": "Choose a role to see what the work is and what you need.",
+      "empty": "There are no open roles right now. You can still write to us and tell us what you do.",
+      "stepsLine1": "How to",
+      "stepsLine2": "apply.",
+      "steps": [
+        {
+          "title": "Write to us",
+          "text": "Send your CV by email and name the role."
+        },
+        {
+          "title": "First call",
+          "text": "A short talk about your experience and what you are looking for."
+        },
+        {
+          "title": "Meet the team",
+          "text": "Visit the site and meet the people you would work with."
+        },
+        {
+          "title": "Decision",
+          "text": "You hear from us either way."
+        }
+      ],
+      "about": "About the role",
+      "requirements": "What you need",
+      "apply": "Apply by email",
+      "applySubject": "Application",
+      "department": "Department",
+      "location": "Location",
+      "other": "Other open roles",
+      "nextLabel": "Before you apply"
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "How to reach Alder: phone, email, head office and office hours, and the right team for your question.",
+      "statement": "Tell us what you need and we will bring you to the right team.",
+      "detailsLine1": "Reach us",
+      "detailsLine2": "directly.",
+      "mapTitle": "Riyadh",
+      "mapNote": "Illustration only, not a real map.",
+      "mapAlt": "Illustration of streets with a gold marker",
+      "topicsLine1": "What is it",
+      "topicsLine2": "about?",
+      "topicsBody": "Choose a subject. Your email program opens with it filled in.",
+      "topics": [
+        {
+          "title": "Food supply",
+          "text": "Orders, deliveries and products"
+        },
+        {
+          "title": "Hotel stays",
+          "text": "Rooms, groups and meetings"
+        },
+        {
+          "title": "Fuel and fleets",
+          "text": "Stations and company accounts"
+        },
+        {
+          "title": "Suppliers",
+          "text": "Offer us your products or services"
+        },
+        {
+          "title": "Press",
+          "text": "Questions from journalists"
+        },
+        {
+          "title": "Something else",
+          "text": "Anything that does not fit above"
+        }
+      ],
+      "nextLabel": "Get to know us"
+    },
+    "legal": {
+      "privacyTitle": "Privacy",
+      "termsTitle": "Terms of use",
+      "privacyDescription": "How Alder handles personal information on this website.",
+      "termsDescription": "The terms for using the Alder website.",
+      "draft": "Draft. This is sample text, not legal advice, and it will be replaced by approved text before launch.",
+      "updated": "Last updated: {date}",
+      "empty": "This text has not been published yet. Please write to us if you have a question.",
+      "write": "Contact us"
     }
   }
 }

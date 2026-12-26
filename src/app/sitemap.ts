@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
-import { cacheLife } from "next/cache";
+import { connection } from "next/server";
 
-import { sectorNav, sectorPath } from "@/lib/config/site";
+import { legalNav, primaryNav } from "@/lib/config/site";
+import { getJobs, getNews } from "@/lib/content";
 import { resolveOrigin } from "@/lib/seo/metadata";
 import { routing } from "@/i18n/routing";
 
@@ -11,15 +12,24 @@ import { routing } from "@/i18n/routing";
  * `resolveOrigin()` helper (NEXT_PUBLIC_SITE_URL), never a hardcoded
  * domain.
  *
- * `use cache` + `cacheLife("max")` keeps it prerendered under Cache
- * Components instead of regenerated on every request.
+ * Built on request, because articles and roles come and go.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  "use cache";
-  cacheLife("max");
+  await connection();
 
   const origin = resolveOrigin();
-  const paths = ["", ...sectorNav.map(({ section }) => sectorPath(section))];
+  // The same articles and roles exist in both languages.
+  const [articles, jobs] = await Promise.all([
+    getNews(routing.defaultLocale),
+    getJobs(routing.defaultLocale),
+  ]);
+  const paths = [
+    "",
+    ...primaryNav.map(({ href }) => href),
+    ...articles.map(({ slug }) => `/news/${encodeURIComponent(slug)}`),
+    ...jobs.map(({ id }) => `/careers/${encodeURIComponent(id)}`),
+    ...legalNav.map(({ href }) => href),
+  ];
 
   return paths.flatMap((path) => {
     const languages = {

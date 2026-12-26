@@ -85,6 +85,8 @@ export function DesktopNav({
           ) : null;
         }
         const current = item.href === pathname;
+        // An article still belongs to News, a role to Careers.
+        const active = current || pathname.startsWith(`${item.href}/`);
         return (
           <li key={item.section}>
             <Link
@@ -93,7 +95,7 @@ export function DesktopNav({
               aria-current={current ? "page" : undefined}
               className={cn(
                 "group/link relative inline-block py-1 text-small font-medium whitespace-nowrap after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-base after:ease-out-expo hover:after:scale-x-100 focus-visible:after:scale-x-100 rtl:after:origin-right",
-                current && "text-gold-400 after:scale-x-100",
+                active && "text-gold-400 after:scale-x-100",
                 itemClassName,
               )}
             >

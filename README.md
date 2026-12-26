@@ -3,8 +3,8 @@
 Bilingual (English / Arabic) corporate website for **Alder Urban
 Development**, Saudi Arabia, with a staff admin panel.
 
-- **Public site:** a cinematic homepage and three sector pages, in English (`/en`)
-  and Arabic (`/ar`) (Next.js).
+- **Public site:** a cinematic homepage, sector pages, About, News, Careers,
+  Contact and legal pages, in English (`/en`) and Arabic (`/ar`) (Next.js).
 - **Admin panel:** `/admin`, for editing content, media, users and settings.
 - **Backend:** a FastAPI service in `backend/` with sign-in, permissions, an
   audit log and versioned content blocks.
@@ -115,7 +115,7 @@ See [docs/architecture.md](docs/architecture.md) for the full picture.
 │   ├── proxy.ts           # locale routing + /admin session guard
 │   ├── i18n/              # locales, navigation wrappers, request config
 │   ├── app/
-│   │   ├── [locale]/      # public root layout, homepage, localized 404
+│   │   ├── [locale]/      # public root layout, all public pages, localized 404
 │   │   ├── admin/         # login + (panel) — separate root layouts
 │   │   ├── api/           # revalidate webhook, login/logout proxies
 │   │   ├── robots.ts      # /robots.txt
@@ -126,6 +126,7 @@ See [docs/architecture.md](docs/architecture.md) for the full picture.
 │   │   ├── media/         # HeroMedia, HeroVideo, MotionPause
 │   │   ├── motion/        # reusable effects: reveals, cursor, smooth scroll
 │   │   ├── navigation/    # DesktopNav, MobileNav, LocaleSwitcher
+│   │   ├── pages/         # parts of the About, News, Careers, Contact and legal pages
 │   │   ├── sections/      # one folder per homepage section
 │   │   ├── sectors/       # the sector page template and its parts
 │   │   └── ui/            # Button, SectionHeader, Picture, Stat, Gallery, LogoMark
@@ -285,10 +286,11 @@ The approved plan and its status: [docs/animation-plan.md](docs/animation-plan.m
 | `NewsPress` | time | grey newsprint; a gold roller prints the colour, once |
 | `HotelArrival` | scrub, time | two doors part, the lights come up, the clip plays once |
 | `RoomStack` | scrub | room cards stack |
-| `SectorHero` | CSS, then scrub | a sector page opens on its own footage; the picture sinks and darkens on the way out |
+| `ValueRows`, `GroupChart` | scrub | About: gold lines draw under each value and between the businesses |
+| `SectorHero` | CSS, then scrub | a sector or company page opens on its own footage; the picture sinks and darkens on the way out |
 | `SectorServices` | scrub, then one-shot | pictures open towards their text, their shots play once, gold lines draw |
 | `SectorProcess` | scrub | a road turns gold and lights each step it reaches |
-| `NextSector` | scrub | a window onto the next sector opens to full width |
+| `NextSector` | scrub | a window onto the next sector or page opens to full width |
 | `SectorsMenu`, `Questions` | CSS | the header panel unrolls; answers unfold |
 | `ScrollProgress` | scroll | page progress under the header |
 | `SiteHeader`, `MobileNav`, `DesktopNav` | scroll, click, hover | header hides on the way down; menu curtain; rolling link text |
@@ -376,10 +378,8 @@ Bugs are tracked in [docs/progress.md](docs/progress.md). Other limits:
 
 1. **Brand derived, not official.** Colours and logo are reconstructed from the
    supplied artwork; typefaces are placeholders.
-2. **Four public pages.** The homepage and three sector pages. About, News,
-   Careers and Contact are still sections of the homepage.
-3. **Some admin content is not shown publicly:** navigation, site settings,
-   careers, contact and legal.
+2. **No contact form.** The Contact and role pages use email and phone links.
+3. **Some admin content is not shown publicly:** navigation and site settings.
 4. **`NEXT_PUBLIC_SITE_URL` unset → `http://localhost:3000`.** Set it before
    launch; no production domain is hardcoded.
 5. **Fonts are fetched from Google Fonts at build time.** For offline builds,

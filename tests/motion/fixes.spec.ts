@@ -70,20 +70,20 @@ test("introduction links are in the tab order before their reveal", async ({ pag
 test.describe("section links", () => {
   /** Distance from the section's top to the bottom of the fixed header. */
   const gap = () =>
-    document.querySelector("#news")!.getBoundingClientRect().top -
+    document.querySelector("#sectors")!.getBoundingClientRect().top -
     document.querySelector("header")!.getBoundingClientRect().bottom;
 
   for (const delay of [0, 120, 250]) {
     test(`double click ${delay} ms apart lands on the section`, async ({ page }) => {
       await page.goto("/en");
       await page.waitForTimeout(1300);
-      const link = page.locator("header nav a[href*='#news']");
+      const link = page.locator("#hero a[href*='#sectors']");
       await link.click();
       if (delay) await page.waitForTimeout(delay);
       await link.click();
       await page.waitForTimeout(2000);
       expect(Math.abs(await page.evaluate(gap))).toBeLessThan(4);
-      await expect(page).toHaveURL(/#news$/);
+      await expect(page).toHaveURL(/#sectors$/);
     });
   }
 
@@ -92,30 +92,35 @@ test.describe("section links", () => {
   }) => {
     await page.goto("/en");
     await page.waitForTimeout(1300);
-    const link = page.locator("header nav a[href*='#news']");
+    const link = page.locator("#hero a[href*='#sectors']");
     await link.click();
     await page.waitForTimeout(1900);
     await page.mouse.move(640, 400);
     await page.mouse.wheel(0, 600);
     await page.waitForTimeout(1300);
-    const top = () => document.querySelector("#news")!.getBoundingClientRect().top;
+    const top = () => document.querySelector("#sectors")!.getBoundingClientRect().top;
     expect(await page.evaluate(top)).toBeLessThan(-480);
-    // Scrolling down hid the header; a small scroll up brings the link back.
-    await page.mouse.wheel(0, -40);
-    await page.waitForTimeout(1000);
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await page.waitForTimeout(600);
     await link.click();
     await page.waitForTimeout(1900);
     expect(Math.abs(await page.evaluate(gap))).toBeLessThan(4);
   });
 
-  test("work from the menu on a narrow desktop window", async ({ page }) => {
+  test("the menu on a narrow desktop window opens a page at its top", async ({ page }) => {
     await page.setViewportSize({ width: 1100, height: 800 });
     await page.goto("/en");
     await page.waitForTimeout(1300);
     await page.getByRole("button", { name: "Open navigation menu" }).click();
     await page.getByRole("dialog").getByRole("link", { name: "News" }).click();
-    await page.waitForTimeout(2200);
-    expect(Math.abs(await page.evaluate(gap))).toBeLessThan(4);
+    await expect(page).toHaveURL(/\/en\/news$/);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.locator("h1:visible")).toHaveText(/News/);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    // The menu gave the wheel back.
+    await page.mouse.move(640, 400);
+    await page.mouse.wheel(0, 500);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(400);
   });
 });
 

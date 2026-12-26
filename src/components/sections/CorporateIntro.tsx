@@ -6,6 +6,7 @@ import { Section } from "@/components/layout/Section";
 import { LineReveal } from "@/components/motion/LineReveal";
 import { ReadingLight } from "@/components/motion/ReadingLight";
 import { Reveal } from "@/components/motion/Reveal";
+import { Button } from "@/components/ui/Button";
 import { Stat } from "@/components/ui/Stat";
 import { sectorNav, sectorPath, sectorShots } from "@/lib/config/site";
 import { getFigures } from "@/lib/content";
@@ -13,9 +14,10 @@ import { SectorCards } from "./SectorCards";
 
 /** Who Alder is, a way into each sector, and the group in figures. */
 export async function CorporateIntro({ intro }: { intro: IntroContent | null }) {
-  const [t, nav, locale] = await Promise.all([
+  const [t, nav, actions, locale] = await Promise.all([
     getTranslations("Home"),
     getTranslations("Nav"),
+    getTranslations("Actions"),
     getLocale(),
   ]);
   const headline = intro?.headlineLines.filter(Boolean) ?? [];
@@ -47,6 +49,9 @@ export async function CorporateIntro({ intro }: { intro: IntroContent | null }) 
                 text={intro?.body || t("intro.body")}
                 className="mt-5 text-body text-muted"
               />
+              <Button href="/about" className="mt-7">
+                {actions("moreAbout")}
+              </Button>
             </div>
           </div>
 

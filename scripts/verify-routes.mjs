@@ -8,6 +8,7 @@
  *   GET /en            -> 200, lang="en", dir="ltr"
  *   GET /ar            -> 200, lang="ar", dir="rtl", Arabic copy present
  *   GET /<locale>/sectors/<sector> -> 200, own title and address, in the sitemap
+ *   GET /<locale>/<about|news|careers|contact|privacy|terms> -> the same
  *   GET /en/nope       -> 404
  *   GET /ar/nope       -> 404
  *
@@ -150,17 +151,23 @@ async function main() {
     );
   }
 
-  // 4. Sector pages
+  // 4. Pages below the homepage
   {
     const names = {
-      "food-supply-chain": { en: "Food Supply Chain", ar: "سلسلة إمداد الأغذية" },
-      hospitality: { en: "Hospitality", ar: "الضيافة" },
-      "fuel-stations": { en: "Fuel Stations", ar: "محطات الوقود" },
+      "sectors/food-supply-chain": { en: "Food Supply Chain", ar: "سلسلة إمداد الأغذية" },
+      "sectors/hospitality": { en: "Hospitality", ar: "الضيافة" },
+      "sectors/fuel-stations": { en: "Fuel Stations", ar: "محطات الوقود" },
+      about: { en: "About", ar: "من نحن" },
+      news: { en: "News", ar: "الأخبار" },
+      careers: { en: "Careers", ar: "الوظائف" },
+      contact: { en: "Contact", ar: "تواصل معنا" },
+      privacy: { en: "Privacy", ar: "الخصوصية" },
+      terms: { en: "Terms of use", ar: "شروط الاستخدام" },
     };
     const sitemap = await (await fetch(`${BASE}/sitemap.xml`)).text();
-    for (const [sector, titles] of Object.entries(names)) {
+    for (const [page, titles] of Object.entries(names)) {
       for (const locale of ["en", "ar"]) {
-        const path = `/${locale}/sectors/${sector}`;
+        const path = `/${locale}/${page}`;
         const res = await fetch(`${BASE}${path}`, { redirect: "manual" });
         const html = await res.text();
         assert(res.status === 200, `GET ${path} -> 200 (got ${res.status})`);

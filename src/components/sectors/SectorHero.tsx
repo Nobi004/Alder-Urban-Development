@@ -11,6 +11,7 @@ import { loadClip, playClip, stopClip } from "@/lib/motion/clip";
 import { gsap, ScrollTrigger } from "@/lib/motion/gsap";
 import { EASE, MEDIA, SCRUB } from "@/lib/motion/tokens";
 import { useScopedGsap } from "@/lib/motion/useScopedGsap";
+import { cn } from "@/lib/utils/cn";
 
 interface SectorHeroProps {
   id: string;
@@ -18,17 +19,27 @@ interface SectorHeroProps {
   statement: string;
   opening: SectorOpening;
   breadcrumb: ReactNode;
-  actions: ReactNode;
+  actions?: ReactNode;
+  /** Leaves more of the page below in view. */
+  short?: boolean;
 }
 
 /** Start time of one piece of supporting copy; read by `.motion-fade`. */
 const delay = (seconds: number) => ({ "--motion-delay": `${seconds}s` }) as CSSProperties;
 
 /**
- * Opens a sector page: its footage under its name. Shutters part at first paint
+ * Opens a sector or company page: its footage under its name. Shutters part at first paint
  * (CSS), and the picture sinks and darkens as the page leaves it.
  */
-export function SectorHero({ id, title, statement, opening, breadcrumb, actions }: SectorHeroProps) {
+export function SectorHero({
+  id,
+  title,
+  statement,
+  opening,
+  breadcrumb,
+  actions,
+  short = false,
+}: SectorHeroProps) {
   const rootRef = useRef<HTMLElement>(null);
   const { wide, phone, loop } = opening;
 
@@ -99,7 +110,10 @@ export function SectorHero({ id, title, statement, opening, breadcrumb, actions 
       ref={rootRef}
       data-tone="dark"
       aria-labelledby={id}
-      className="relative isolate flex min-h-[92svh] flex-col justify-end overflow-clip bg-ink-950 text-paper"
+      className={cn(
+        "relative isolate flex flex-col justify-end overflow-clip bg-ink-950 text-paper",
+        short ? "min-h-[72svh]" : "min-h-[92svh]",
+      )}
     >
       <div data-hero-view className="absolute inset-0">
         <picture>

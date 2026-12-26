@@ -71,8 +71,6 @@ function MenuPanel({ open, onClose, reducedMotion, onClosed }: MenuPanelProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
-  /** Id of the section whose link closed the menu. */
-  const destinationRef = useRef("");
   const t = useTranslations("A11y");
 
   useScopedGsap(
@@ -159,11 +157,7 @@ function MenuPanel({ open, onClose, reducedMotion, onClosed }: MenuPanelProps) {
 
     return () => {
       document.body.style.overflow = "";
-      // After a section link the next Tab continues from that section, as with a
-      // normal page link. Otherwise focus returns to the menu button.
-      const section = document.getElementById(destinationRef.current);
-      section?.setAttribute("tabindex", "-1");
-      (section ?? previouslyFocused)?.focus({ preventScroll: true });
+      previouslyFocused?.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -229,10 +223,6 @@ function MenuPanel({ open, onClose, reducedMotion, onClosed }: MenuPanelProps) {
 
       <nav
         aria-label={t("mainNavigation")}
-        onClickCapture={(event) => {
-          const link = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
-          destinationRef.current = link?.hash.slice(1) ?? "";
-        }}
         className="flex min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-4"
       >
         {/* `my-auto`, not `items-center`: centring would cut off the first

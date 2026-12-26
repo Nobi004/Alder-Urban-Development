@@ -24,7 +24,8 @@ export function Reveal({ children }: { children: ReactNode }) {
       if (!root) return;
 
       gsap.matchMedia().add(MEDIA.any, () => {
-        for (const wrap of root.querySelectorAll("[data-line-wrap]")) {
+        // `SplitReveal` uses the same wrapper, but its own CSS entrance.
+        for (const wrap of root.querySelectorAll("[data-line-wrap]:has([data-line])")) {
           gsap.from(wrap.querySelectorAll("[data-line]"), {
             yPercent: 118,
             duration: DURATION.reveal,

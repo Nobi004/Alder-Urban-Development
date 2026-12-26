@@ -24,6 +24,8 @@ interface PageMeta {
   path: string;
   title: string;
   description: string;
+  /** Shown when the page is shared. */
+  image?: string | null;
 }
 
 /**
@@ -62,6 +64,7 @@ export async function createMetadata(locale: Locale, page?: PageMeta): Promise<M
       url: `/${locale}${path}`,
       locale: locale === "ar" ? "ar_SA" : "en_US",
       alternateLocale: locale === "ar" ? ["en_US"] : ["ar_SA"],
+      ...(page?.image && { images: [page.image] }),
     },
     twitter: {
       card: "summary_large_image",
@@ -96,5 +99,33 @@ export async function createSectorMetadata(locale: string, sector: SectorId): Pr
     path: sectorPath(sector),
     title: item ? nav(item.labelKey) : "",
     description: pages(`${sectorKeys[sector]}.description`),
+  });
+}
+
+/** Metadata of a company page: its texts in `Pages`, its address is its name. */
+export async function createCompanyMetadata(
+  locale: string,
+  page: "about" | "news" | "careers" | "contact",
+): Promise<Metadata> {
+  if (!hasLocale(routing.locales, locale)) return {};
+  const t = await getTranslations({ locale, namespace: "Pages" });
+  return createMetadata(locale, {
+    path: `/${page}`,
+    title: t(`${page}.title`),
+    description: t(`${page}.description`),
+  });
+}
+
+/** Metadata of a legal page. */
+export async function createLegalMetadata(
+  locale: string,
+  page: "privacy" | "terms",
+): Promise<Metadata> {
+  if (!hasLocale(routing.locales, locale)) return {};
+  const t = await getTranslations({ locale, namespace: "Pages.legal" });
+  return createMetadata(locale, {
+    path: `/${page}`,
+    title: t(`${page}Title`),
+    description: t(`${page}Description`),
   });
 }

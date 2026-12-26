@@ -20,6 +20,16 @@ const SECTOR_PAGES = ["food-supply-chain", "hospitality", "fuel-stations"].map(
   (sector) => `en/sectors/${sector}`,
 );
 
+const COMPANY_PAGES = [
+  "about",
+  "news",
+  "news/a-second-cold-store",
+  "careers",
+  "careers/demo-fleet-planner",
+  "contact",
+  "privacy",
+].map((page) => `en/${page}`);
+
 /** `address` is a language, or a page below it. */
 async function openStill(page: Page, address: string) {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -73,8 +83,14 @@ for (const locale of ["en", "ar"]) {
   });
 
   test(`${locale}: no text is smaller than 13px`, async ({ page }) => {
+    test.slow();
     // One sector page stands for all three: they share their parts.
-    for (const [size, address] of [locale, `${locale}/sectors/hospitality`].flatMap((address) =>
+    const addresses = [
+      locale,
+      `${locale}/sectors/hospitality`,
+      ...COMPANY_PAGES.map((address) => address.replace("en", locale)),
+    ];
+    for (const [size, address] of addresses.flatMap((address) =>
       SIZES.map((size) => [size, address] as const),
     )) {
       await page.setViewportSize(size);
@@ -87,7 +103,7 @@ for (const locale of ["en", "ar"]) {
   });
 }
 
-for (const address of ["en", ...SECTOR_PAGES]) {
+for (const address of ["en", ...SECTOR_PAGES, ...COMPANY_PAGES]) {
   test(`/${address}: text on plain backgrounds has enough contrast`, async ({ page }) => {
     await openStill(page, address);
     const weak = await page.evaluate(`(() => {

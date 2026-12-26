@@ -135,6 +135,10 @@ export function LegalEditor({
             </div>
             <div>
               <label className={LABEL}>Body (EN)</label>
+              <p className="mb-1 text-xs text-ink-500">
+                Leave an empty line between paragraphs. Start a line with ## for a heading, or
+                with - for a list item. Saving puts the text on the public site.
+              </p>
               <textarea
                 className={INPUT}
                 rows={6}
