@@ -2,16 +2,18 @@
   "Nav": {
     "home": "Home",
     "about": "About",
+    "sectors": "Sectors",
     "foodSupplyChain": "Food Supply Chain",
     "hospitality": "Hospitality",
     "fuelStations": "Fuel Stations",
     "news": "News",
+    "careers": "Careers",
     "contact": "Contact"
   },
   "Meta": {
     "title": "Alder Urban Development",
     "titleTemplate": "%s | Alder Urban Development",
-    "description": "Alder Urban Development — corporate website covering the food supply chain, hospitality and fuel stations sectors in Saudi Arabia.",
+    "description": "Alder Urban Development brings the food supply chain, hospitality and fuel stations together in one group in Saudi Arabia.",
     "siteName": "Alder Urban Development"
   },
   "A11y": {
@@ -23,69 +25,73 @@
     "switchLanguage": "Switch language",
     "localeSwitcherLabel": "Language",
     "currentSection": "Current section",
-    "pauseMotion": "Pause moving text",
-    "playMotion": "Play moving text",
     "pauseVideo": "Pause background video",
     "playVideo": "Play background video"
   },
   "Home": {
     "hero": {
       "eyebrow": "Saudi Arabia",
-      "headlineLine1": "Food.",
-      "headlineLine2": "Hospitality.",
-      "headlineLine3": "Fuel.",
-      "statement": "One group. Three business areas.",
+      "headlineLine1": "We feed, fuel",
+      "headlineLine2": "and welcome",
+      "headlineLine3": "the Kingdom.",
+      "statement": "Alder Urban Development brings the food supply chain, hospitality and fuel stations together in one group.",
       "subtitle": "Food Supply Chain · Hospitality · Fuel Stations",
       "scroll": "Scroll"
     },
     "intro": {
-      "label": "Corporate Introduction",
-      "headlineLine1": "A diversified group,",
-      "headlineLine2": "three business areas.",
-      "lead": "Alder Urban Development is a diversified enterprise operating in Saudi Arabia across three business sectors.",
-      "body": "The food supply chain, hospitality and fuel stations — three distinct areas, each presented in its own section below.",
-      "indexLabel": "Business areas"
+      "label": "About Alder",
+      "headlineLine1": "One group behind",
+      "headlineLine2": "everyday life.",
+      "lead": "The fruit on the table, the room at the end of a long drive and the station that is open at midnight have more in common than it seems.",
+      "body": "Alder works in all three. Food needs trucks, trucks need fuel, and guests need both. Running them as one group lets each part make the others better.",
+      "indexLabel": "Our sectors"
+    },
+    "figures": {
+      "title": "Alder in figures"
     },
     "sectors": {
       "food": {
         "headlineLine1": "From source",
         "headlineLine2": "to table.",
-        "lead": "Four categories carry the journey from harvest to shelf.",
-        "body": "The groupings below are illustrative samples for this concept preview — not a catalogue of current operations.",
-        "categoriesTitle": "Sample categories",
+        "lead": "We buy, store and deliver food, and keep it at the right temperature all the way.",
+        "body": "One team follows every crate from the grower to the shelf, so fewer hands touch it and less of it goes to waste.",
+        "categoriesTitle": "What we handle",
         "categories": {
           "freshProduceLabel": "Fresh Produce",
-          "freshProduceBlurb": "Seasonal fruit and vegetables, from harvest onward.",
+          "freshProduceBlurb": "Seasonal fruit and vegetables, collected at harvest and moved the same day.",
           "chilledFrozenLabel": "Chilled & Frozen",
-          "chilledFrozenBlurb": "Temperature-controlled storage for chilled and frozen goods.",
+          "chilledFrozenBlurb": "Separate cold rooms for chilled and frozen goods, monitored around the clock.",
           "dryGoodsLabel": "Dry Goods",
-          "dryGoodsBlurb": "Shelf-stable staples, packaged goods and pantry inventory.",
+          "dryGoodsBlurb": "Staples, packaged goods and pantry stock, ready to ship by the case or the pallet.",
           "distributionLabel": "Distribution & Logistics",
-          "distributionBlurb": "Warehousing, fleet coordination and last-mile delivery."
+          "distributionBlurb": "Warehousing, route planning and our own refrigerated fleet, down to the last delivery."
         },
-        "galleryTitle": "Scene stills",
-        "galleryFood1Alt": "Illustrative still — fresh produce packed for distribution",
-        "galleryFood2Alt": "Illustrative still — package sorting inside a modern warehouse",
-        "galleryFood3Alt": "Illustrative still — aerial view of a logistics yard with trailers"
+        "galleryTitle": "The supply chain in pictures",
+        "galleryFood1Title": "Picked",
+        "galleryFood1Alt": "Ripe oranges on a tree in an orchard",
+        "galleryFood2Title": "Sorted",
+        "galleryFood2Alt": "Workers sorting tomatoes in a packing hall",
+        "galleryFood3Title": "Shipped",
+        "galleryFood3Alt": "A forklift loading a trailer at a warehouse dock"
       },
       "hospitality": {
-        "headlineLine1": "Arrival, lobby,",
-        "headlineLine2": "and the quiet details.",
-        "lead": "Sample room categories, amenities and a visual tour — composed for this concept preview.",
-        "body": "Nothing below represents actual rooms, rates or availability.",
-        "roomsTitle": "Sample rooms",
+        "headlineLine1": "Arrive late.",
+        "headlineLine2": "Feel expected.",
+        "lead": "Our hotels are built around quiet rooms, good food and people who remember your name.",
+        "body": "Guests come for business, for family and for a night on the way to somewhere else. Each of them should sleep well.",
+        "roomsTitle": "Rooms and suites",
         "rooms": {
           "deluxeKingName": "Deluxe King",
-          "deluxeKingDesc": "A calm king room with a work nook and floor-to-ceiling windows.",
+          "deluxeKingDesc": "A calm king room with a proper desk and floor-to-ceiling windows.",
           "doubleDeluxeName": "Double Deluxe",
-          "doubleDeluxeDesc": "A generous double bed with a shared lounge area.",
+          "doubleDeluxeDesc": "A generous double bed and a lounge area to share.",
           "executiveSuiteName": "Executive Suite",
-          "executiveSuiteDesc": "A separate living space with a guest powder room."
+          "executiveSuiteDesc": "A separate living room, for longer stays and small meetings."
         },
-        "roomDeluxeKingAlt": "Illustrative still — deluxe king room interior",
-        "roomDoubleDeluxeAlt": "Illustrative still — double deluxe room interior",
-        "roomExecutiveSuiteAlt": "Illustrative still — executive suite living space",
-        "amenitiesTitle": "Sample amenities",
+        "roomDeluxeKingAlt": "A deluxe king room with a wide window",
+        "roomDoubleDeluxeAlt": "A double room with a large painting above the bed",
+        "roomExecutiveSuiteAlt": "The living area of an executive suite",
+        "amenitiesTitle": "In every hotel",
         "amenities": {
           "wifi": "Wi-Fi",
           "breakfast": "Breakfast",
@@ -94,78 +100,109 @@
           "concierge": "Concierge",
           "roomService": "Room service"
         },
-        "bookingTitle": "Booking preview",
-        "bookingCheckIn": "Check-in",
-        "bookingCheckOut": "Check-out",
-        "bookingGuests": "Guests",
-        "bookingSubmit": "Check availability",
-        "galleryTitle": "Visual tour",
-        "galleryHosp1Alt": "Illustrative still — hotel lobby interior",
-        "galleryHosp2Alt": "Illustrative still — hotel corridor",
-        "galleryHosp3Alt": "Illustrative still — reception desk detail",
-        "galleryHosp4Alt": "Illustrative still — lounge seating area"
+        "galleryTitle": "A hotel stay in pictures",
+        "galleryHosp1Alt": "A hotel lobby",
+        "galleryHosp2Alt": "A hotel corridor",
+        "galleryHosp3Alt": "A detail of the reception desk",
+        "galleryHosp4Alt": "Seats in the hotel lounge",
+        "heroAlt": "A chandelier and flowers in a hotel lobby"
       },
       "fuel": {
-        "headlineLine1": "Fuel, retail,",
-        "headlineLine2": "and the road ahead.",
-        "lead": "Three service areas frame the station experience — sketched for this concept preview.",
-        "body": "No locations, counts or prices appear here; the notes below are illustrative.",
-        "servicesTitle": "Sample services",
+        "headlineLine1": "A better stop",
+        "headlineLine2": "on the road.",
+        "lead": "Our stations are bright, clean and easy to use, at noon and at midnight.",
+        "body": "Drivers fill up, find what they need and get back on the road without waiting.",
+        "servicesTitle": "At every station",
         "services": {
           "fuelServicesLabel": "Fuel Services",
-          "fuelServicesBlurb": "Petrol and diesel grades at the forecourt.",
+          "fuelServicesBlurb": "Petrol and diesel, with lanes wide enough for trucks.",
           "convenienceRetailLabel": "Convenience Retail",
-          "convenienceRetailBlurb": "A small in-store range for everyday essentials.",
+          "convenienceRetailBlurb": "Hot coffee, fresh food and everyday essentials.",
           "vehicleServicesLabel": "Vehicle Services",
           "vehicleServicesBlurb": "Air, water and basic vehicle care on site."
         },
-        "experienceTitle": "Station experience preview",
-        "experienceForecourt": "A clear, uncluttered forecourt layout.",
-        "experienceLighting": "Even, wayfinding-friendly lighting after dark.",
-        "experienceWayfinding": "Simple signage flow from entry to exit."
+        "experienceTitle": "Designed for the driver",
+        "experienceForecourt": "Wide lanes and a clear forecourt.",
+        "experienceLighting": "Even light after dark.",
+        "experienceWayfinding": "Simple signs from entry to exit.",
+        "pictureAlt": "A fuel pump under a lit canopy at night"
       }
     },
-    "highlights": {
-      "headlineLine1": "Three sectors,",
-      "headlineLine2": "one group.",
-      "body": "Alder Urban Development is a diversified enterprise operating in Saudi Arabia across three business sectors.",
-      "foodLine": "Fresh produce, temperature-controlled storage, dry goods and distribution.",
-      "hospitalityLine": "Accommodation, interiors and the guest experience.",
-      "fuelLine": "Fuel retail, convenience and vehicle services."
+    "why": {
+      "headlineLine1": "Three businesses,",
+      "headlineLine2": "one way of working.",
+      "lead": "Each sector has its own experts. What they share is how the work gets done.",
+      "strengths": [
+        {
+          "title": "One chain, no gaps",
+          "text": "Sourcing, storage, transport and service sit in one group, so nothing is lost between companies."
+        },
+        {
+          "title": "Cold from start to finish",
+          "text": "Temperature is checked at every handover, from the first truck to the last shelf."
+        },
+        {
+          "title": "Open when you need us",
+          "text": "Trucks, stations and front desks work through the night, because our customers do."
+        },
+        {
+          "title": "Local decisions",
+          "text": "The people who run a site decide how it runs, with the group behind them."
+        }
+      ],
+      "stepsTitle": "How we work",
+      "steps": [
+        {
+          "title": "Listen",
+          "text": "We learn what the customer, the guest or the driver needs."
+        },
+        {
+          "title": "Plan",
+          "text": "One team plans supply, storage and route together."
+        },
+        {
+          "title": "Deliver",
+          "text": "Our own people and vehicles do the work."
+        },
+        {
+          "title": "Improve",
+          "text": "We measure what happened and fix what was slow."
+        }
+      ]
     },
     "news": {
-      "headlineLine1": "Announcements will",
-      "headlineLine2": "appear here.",
-      "body": "This space is reserved for Alder news and press notes. Nothing is published yet."
+      "headlineLine1": "News from",
+      "headlineLine2": "the group.",
+      "body": "Openings, projects and improvements across our three sectors."
+    },
+    "careers": {
+      "headlineLine1": "Work that people",
+      "headlineLine2": "notice every day.",
+      "body": "We are looking for people who like getting things right, in kitchens, cold stores, stations and offices.",
+      "listTitle": "Open roles"
     },
     "contact": {
       "headlineLine1": "Let’s build",
       "headlineLine2": "what’s next.",
-      "body": "Alder Urban Development — food supply chain, hospitality and fuel stations.",
-      "note": "Direct contact channels will be published on this page."
-    },
-    "sections": {
-      "intro": "Corporate Introduction",
-      "foodSupplyChain": "Food Supply Chain",
-      "hospitality": "Hospitality",
-      "fuelStations": "Fuel Stations",
-      "highlights": "Corporate Highlights",
-      "news": "News and Announcements",
-      "contact": "Contact"
-    },
-    "placeholder": "Part of the homepage architecture. Content, media and motion for this section arrive in the next milestone."
-  },
-  "Demo": {
-    "label": "Concept Preview — Illustrative Demo Content",
-    "bookingNote": "Preview only — not connected to a booking system.",
-    "galleryPrevious": "Previous image",
-    "galleryNext": "Next image",
-    "galleryStatus": "Image {current} of {total}",
-    "galleryDrag": "Drag"
+      "body": "Suppliers, partners, guests and drivers: tell us what you need and we will bring you to the right team.",
+      "address": "Head office",
+      "phone": "Phone",
+      "email": "Email",
+      "hours": "Office hours",
+      "write": "Write to us",
+      "map": "Open in maps"
+    }
   },
   "Footer": {
     "rights": "© {year} Alder Urban Development. All rights reserved.",
-    "sectors": "Food Supply Chain · Hospitality · Fuel Stations"
+    "tagline": "Food, hospitality and fuel, in one group.",
+    "company": "Company",
+    "sectors": "Sectors",
+    "contact": "Contact",
+    "language": "Language",
+    "privacy": "Privacy",
+    "terms": "Terms of use",
+    "legal": "Legal"
   },
   "NotFound": {
     "code": "404",
@@ -174,7 +211,7 @@
     "homeLink": "Back to home"
   },
   "Journey": {
-    "title": "The journey of one crate",
+    "title": "From harvest to hotel",
     "shots": [
       {
         "name": "Harvest",
@@ -182,30 +219,30 @@
           "Every journey starts",
           "on the tree."
         ],
-        "text": "Scroll to follow one crate."
+        "text": "Scroll to follow the journey."
       },
       {
-        "name": "Cold store",
+        "name": "Warehouse",
         "lines": [
-          "Kept cool,",
-          "kept fresh."
+          "Checked in,",
+          "kept in order."
         ],
-        "text": "From the grove, straight into the cold."
+        "text": "Every pallet has its place before it travels."
       },
       {
         "name": "Loading",
         "lines": [
-          "Loaded in order,",
-          "crate by crate."
+          "Loaded with care,",
+          "pallet by pallet."
         ],
-        "text": "The doors close and the lights come on."
+        "text": "The trailer fills, and the road is next."
       },
       {
-        "name": "Night road",
+        "name": "Open road",
         "lines": [
           "Then, the road."
         ],
-        "text": "Through the night, towards the city."
+        "text": "Across open country, towards the city."
       },
       {
         "name": "Fuel station",
@@ -225,5 +262,496 @@
       }
     ],
     "skip": "Skip the film"
+  },
+  "Demo": {
+    "note": "Preview: this site shows sample content."
+  },
+  "Gallery": {
+    "play": "Play the clips",
+    "pause": "Pause the clips",
+    "previous": "Previous image",
+    "next": "Next image",
+    "status": "Image {current} of {total}",
+    "drag": "Drag"
+  },
+  "Actions": {
+    "exploreSectors": "Explore our sectors",
+    "contactUs": "Contact us",
+    "moreFood": "More about our food supply",
+    "moreHospitality": "More about our hotels",
+    "moreFuel": "More about our stations",
+    "moreAbout": "More about Alder",
+    "allNews": "All news",
+    "allRoles": "All open roles"
+  },
+  "SectorPages": {
+    "common": {
+      "breadcrumb": "Breadcrumb",
+      "explore": "See what we do",
+      "contact": "Talk to the team",
+      "promises": "What you can count on",
+      "questionsLine1": "Good questions,",
+      "questionsLine2": "short answers.",
+      "questionsBody": "Something else on your mind? Tell us what you need and we will bring you to the right person.",
+      "next": "Next sector"
+    },
+    "food": {
+      "description": "How Alder buys, stores and delivers fresh, chilled, frozen and dry food in Saudi Arabia.",
+      "statement": "Fresh, chilled, frozen and dry food, bought well, stored properly and delivered on time.",
+      "promises": [
+        {
+          "title": "One team, one order",
+          "text": "The people who buy your food also plan its storage and its route."
+        },
+        {
+          "title": "The right temperature",
+          "text": "Every handover is checked, so chilled stays chilled and frozen stays frozen."
+        },
+        {
+          "title": "Less waste",
+          "text": "We order against what is needed, and the oldest stock always leaves first."
+        }
+      ],
+      "servicesLine1": "What we supply,",
+      "servicesLine2": "and how it travels.",
+      "details": {
+        "freshProduceLabel": [
+          "Fruit, vegetables and herbs",
+          "Sorted and graded by hand",
+          "By the crate or by the pallet"
+        ],
+        "chilledFrozenLabel": [
+          "Dairy, meat, poultry and frozen food",
+          "Chilled and frozen stock kept apart",
+          "Temperature recorded on the way in and out"
+        ],
+        "dryGoodsLabel": [
+          "Rice, flour, oil and canned food",
+          "Oldest stock leaves first",
+          "Full pallets or mixed orders"
+        ],
+        "distributionLabel": [
+          "Night deliveries, when roads are clear",
+          "Stops grouped by district",
+          "A delivery window agreed in advance"
+        ]
+      },
+      "processLine1": "How an order",
+      "processLine2": "reaches you.",
+      "process": [
+        {
+          "title": "Source",
+          "text": "We agree quantities with growers and suppliers before the season starts."
+        },
+        {
+          "title": "Check",
+          "text": "Everything is weighed, inspected and labelled when it arrives."
+        },
+        {
+          "title": "Store",
+          "text": "Each product goes to the room that suits it."
+        },
+        {
+          "title": "Load",
+          "text": "Orders are packed in the evening and leave in the order they will be delivered."
+        },
+        {
+          "title": "Deliver",
+          "text": "The driver hands over the goods, and the temperature is checked once more."
+        }
+      ],
+      "galleryTitle": "A day in the supply chain",
+      "gallery": [
+        {
+          "title": "Sorted",
+          "alt": "Workers sorting tomatoes in a packing hall"
+        },
+        {
+          "title": "Weighed",
+          "alt": "Green bananas in a crate on a scale"
+        },
+        {
+          "title": "Delivered",
+          "alt": "A road at dusk, seen from above"
+        }
+      ],
+      "questions": [
+        {
+          "question": "Who do you supply?",
+          "answer": "Shops, restaurants, hotels and caterers. If you buy food for others, we can probably help."
+        },
+        {
+          "question": "Can I order different products together?",
+          "answer": "Yes. Fresh, chilled, frozen and dry goods can travel in one delivery, each at its own temperature."
+        },
+        {
+          "question": "Is there a smallest order?",
+          "answer": "It depends on the product and the distance. Tell us what you need and we will suggest the simplest way."
+        },
+        {
+          "question": "When do you deliver?",
+          "answer": "Mostly at night and early in the morning, so your shelves are full when you open."
+        }
+      ]
+    },
+    "hospitality": {
+      "description": "Alder hotels in Saudi Arabia: quiet rooms, good food and a warm welcome.",
+      "statement": "Hotels for people who have travelled far enough today: quiet rooms, good food and a warm welcome.",
+      "promises": [
+        {
+          "title": "A quiet night",
+          "text": "Thick curtains, good beds and corridors that stay calm after ten."
+        },
+        {
+          "title": "Food with a short journey",
+          "text": "Our kitchens order from our own supply chain, so breakfast is fresh."
+        },
+        {
+          "title": "Someone at the desk",
+          "text": "The front desk is open all night, however late you arrive."
+        }
+      ],
+      "servicesLine1": "A room for",
+      "servicesLine2": "every kind of stay.",
+      "details": {
+        "deluxeKingName": [
+          "King bed",
+          "Desk with good light",
+          "For one or two guests"
+        ],
+        "doubleDeluxeName": [
+          "Double bed and lounge chairs",
+          "Room for a child’s bed",
+          "For couples and small families"
+        ],
+        "executiveSuiteName": [
+          "Bedroom and separate living room",
+          "Table for four",
+          "For longer stays and small meetings"
+        ]
+      },
+      "processLine1": "From the road",
+      "processLine2": "to your room.",
+      "process": [
+        {
+          "title": "Before you travel",
+          "text": "Tell us when you expect to arrive and what you need."
+        },
+        {
+          "title": "Arrive",
+          "text": "We take the bags. Check-in is short, at any hour."
+        },
+        {
+          "title": "Stay",
+          "text": "Breakfast, room service and the fitness room are there when you want them."
+        },
+        {
+          "title": "Leave",
+          "text": "Check out quickly, and ask us about the road ahead."
+        }
+      ],
+      "galleryTitle": "A hotel stay in pictures",
+      "gallery": [
+        {
+          "title": "Lounge",
+          "alt": "Seats and bookshelves in a bright hotel lounge"
+        },
+        {
+          "title": "Quiet",
+          "alt": "A long hotel corridor with white walls"
+        },
+        {
+          "title": "Lobby",
+          "alt": "A chandelier and flowers in a hotel lobby"
+        }
+      ],
+      "questions": [
+        {
+          "question": "How do I book a room?",
+          "answer": "Write to us or call. Online booking is not available on this site yet."
+        },
+        {
+          "question": "Can I arrive late at night?",
+          "answer": "Yes. The front desk is open all night. Tell us roughly when to expect you."
+        },
+        {
+          "question": "Do you host meetings?",
+          "answer": "Small ones, yes. The executive suite has a table for four, and we can arrange coffee and lunch."
+        },
+        {
+          "question": "Can you host a company or a group?",
+          "answer": "Yes. Tell us how many people and which dates, and we will answer with one offer for everyone."
+        }
+      ]
+    },
+    "fuel": {
+      "description": "Alder fuel stations in Saudi Arabia: fuel, fresh coffee and air for the tyres, in a place that is easy to enter and leave.",
+      "statement": "Fuel, fresh coffee and air for the tyres, in a place that is easy to enter and easy to leave.",
+      "promises": [
+        {
+          "title": "In and out",
+          "text": "Wide lanes and clear signs keep the queue moving."
+        },
+        {
+          "title": "Bright all night",
+          "text": "Even light across the forecourt, the shop and the parking."
+        },
+        {
+          "title": "Clean every time",
+          "text": "Pumps, floors and washrooms are checked through the day."
+        }
+      ],
+      "servicesLine1": "Everything a stop",
+      "servicesLine2": "should have.",
+      "details": {
+        "fuelServicesLabel": [
+          "Petrol and diesel",
+          "Lanes that fit a truck",
+          "Staff to help at the pump"
+        ],
+        "convenienceRetailLabel": [
+          "Coffee and fresh sandwiches",
+          "Water, snacks and travel essentials",
+          "Food from our own supply chain"
+        ],
+        "vehicleServicesLabel": [
+          "Tyre pressure and water",
+          "Oil and wiper blades",
+          "Help with small problems"
+        ]
+      },
+      "processLine1": "One stop,",
+      "processLine2": "step by step.",
+      "process": [
+        {
+          "title": "Turn in",
+          "text": "One clear entrance, with signs you can read from the road."
+        },
+        {
+          "title": "Fill up",
+          "text": "Choose a lane. There is room on both sides of the pump."
+        },
+        {
+          "title": "Step inside",
+          "text": "Coffee, food and a clean washroom are a few steps away."
+        },
+        {
+          "title": "Drive on",
+          "text": "A separate exit puts you back on the road."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Are the stations open at night?",
+          "answer": "Yes. Our stations work through the night, and so do their shops."
+        },
+        {
+          "question": "Can trucks use them?",
+          "answer": "Yes. The lanes are wide enough for trucks, with space to turn."
+        },
+        {
+          "question": "Do you offer company accounts?",
+          "answer": "Tell us about your fleet and we will explain what is possible."
+        },
+        {
+          "question": "Where is the nearest station?",
+          "answer": "A station map is not on this site yet. Write to us and we will help you find one."
+        }
+      ]
+    }
+  },
+  "Pages": {
+    "about": {
+      "title": "About",
+      "description": "Who Alder is: one group for food, hospitality and fuel, and how its three businesses fit together.",
+      "statement": "One group for food, hospitality and fuel, built on a simple idea: everyday things should work.",
+      "storyLine1": "It started with",
+      "storyLine2": "a practical question.",
+      "story": [
+        "Why should one crate of fruit pass through five companies before it reaches a table?",
+        "Answering that took us from one step to the next. Good food needed reliable trucks. Trucks needed good places to stop. And people on the road needed somewhere to sleep. Today the three businesses share one plan, one standard and one team behind the scenes."
+      ],
+      "visionTitle": "Our vision",
+      "vision": "To be the group that people across the Kingdom rely on every day, often without noticing.",
+      "missionTitle": "Our mission",
+      "mission": "To move, store and serve with care, so that food is fresh, rooms are ready and nobody waits longer than they should.",
+      "valuesLine1": "What we hold",
+      "valuesLine2": "ourselves to.",
+      "values": [
+        {
+          "title": "Care",
+          "text": "We treat food, rooms and vehicles as if we were the ones using them. Often, we are."
+        },
+        {
+          "title": "Straight talk",
+          "text": "If something will be late, we say so early and explain what happens next."
+        },
+        {
+          "title": "On time",
+          "text": "A promise has an hour as well as a day. We plan backwards from it."
+        },
+        {
+          "title": "Always better",
+          "text": "Every week each site fixes one thing that slowed it down."
+        }
+      ],
+      "groupLine1": "One group,",
+      "groupLine2": "three businesses.",
+      "groupBody": "Each business has its own team and its own experts. What they all need is run once, for everyone.",
+      "groupName": "Alder group",
+      "sharedTitle": "Shared by all three",
+      "shared": [
+        "Buying",
+        "Fleet and routes",
+        "People",
+        "Finance",
+        "Technology"
+      ],
+      "leadersLine1": "Who leads",
+      "leadersLine2": "the work.",
+      "leadersBody": "Seven roles make up the group’s leadership team.",
+      "leaders": [
+        {
+          "title": "Group Chief Executive",
+          "text": "Sets the direction and answers for the whole group."
+        },
+        {
+          "title": "Director, Food Supply Chain",
+          "text": "Buying, cold stores, warehouses and deliveries."
+        },
+        {
+          "title": "Director, Hospitality",
+          "text": "Hotels, kitchens and the guest experience."
+        },
+        {
+          "title": "Director, Fuel Stations",
+          "text": "Stations, shops and safety on site."
+        },
+        {
+          "title": "Chief Financial Officer",
+          "text": "Budgets, investment and reporting."
+        },
+        {
+          "title": "Director, People",
+          "text": "Hiring, training and working conditions."
+        },
+        {
+          "title": "Director, Technology",
+          "text": "The systems that plan, track and measure the work."
+        }
+      ],
+      "nextLabel": "Work with us"
+    },
+    "news": {
+      "title": "News",
+      "description": "News from Alder: openings, projects and improvements in food supply, hospitality and fuel stations.",
+      "statement": "Openings, projects and improvements across our three sectors.",
+      "latest": "Latest news",
+      "more": "More news",
+      "empty": "There is no news to show yet. Please come back soon."
+    },
+    "careers": {
+      "title": "Careers",
+      "description": "Careers at Alder: work in food supply, hospitality, fuel stations and group services.",
+      "statement": "Work that people notice every day, in kitchens, cold stores, stations and offices.",
+      "whyLine1": "What you can",
+      "whyLine2": "expect from us.",
+      "why": [
+        {
+          "title": "A clear start",
+          "text": "Your first weeks are planned before you arrive, with one person to ask."
+        },
+        {
+          "title": "Room to move",
+          "text": "Food, hotels and fuel share one group, so a next step can be in another sector."
+        },
+        {
+          "title": "Fair shifts",
+          "text": "Rosters are shared early, and night work is planned with rest in mind."
+        }
+      ],
+      "rolesLine1": "Open",
+      "rolesLine2": "roles.",
+      "rolesBody": "Choose a role to see what the work is and what you need.",
+      "empty": "There are no open roles right now. You can still write to us and tell us what you do.",
+      "stepsLine1": "How to",
+      "stepsLine2": "apply.",
+      "steps": [
+        {
+          "title": "Write to us",
+          "text": "Send your CV by email and name the role."
+        },
+        {
+          "title": "First call",
+          "text": "A short talk about your experience and what you are looking for."
+        },
+        {
+          "title": "Meet the team",
+          "text": "Visit the site and meet the people you would work with."
+        },
+        {
+          "title": "Decision",
+          "text": "You hear from us either way."
+        }
+      ],
+      "about": "About the role",
+      "requirements": "What you need",
+      "apply": "Apply by email",
+      "applySubject": "Application",
+      "department": "Department",
+      "location": "Location",
+      "other": "Other open roles",
+      "nextLabel": "Before you apply"
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "How to get in touch with Alder about food supply, hospitality, fuel stations or work.",
+      "statement": "Tell us what you need and we will bring you to the right team.",
+      "detailsLine1": "Reach us",
+      "detailsLine2": "directly.",
+      "mapTitle": "Riyadh",
+      "mapNote": "Illustration only, not a real map.",
+      "mapAlt": "Illustration of streets with a gold marker",
+      "topicsLine1": "What is it",
+      "topicsLine2": "about?",
+      "topicsBody": "Choose a subject. Your email program opens with it filled in.",
+      "topics": [
+        {
+          "title": "Food supply",
+          "text": "Orders, deliveries and products"
+        },
+        {
+          "title": "Hotel stays",
+          "text": "Rooms, groups and meetings"
+        },
+        {
+          "title": "Fuel and fleets",
+          "text": "Stations and company accounts"
+        },
+        {
+          "title": "Suppliers",
+          "text": "Offer us your products or services"
+        },
+        {
+          "title": "Press",
+          "text": "Questions from journalists"
+        },
+        {
+          "title": "Something else",
+          "text": "Anything that does not fit above"
+        }
+      ],
+      "nextLabel": "Get to know us"
+    },
+    "legal": {
+      "privacyTitle": "Privacy",
+      "termsTitle": "Terms of use",
+      "privacyDescription": "How Alder handles personal information on this website.",
+      "termsDescription": "The terms for using the Alder website.",
+      "draft": "Draft. This is sample text, not legal advice, and it will be replaced by approved text before launch.",
+      "updated": "Last updated: {date}",
+      "empty": "This text has not been published yet. Please write to us if you have a question.",
+      "write": "Contact us"
+    }
   }
 }

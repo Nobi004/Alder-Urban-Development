@@ -71,8 +71,6 @@ function MenuPanel({ open, onClose, reducedMotion, onClosed }: MenuPanelProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
-  /** Id of the section whose link closed the menu. */
-  const destinationRef = useRef("");
   const t = useTranslations("A11y");
 
   useScopedGsap(
@@ -159,11 +157,7 @@ function MenuPanel({ open, onClose, reducedMotion, onClosed }: MenuPanelProps) {
 
     return () => {
       document.body.style.overflow = "";
-      // After a section link the next Tab continues from that section, as with a
-      // normal page link. Otherwise focus returns to the menu button.
-      const section = document.getElementById(destinationRef.current);
-      section?.setAttribute("tabindex", "-1");
-      (section ?? previouslyFocused)?.focus({ preventScroll: true });
+      previouslyFocused?.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -215,7 +209,7 @@ function MenuPanel({ open, onClose, reducedMotion, onClosed }: MenuPanelProps) {
       )}
     >
       <div className="flex shrink-0 items-center justify-between px-6 py-5">
-        <span className="text-[0.7rem] tracking-label opacity-60">{t("mainNavigation")}</span>
+        <span className="text-label text-paper/75">{t("mainNavigation")}</span>
         <button
           ref={closeButtonRef}
           type="button"
@@ -229,23 +223,19 @@ function MenuPanel({ open, onClose, reducedMotion, onClosed }: MenuPanelProps) {
 
       <nav
         aria-label={t("mainNavigation")}
-        onClickCapture={(event) => {
-          const link = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
-          destinationRef.current = link?.hash.slice(1) ?? "";
-        }}
         className="flex min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-4"
       >
         {/* `my-auto`, not `items-center`: centring would cut off the first
             links when the list is taller than a short landscape screen. */}
         <DesktopNav
           className="my-auto w-full flex-col items-start gap-1"
-          itemClassName="font-display text-[length:clamp(2.2rem,9vw,4rem)] leading-[1.15] font-light tracking-[var(--tracking-display)] whitespace-normal normal-case after:bottom-0 rtl:leading-[1.4]"
+          itemClassName="font-display text-[length:clamp(2.2rem,9vw,4rem)] leading-[1.15] font-light tracking-[var(--tracking-display)] whitespace-normal after:bottom-0 rtl:leading-[1.4]"
           onNavigate={onClose}
         />
       </nav>
 
       <div ref={footerRef} className="shrink-0 border-t border-paper/15 px-6 py-5">
-        <LocaleSwitcher label={t("localeSwitcherLabel")} />
+        <LocaleSwitcher label={t("localeSwitcherLabel")} onNavigate={onClose} />
       </div>
 
       {/* The curtain's lower edge. Part of the panel, so it travels with it. */}

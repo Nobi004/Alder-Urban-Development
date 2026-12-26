@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
+import { readError } from "@/lib/admin/errors";
 import type { SettingsUpdateResponse, SiteSetting } from "@/lib/admin/types";
 
 type Status =
@@ -40,14 +41,7 @@ export function SettingsForm({
         body: JSON.stringify(form),
       });
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          detail?: unknown;
-        } | null;
-        setStatus({
-          kind: "error",
-          message:
-            typeof data?.detail === "string" ? data.detail : "Save failed",
-        });
+        setStatus({ kind: "error", message: await readError(res, "Save failed") });
         return;
       }
       const data = (await res.json()) as SettingsUpdateResponse;

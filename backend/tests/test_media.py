@@ -43,7 +43,12 @@ def test_upload_creates_media_row(client):
 def test_list_media_filters(client):
     login(client, "super@alder.dev")
     _upload(client, filename="a.png")
-    _upload(client, filename="b.webp", content_type="image/webp")
+    _upload(
+        client,
+        filename="b.webp",
+        content=b"RIFF\x10\x00\x00\x00WEBPVP8 ",
+        content_type="image/webp",
+    )
 
     rows = client.get(MEDIA).json()
     assert len(rows) == 2

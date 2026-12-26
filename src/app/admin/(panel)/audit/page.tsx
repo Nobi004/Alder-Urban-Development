@@ -76,8 +76,11 @@ export default async function AuditLogPage({
   const hasFilters = Boolean(params.action || params.actor || params.entity);
 
   function pageHref(page: number): string {
-    const next = new URLSearchParams(query);
-    next.set("offset", String((page - 1) * LIMIT));
+    // The page's own names, not the API's: `entity` here is `entity_type` there.
+    const next = new URLSearchParams();
+    if (params.action) next.set("action", params.action);
+    if (params.actor) next.set("actor", params.actor);
+    if (params.entity) next.set("entity", params.entity);
     next.set("page", String(page));
     return `/admin/audit?${next.toString()}`;
   }

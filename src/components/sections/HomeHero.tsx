@@ -13,28 +13,25 @@ import { HeroScene } from "./HeroScene";
  * the RSC payload carries five short strings rather than the whole `Home`
  * namespace.
  *
- * Falls back to translation messages when no published hero block exists.
+ * A field that is not published, or published empty, uses the messages.
  */
 export async function HomeHero({ hero }: { hero: HeroContent | null }) {
-  const t = await getTranslations("Home");
-
-  const eyebrow = hero?.eyebrow ?? t("hero.eyebrow");
-  const headlineLines = hero?.headlineLines ?? [
-    t("hero.headlineLine1"),
-    t("hero.headlineLine2"),
-    t("hero.headlineLine3"),
-  ];
-  const statement = hero?.statement ?? t("hero.statement");
-  const subtitle = hero?.subtitle ?? t("hero.subtitle");
-  const scrollLabel = hero?.scrollLabel ?? t("hero.scroll");
+  const [t, actions] = await Promise.all([getTranslations("Home"), getTranslations("Actions")]);
+  const headline = hero?.headlineLines.filter(Boolean) ?? [];
 
   return (
     <HeroScene
-      eyebrow={eyebrow}
-      headlineLines={headlineLines}
-      statement={statement}
-      subtitle={subtitle}
-      scrollLabel={scrollLabel}
+      eyebrow={hero?.eyebrow || t("hero.eyebrow")}
+      headlineLines={
+        headline.length > 0
+          ? headline
+          : [t("hero.headlineLine1"), t("hero.headlineLine2"), t("hero.headlineLine3")]
+      }
+      statement={hero?.statement || t("hero.statement")}
+      subtitle={hero?.subtitle || t("hero.subtitle")}
+      scrollLabel={hero?.scrollLabel || t("hero.scroll")}
+      sectorsLabel={actions("exploreSectors")}
+      contactLabel={actions("contactUs")}
       media={<HeroMedia />}
     />
   );

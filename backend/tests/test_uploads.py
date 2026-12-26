@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from app.core.config import get_settings
 from tests.conftest import audit_entries, login
 
@@ -83,3 +85,56 @@ def test_rbac(client):
     client.post("/api/v1/auth/logout")
     login(client, "editor@alder.dev")  # media edit granted
     assert _upload(client).status_code == 201
+
+
+@pytest.mark.parametrize(
+    "filename, content, declared, stored_ext, stored_type",
+    [
+        ("a.jpeg", b"\xff\xd8\xff\xe0 x", "image/jpeg", ".jpg", "image/jpeg"),
+        ("a.JPG", b"\xff\xd8\xff\xe0 x", "image/jpg", ".jpg", "image/jpeg"),
+        ("a.png", PNG, "application/octet-stream", ".png", "image/png"),
+        ("a.gif", b"GIF89a x", "image/gif", ".gif", "image/gif"),
+        ("a.webp", b"RIFF\x10\x00\x00\x00WEBPVP8 ", "image/webp", ".webp", "image/webp"),
+        ("a.ico", b"\x00\x00\x01\x00\x01\x00 x", "image/vnd.microsoft.icon", ".ico", "image/x-icon"),
+        ("a.avif", b"\x00\x00\x00\x18ftypavif\x00\x00\x00\x00mif1miaf", "image/avif", ".avif", "image/avif"),
+        ("a.avif", b"\x00\x00\x00\x18ftypmif1\x00\x00\x00\x00avifmiaf", "image/avif", ".avif", "image/avif"),
+    ],
+)
+def test_real_images_are_stored_by_their_verified_type(
+    client, filename, content, declared, stored_ext, stored_type
+):
+    login(client, "super@alder.dev")
+    resp = _upload(client, filename=filename, content=content, content_type=declared)
+    assert resp.status_code == 201, resp.text
+    assert resp.json()["url"].endswith(stored_ext)
+    assert resp.json()["content_type"] == stored_type
+
+
+SVG = b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'
+HTML = b"<!doctype html><script>alert(1)</script>"
+
+
+@pytest.mark.parametrize(
+    "filename, content, declared",
+    [
+        ("logo.svg", SVG, "image/svg+xml"),
+        ("logo.png", SVG, "image/png"),
+        ("page.png", HTML, "image/png"),
+        ("photo.jpg", PNG, "image/jpeg"),  # a real image, but not the named type
+        ("photo.png", PNG, "image/jpeg"),
+        ("photo.png", PNG, "text/html"),
+        ("clip.avif", b"\x00\x00\x00\x18ftypisom\x00\x00\x00\x00mp41isom", "image/avif"),
+        ("sound.webp", b"RIFF\x10\x00\x00\x00WAVEfmt ", "image/webp"),
+    ],
+)
+def test_other_content_is_refused_on_upload_and_replace(client, filename, content, declared):
+    login(client, "super@alder.dev")
+    _upload(client)
+    row = client.get("/api/v1/media").json()[0]
+    before = set(get_settings().media_path.glob("*"))
+
+    file = {"file": (filename, content, declared)}
+    assert client.post(UPLOADS, files=file).status_code == 400
+    assert client.put(f"/api/v1/media/{row['id']}/replace", files=file).status_code == 400
+    assert client.get("/api/v1/media").json() == [row]
+    assert set(get_settings().media_path.glob("*")) == before

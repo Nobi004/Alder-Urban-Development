@@ -26,22 +26,19 @@ export const siteConfig = {
   defaultOrigin: "http://localhost:3000",
 } as const;
 
-/** Every section slot that exists on the homepage. */
-export type SectionId =
-  | "hero"
-  | "intro"
-  | "food-supply-chain"
-  | "hospitality"
-  | "fuel-stations"
-  | "highlights"
-  | "news"
-  | "contact";
+/** The three business areas. */
+export type SectorId = "food-supply-chain" | "hospitality" | "fuel-stations";
+
+/** The pages in the navigation. */
+export type SectionId = SectorId | "about" | "news" | "careers" | "contact";
+
+/** The page of a sector. Its homepage section keeps the id as an anchor. */
+export const sectorPath = (id: SectorId) => `/sectors/${id}` as const;
 
 export interface NavItem {
-  /** Section this item points at. */
+  /** The page this item stands for. */
   section: SectionId;
-  /** In-page anchor (without the leading `#`). */
-  hash: string;
+  href: string;
   /** Key inside the `Nav` message namespace. */
   labelKey:
     | "about"
@@ -49,17 +46,19 @@ export interface NavItem {
     | "hospitality"
     | "fuelStations"
     | "news"
+    | "careers"
     | "contact";
 }
 
-/** Primary navigation — anchors into the homepage for the foundation build. */
+/** Primary navigation. */
 export const primaryNav: readonly NavItem[] = [
-  { section: "intro", hash: "intro", labelKey: "about" },
-  { section: "food-supply-chain", hash: "food-supply-chain", labelKey: "foodSupplyChain" },
-  { section: "hospitality", hash: "hospitality", labelKey: "hospitality" },
-  { section: "fuel-stations", hash: "fuel-stations", labelKey: "fuelStations" },
-  { section: "news", hash: "news", labelKey: "news" },
-  { section: "contact", hash: "contact", labelKey: "contact" },
+  { section: "about", href: "/about", labelKey: "about" },
+  { section: "food-supply-chain", href: sectorPath("food-supply-chain"), labelKey: "foodSupplyChain" },
+  { section: "hospitality", href: sectorPath("hospitality"), labelKey: "hospitality" },
+  { section: "fuel-stations", href: sectorPath("fuel-stations"), labelKey: "fuelStations" },
+  { section: "news", href: "/news", labelKey: "news" },
+  { section: "careers", href: "/careers", labelKey: "careers" },
+  { section: "contact", href: "/contact", labelKey: "contact" },
 ];
 
 /**
@@ -68,108 +67,100 @@ export const primaryNav: readonly NavItem[] = [
  * Derived from `primaryNav` so the corporate introduction index can never
  * drift out of sync with the navigation.
  */
-export const sectorNav: readonly NavItem[] = primaryNav.filter((item) =>
-  ["food-supply-chain", "hospitality", "fuel-stations"].includes(item.section),
+export const sectorNav = primaryNav.filter(
+  (item): item is NavItem & { section: SectorId } =>
+    ["food-supply-chain", "hospitality", "fuel-stations"].includes(item.section),
 );
 
-/**
- * Replaceable hero media slot.
- *
- * `null` makes `HeroMedia` render the designed fallback: an abstract
- * architectural atmosphere, deliberately non-photographic so it can never be
- * mistaken for Alder-owned imagery.
- *
- * Video variants (`srcWebm`, `srcMobile`) are optional — the player picks
- * the best supported source at runtime, exactly like `SceneMedia`.
- * Provenance for every file referenced here lives in
- * `public/media/ASSET-LICENSES.md`.
- */
-export type HeroMediaSlot =
-  | { kind: "image"; src: string; alt: string; width: number; height: number }
-  | {
-      kind: "video";
-      src: string;
-      poster: string;
-      srcWebm?: string;
-      srcMobile?: string;
-    };
+/** Everything else, for the footer. */
+export const companyNav = primaryNav.filter(
+  (item) => !sectorNav.some(({ section }) => section === item.section),
+);
 
-export const heroMedia: HeroMediaSlot = {
-  kind: "video",
-  src: "/media/hero.mp4",
-  srcWebm: "/media/hero.webm",
-  srcMobile: "/media/hero-720.mp4",
-  poster: "/media/hero-poster.jpg",
-};
+/** Legal texts, for the footer. */
+export const legalNav = [
+  { href: "/privacy", labelKey: "privacy" },
+  { href: "/terms", labelKey: "terms" },
+] as const;
 
-/** One sector scene's sticky media layer (see `SceneMedia`). */
-export interface SceneMediaSlot {
-  /** 1080p H.264 master. */
+/** One loop of the hero's footage, with its still. */
+export interface HeroFootage {
+  /** 1080p H.264. */
   src: string;
-  /** VP9 twin, when the encode exists. */
+  /** VP9 twin, smaller. */
   srcWebm?: string;
-  /** 720p H.264 for small screens. */
-  srcMobile?: string;
   poster: string;
-  /** Scene grade — an rgba() wash layered over the footage. */
-  tint?: string;
 }
 
 /**
- * Licensed footage behind the three sector scenes. Local files only (no
- * hotlinks); every source is recorded in `public/media/ASSET-LICENSES.md`.
+ * The hero: a truck driving into the sunset, filmed (`scripts/build-footage.mjs`).
+ * The road stays clear of the headline, so each reading direction has its own
+ * framing, and phones a tall one.
  */
-export const sceneMedia: Record<
-  "food" | "hospitality" | "fuel",
-  SceneMediaSlot
-> = {
-  food: {
-    src: "/media/scene-food.mp4",
-    srcWebm: "/media/scene-food.webm",
-    srcMobile: "/media/scene-food-720.mp4",
-    poster: "/media/scene-food-poster.jpg",
-    tint: "rgba(20, 12, 4, 0.58)",
+export const heroMedia: Record<"ltr" | "rtl" | "phone", HeroFootage> = {
+  ltr: {
+    src: "/media/footage/hero-ltr.mp4",
+    srcWebm: "/media/footage/hero-ltr.webm",
+    poster: "/media/footage/hero-ltr.jpg",
+  },
+  rtl: {
+    src: "/media/footage/hero-rtl.mp4",
+    srcWebm: "/media/footage/hero-rtl.webm",
+    poster: "/media/footage/hero-rtl.jpg",
+  },
+  phone: {
+    src: "/media/footage/hero-phone.mp4",
+    poster: "/media/footage/hero-phone.jpg",
+  },
+};
+
+/** One short shot per sector, and the still of its last frame. */
+export const sectorShots: Record<SectorId, { picture: string; clip: string }> = {
+  "food-supply-chain": {
+    picture: "/media/footage/card-food.jpg",
+    clip: "/media/footage/card-food.mp4",
   },
   hospitality: {
-    src: "/media/scene-hospitality.mp4",
-    srcWebm: "/media/scene-hospitality.webm",
-    srcMobile: "/media/scene-hospitality-720.mp4",
-    poster: "/media/scene-hospitality-poster.jpg",
-    tint: "rgba(16, 12, 7, 0.38)",
+    picture: "/media/footage/card-hotel.jpg",
+    clip: "/media/footage/card-hotel.mp4",
   },
-  fuel: {
-    src: "/media/scene-fuel.mp4",
-    srcWebm: "/media/scene-fuel.webm",
-    srcMobile: "/media/scene-fuel-720.mp4",
-    poster: "/media/scene-fuel-poster.jpg",
-    tint: "rgba(10, 11, 14, 0.42)",
+  "fuel-stations": {
+    picture: "/media/footage/card-fuel.jpg",
+    clip: "/media/footage/card-fuel.mp4",
   },
 };
 
-/**
- * Ordered homepage architecture. Each id maps to the component that renders
- * it in `src/app/[locale]/page.tsx` (hero, intro, the three sector scenes,
- * two editorial bands, the closing).
- */
-export interface HomeSection {
-  id: SectionId;
-  /** Key inside the `Home.sections` message namespace. */
-  titleKey:
-    | "intro"
-    | "foodSupplyChain"
-    | "hospitality"
-    | "fuelStations"
-    | "highlights"
-    | "news"
-    | "contact";
+/** The opening shot of a page, wide and tall. */
+export interface SectorOpening {
+  wide: { poster: string; clip: string };
+  phone: { poster: string; clip: string };
+  /** The others play once and hold their last frame. */
+  loop: boolean;
 }
 
-export const homeSections: readonly HomeSection[] = [
-  { id: "intro", titleKey: "intro" },
-  { id: "food-supply-chain", titleKey: "foodSupplyChain" },
-  { id: "hospitality", titleKey: "hospitality" },
-  { id: "fuel-stations", titleKey: "fuelStations" },
-  { id: "highlights", titleKey: "highlights" },
-  { id: "news", titleKey: "news" },
-  { id: "contact", titleKey: "contact" },
-];
+const opening = (name: string, loop: boolean): SectorOpening => ({
+  wide: { poster: `/media/footage/${name}.jpg`, clip: `/media/footage/${name}.mp4` },
+  phone: { poster: `/media/footage/${name}-phone.jpg`, clip: `/media/footage/${name}-phone.mp4` },
+  loop,
+});
+
+export const sectorOpenings: Record<SectorId, SectorOpening> = {
+  "food-supply-chain": opening("film-harvest", true),
+  hospitality: opening("film-hotel", true),
+  "fuel-stations": opening("station-wide", false),
+};
+
+/** The opening shots of the company pages. */
+export const pageOpenings = {
+  about: opening("film-road", true),
+  news: opening("film-loading", true),
+  careers: opening("film-storage", true),
+  contact: {
+    ...opening("hotel-arrive", false),
+    // The tall clip has no still of its own.
+    phone: {
+      poster: "/media/footage/hotel-arrive.jpg",
+      clip: "/media/footage/hotel-arrive-phone.mp4",
+    },
+  },
+} satisfies Record<string, SectorOpening>;

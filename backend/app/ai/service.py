@@ -216,12 +216,7 @@ Guidelines:
         ]
 
 
-# Singleton instance
-_ai_service: AIService | None = None
-
-
 def get_ai_service(db: Session | None = None) -> AIService:
-    global _ai_service
-    if _ai_service is None or (db is not None and _ai_service._db != db):
-        _ai_service = AIService(db)
-    return _ai_service
+    """One per request: it holds that request's session, and routes run in
+    several threads at once."""
+    return AIService(db)

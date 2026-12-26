@@ -39,6 +39,7 @@ export interface SectorSceneContent {
     /** Only the demo rooms carry a picture; published blocks have no field for it. */
     image?: string;
     imageAltKey?: string;
+    amenityIds?: readonly string[];
   }[];
   servicesTitle?: string;
   services?: { id: string; labelKey: string; blurbKey: string }[];

@@ -1,47 +1,35 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { HeroFootage } from "@/lib/config/site";
 import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 
 interface HeroVideoProps {
-  /** 1080p H.264 master. */
-  src: string;
-  poster: string;
-  /** VP9 twin, when the encode exists. */
-  srcWebm?: string;
-  /** 720p H.264 for small screens. */
-  srcMobile?: string;
+  wide: HeroFootage;
+  phone: HeroFootage;
+  phoneQuery: string;
 }
 
 /**
- * Looping hero background video.
+ * Looping hero footage. Decorative, so hidden from assistive technology.
  *
- * Deliberately conservative:
- *  - source selection mirrors `SceneMedia`: small screens get the 720p
- *    encode, VP9-capable players get the smaller WebM, everyone else the
- *    1080p H.264 master;
- *  - `preload="none"` + a poster means nothing downloads until the browser
- *    decides to play, so the first paint is the poster, not a black frame;
- *  - it is `aria-hidden` and removed from the tab order — decorative only;
- *  - playback is started from JS *only* when the user has not asked for
- *    reduced motion, rather than setting `autoPlay` and pausing afterwards
- *    (which would flash motion at exactly the users who opted out).
+ * Nothing downloads until JavaScript has picked a source and knows the visitor
+ * accepts motion. Until the first frame is ready the element is transparent and
+ * the still below it shows.
  */
-export function HeroVideo({ src, poster, srcWebm, srcMobile }: HeroVideoProps) {
+export function HeroVideo({ wide, phone, phoneQuery }: HeroVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video || prefersReducedMotion()) return;
 
-    const mobile = window.matchMedia("(max-width: 767px)").matches;
+    const footage = window.matchMedia(phoneQuery).matches ? phone : wide;
     const vp9 = video.canPlayType('video/webm; codecs="vp9"') !== "";
-    if (mobile && srcMobile) video.src = srcMobile;
-    else if (vp9 && srcWebm) video.src = srcWebm;
-    else video.src = src;
+    video.src = (vp9 && footage.srcWebm) || footage.src;
 
     // Autoplay is muted + playsInline, so it is allowed; a rejected promise
-    // just means the poster stays, which is the intended fallback.
+    // just means the still stays, which is the intended fallback.
     video.load();
     void video.play().catch(() => undefined);
 
@@ -67,13 +55,12 @@ export function HeroVideo({ src, poster, srcWebm, srcMobile }: HeroVideoProps) {
       // Next.js keeps the previous page mounted but hidden after navigation.
       video.pause();
     };
-  }, [src, srcWebm, srcMobile]);
+  }, [wide, phone, phoneQuery]);
 
   return (
     <video
       ref={videoRef}
-      className="absolute inset-0 size-full object-cover"
-      poster={poster}
+      className="absolute inset-0 size-full object-cover object-[72%_50%] max-md:h-[74%] max-md:object-center rtl:object-[28%_50%]"
       muted
       loop
       playsInline

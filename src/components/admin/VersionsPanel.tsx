@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 
+import { readError } from "@/lib/admin/errors";
 import type { ContentVersion } from "@/lib/admin/types";
 
 type Status =
@@ -22,21 +23,37 @@ export function VersionsPanel({
   canManage,
 }: VersionsProps) {
   const [versions, setVersions] = useState<ContentVersion[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
   const busy = status.kind === "saving";
 
   useEffect(() => {
+    let stale = false;
     (async () => {
+      let found: ContentVersion[] = [];
+      let error: string | null = null;
       try {
         const res = await fetch(`/api/v1/content/${blockId}/versions`);
-        if (!res.ok) return;
-        const body = (await res.json()) as { versions: ContentVersion[] };
-        setVersions(body.versions);
+        if (res.ok) {
+          found = ((await res.json()) as { versions: ContentVersion[] }).versions;
+        } else if (res.status === 403) {
+          error = "Version history is restricted to super admins.";
+        } else {
+          error = await readError(res, "Could not load the version history");
+        }
       } catch {
-        // Ignore — versions are optional
+        error = "Cannot reach the admin API — is the backend running?";
       }
+      if (stale) return;
+      setVersions(found);
+      setLoadError(error);
+      setLoading(false);
     })();
+    return () => {
+      stale = true;
+    };
   }, [blockId]);
 
   async function restoreVersion(versionNumber: number) {
@@ -54,14 +71,7 @@ export function VersionsPanel({
         { method: "POST" },
       );
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          detail?: unknown;
-        } | null;
-        setStatus({
-          kind: "error",
-          message:
-            typeof data?.detail === "string" ? data.detail : "Restore failed",
-        });
+        setStatus({ kind: "error", message: await readError(res, "Restore failed") });
         return;
       }
       setStatus({ kind: "saved", message: "Version restored" });
@@ -78,9 +88,15 @@ export function VersionsPanel({
     return (
       <div className="rounded-lg border border-ink-100 bg-white p-6 space-y-4">
         <h3 className="font-display text-lg text-ink-950">Versions</h3>
-        <p className="text-xs text-ink-500">
-          No versions yet. Edit this block to create version history.
-        </p>
+        {loadError ? (
+          <p role="alert" className="text-sm text-gold-600">{loadError}</p>
+        ) : (
+          <p className="text-xs text-ink-500">
+            {loading
+              ? "Loading versions…"
+              : "No versions yet. Edit this block to create version history."}
+          </p>
+        )}
       </div>
     );
   }

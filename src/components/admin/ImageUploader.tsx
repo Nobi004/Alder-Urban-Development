@@ -1,7 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { IMAGE_ACCEPT } from "@/lib/admin/constants";
+import { readError } from "@/lib/admin/errors";
 
 /**
  * Drag-and-drop (or click) image uploader. POSTs the file to
@@ -21,12 +24,21 @@ interface ImageUploaderProps {
 export function ImageUploader({
   value,
   onChange,
-  accept = "image/*",
+  accept = IMAGE_ACCEPT,
   disabled = false,
 }: ImageUploaderProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+
+  // An upload that ends after the form closed must not reach the next record.
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   async function upload(file: File) {
     setBusy(true);
@@ -41,17 +53,11 @@ export function ImageUploader({
         // Do NOT set content-type — the browser sets the multipart boundary.
       });
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          detail?: unknown;
-        } | null;
-        setError(
-          typeof data?.detail === "string"
-            ? data.detail
-            : `Upload failed (${res.status})`,
-        );
+        setError(await readError(res, `Upload failed (${res.status})`));
         return;
       }
       const body = (await res.json()) as { url: string };
+      if (!mounted.current) return;
       onChange(body.url);
       setPreview(body.url);
     } catch {
@@ -100,7 +106,7 @@ export function ImageUploader({
           {busy ? "Uploading…" : value ? "Replace image" : "Choose image"}
         </label>
         <p className="text-[11px] text-ink-400 mt-1">
-          PNG · JPG · WebP · GIF · SVG · ICO (max 10 MB)
+          PNG · JPG · WebP · GIF · AVIF · ICO (max 10 MB)
         </p>
       </div>
 

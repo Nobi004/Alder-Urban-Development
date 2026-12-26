@@ -48,21 +48,28 @@ def update_contact(
     db: Session = Depends(get_db),
     user: User = Depends(require_scope("contact", "edit")),
 ) -> ContactUpdateResponse:
-    row = _load(db)
-    if row is None:
-        row = Contact(
-            address_en=payload.address_en or "",
-            address_ar=payload.address_ar or "",
-        )
-        db.add(row)
-        db.flush()
-
+    """Partial update. The first call creates the row, also with `{}`: missing
+    addresses are stored as empty strings and the rest as null."""
     changes = payload.model_dump(exclude_unset=True)
-
-    if not changes:
-        return ContactUpdateResponse(contact=_out(row), updated_fields=[])
-
     ip, user_agent = get_client_context(request)
+
+    row = _load(db)
+    created = row is None
+    if row is None:
+        row = Contact(address_en="", address_ar="", updated_by=user.id)
+        db.add(row)
+        db.flush()  # assign the singleton id for the audit trail
+        log_action(
+            db,
+            actor_id=user.id,
+            actor_email=user.email,
+            entity_type="contact",
+            entity_id=row.id,
+            action="create",
+            ip_address=ip,
+            user_agent=user_agent,
+        )
+
     updated_fields: list[str] = []
     for field, new_value in changes.items():
         old_value = getattr(row, field)
@@ -84,7 +91,7 @@ def update_contact(
             user_agent=user_agent,
         )
 
-    if updated_fields:
+    if created or updated_fields:
         row.updated_by = user.id
         row.updated_at = utcnow()
         db.commit()

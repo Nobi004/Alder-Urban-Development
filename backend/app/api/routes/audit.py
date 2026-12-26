@@ -4,6 +4,7 @@ Filters mirror the questions the client actually asks: what did this person
 do, what happened to this record, what happened around this date.
 """
 
+import re
 from datetime import datetime, time, timedelta, timezone
 
 from fastapi import APIRouter, Depends, Query
@@ -22,6 +23,20 @@ from ...db.session import get_db
 router = APIRouter(prefix="/audit", tags=["audit"])
 
 _MAX_LIMIT = 200
+
+# Spreadsheet apps run a cell that starts like this as a formula. In some regions
+# they also split a line at semicolons or tabs, which makes new cells.
+_FORMULA = re.compile(r"(^|[;\t])( *[=+\-@＝＋－＠])")
+
+
+def _csv_cell(value) -> str:
+    """Text for one cell. An apostrophe in front of a would-be formula makes a
+    spreadsheet show it as plain text."""
+    text = "" if value is None else str(value)
+    if not isinstance(value, str):
+        return text
+    text = _FORMULA.sub(r"\1'\2", text)
+    return f"'{text}" if text.startswith(("\t", "\r", "\n")) else text
 
 
 @router.get("", response_model=AuditPage)
@@ -125,18 +140,21 @@ def export_audit(
         for row in rows:
             writer.writerow(
                 [
-                    row.id,
-                    row.occurred_at.isoformat() if row.occurred_at else "",
-                    row.actor_id or "",
-                    row.actor_email,
-                    row.entity_type,
-                    row.entity_id or "",
-                    row.action,
-                    row.field_path or "",
-                    row.old_value if row.old_value is not None else "",
-                    row.new_value if row.new_value is not None else "",
-                    row.ip_address or "",
-                    row.user_agent or "",
+                    _csv_cell(value)
+                    for value in (
+                        row.id,
+                        row.occurred_at.isoformat() if row.occurred_at else "",
+                        row.actor_id,
+                        row.actor_email,
+                        row.entity_type,
+                        row.entity_id,
+                        row.action,
+                        row.field_path,
+                        row.old_value,
+                        row.new_value,
+                        row.ip_address,
+                        row.user_agent,
+                    )
                 ]
             )
             yield buffer.getvalue()

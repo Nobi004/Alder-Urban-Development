@@ -35,6 +35,15 @@ const intlMiddleware = createMiddleware(routing);
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // A broken percent code, as in `/en/%E0%A4%A`, would fail while it is decoded.
+  // First, because it fails the same way under `/admin` and for a file.
+  try {
+    decodeURIComponent(pathname);
+  } catch {
+    // Not a rewrite: Next.js would still decode the original address.
+    return NextResponse.redirect(new URL(`/${localeOf(pathname)}/not-found`, request.nextUrl));
+  }
+
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     if (pathname === "/admin/login") {
       return NextResponse.next();
@@ -49,10 +58,23 @@ export default function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // A file with an encoded name, matched only for the check above.
+  if (pathname.includes(".")) return NextResponse.next();
+
   return intlMiddleware(request);
 }
 
+/** The language an address starts with, else the default one. */
+function localeOf(pathname: string) {
+  const first = pathname.split("/")[1];
+  return routing.locales.find((locale) => locale === first) ?? routing.defaultLocale;
+}
+
 export const config = {
-  // Skip internal paths, static assets and anything with a file extension.
-  matcher: "/((?!api|trpc|_next|_vercel|.*\\..*).*)",
+  matcher: [
+    // Skip internal paths, static assets and anything with a file extension.
+    "/((?!api|trpc|_next|_vercel|.*\\..*).*)",
+    // Except with a percent code: it can be broken, whatever comes after it.
+    "/((?!api|trpc|_next|_vercel)[^%]*%.*)",
+  ],
 };

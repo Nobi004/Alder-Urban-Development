@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 
 import { FASTAPI_INTERNAL, SESSION_COOKIE } from "./constants";
+import { readError } from "./errors";
 
 /**
  * Server-side API client for the admin UI.
@@ -42,19 +43,10 @@ export async function adminFetch<T>(
   });
 
   if (!res.ok) {
-    throw new AdminApiError(res.status, await readErrorDetail(res));
+    throw new AdminApiError(
+      res.status,
+      await readError(res, res.statusText || `Request failed (${res.status})`),
+    );
   }
   return (await res.json()) as T;
-}
-
-/** FastAPI errors are `{detail: string | {…}}` — flatten for display. */
-async function readErrorDetail(res: Response): Promise<string> {
-  try {
-    const data = (await res.json()) as { detail?: unknown };
-    if (typeof data.detail === "string") return data.detail;
-    if (data.detail) return JSON.stringify(data.detail);
-  } catch {
-    // non-JSON error body
-  }
-  return res.statusText || `Request failed (${res.status})`;
 }

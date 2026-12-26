@@ -45,9 +45,9 @@ export default async function ContactPage() {
         <p role="alert" className="rounded border border-gold-600/40 bg-white px-4 py-3 text-sm text-gold-600">
           {error}
         </p>
-      ) : null}
-
-      <ContactEditor initial={contact} canManage={user.role !== "viewer"} />
+      ) : (
+        <ContactEditor initial={contact} canManage={user.role !== "viewer"} />
+      )}
     </div>
   );
 }

@@ -4,7 +4,17 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
+import { readError } from "@/lib/admin/errors";
 import { ADMIN_DEV_MODE } from "@/lib/admin/constants";
+
+/** `Retry-After` is a number of seconds. */
+function tooManyAttempts(retryAfter: string | null): string {
+  const seconds = Math.ceil(Number(retryAfter));
+  if (!(seconds > 0)) return "Too many attempts, try again later";
+  const [count, unit] =
+    seconds < 60 ? [seconds, "second"] : [Math.ceil(seconds / 60), "minute"];
+  return `Too many attempts, try again in ${count} ${unit}${count === 1 ? "" : "s"}`;
+}
 
 /**
  * Sign-in form. Posts to the proxied FastAPI endpoint; the Set-Cookie from
@@ -32,11 +42,10 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password }),
       });
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          detail?: unknown;
-        } | null;
         setError(
-          typeof data?.detail === "string" ? data.detail : "Sign-in failed",
+          res.status === 429
+            ? tooManyAttempts(res.headers.get("retry-after"))
+            : await readError(res, "Sign-in failed"),
         );
         return;
       }

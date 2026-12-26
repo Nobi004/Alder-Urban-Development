@@ -5,7 +5,8 @@ per-entity per-sector scopes (user_scopes table). Every change is audited.
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from sqlalchemy import func, select
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..deps import get_client_context, require_role
@@ -18,7 +19,6 @@ from ..schemas import (
     UserScopeOut,
     UserWithScopes,
 )
-from ...db.base import utcnow
 from ...db.models import User, UserScope
 from ...db.session import get_db
 from ...core.security import hash_password
@@ -43,6 +43,8 @@ _MANAGEABLE_ENTITY_TYPES = (
 )
 _MANAGEABLE_SECTORS = ("", "food", "hospitality", "fuel")
 
+_REDACTED = "<redacted>"  # same text as the AI key in ai.py
+
 
 def _out(user: User) -> UserOut:
     return UserOut.model_validate(user)
@@ -53,6 +55,32 @@ def _get_or_404(db: Session, user_id: str) -> User:
     if row is None:
         raise HTTPException(status_code=404, detail="User not found")
     return row
+
+
+def _commit_scopes(db: Session) -> None:
+    try:
+        db.commit()
+    except IntegrityError:  # another request granted the same scope first
+        raise HTTPException(status_code=409, detail="Scope already exists")
+
+
+def _ensure_super_admin_remains(db: Session, row: User) -> None:
+    """400 when `row` is the last active super_admin, who may not lose access.
+
+    The lock (PostgreSQL) stops two admins from removing each other at once.
+    """
+    if row.role != "super_admin" or not row.is_active:
+        return
+    active = db.scalars(
+        select(User.id)
+        .where(User.role == "super_admin", User.is_active.is_(True))
+        .order_by(User.id)
+        .with_for_update()
+    ).all()
+    if not any(user_id != row.id for user_id in active):
+        raise HTTPException(
+            status_code=400, detail="Cannot deactivate or demote the last super_admin"
+        )
 
 
 @router.get("", response_model=list[UserOut])
@@ -83,8 +111,10 @@ def create_user(
         is_active=True,
     )
     db.add(row)
-    db.commit()
-    db.refresh(row)
+    try:
+        db.flush()  # assign the id before the audit row references it
+    except IntegrityError:  # lost a race on the unique email
+        raise HTTPException(status_code=409, detail="User already exists")
 
     ip, user_agent = get_client_context(request)
     log_action(
@@ -125,6 +155,11 @@ def update_user(
     changes = payload.model_dump(exclude_unset=True)
     ip, user_agent = get_client_context(request)
 
+    if row.id == user.id and changes.get("is_active") is False:
+        raise HTTPException(status_code=400, detail="Cannot deactivate yourself")
+    if changes.get("role", row.role) != "super_admin" or changes.get("is_active") is False:
+        _ensure_super_admin_remains(db, row)
+
     if "password" in changes:
         changes["password_hash"] = hash_password(changes.pop("password"))
 
@@ -135,6 +170,8 @@ def update_user(
             continue
         setattr(row, field, new_value)
         updated_fields.append(field)
+        if field == "password_hash":  # a hash can be attacked offline
+            field, old_value, new_value = "password", _REDACTED, _REDACTED
         log_action(
             db,
             actor_id=user.id,
@@ -166,15 +203,7 @@ def deactivate_user(
     row = _get_or_404(db, user_id)
     if row.id == user.id:
         raise HTTPException(status_code=400, detail="Cannot deactivate yourself")
-    # Prevent deactivating the last active super_admin.
-    if row.role == "super_admin":
-        count = db.scalar(
-            select(func.count()).select_from(User).where(User.role == "super_admin", User.is_active.is_(True))
-        )
-        if count <= 1:
-            raise HTTPException(
-                status_code=400, detail="Cannot deactivate the last super_admin"
-            )
+    _ensure_super_admin_remains(db, row)
     row.is_active = False
     ip, user_agent = get_client_context(request)
     log_action(
@@ -218,7 +247,14 @@ def replace_scopes(
     row = _get_or_404(db, user_id)
     ip, user_agent = get_client_context(request)
 
+    seen: set[tuple[str, str]] = set()
     for g in grants:
+        if (g.entity_type, g.sector) in seen:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Duplicate scope: {g.entity_type}, sector '{g.sector}'",
+            )
+        seen.add((g.entity_type, g.sector))
         if g.entity_type not in _MANAGEABLE_ENTITY_TYPES:
             raise HTTPException(status_code=422, detail=f"Unknown entity type: {g.entity_type}")
         if g.sector not in _MANAGEABLE_SECTORS:
@@ -253,7 +289,7 @@ def replace_scopes(
         ip_address=ip,
         user_agent=user_agent,
     )
-    db.commit()
+    _commit_scopes(db)
     return ScopeGrantResponse(
         scopes=[UserScopeOut.model_validate(s) for s in new_scopes]
     )
@@ -304,7 +340,7 @@ def grant_scope(
         ip_address=ip,
         user_agent=user_agent,
     )
-    db.commit()
+    _commit_scopes(db)
     db.refresh(scope)
     return UserScopeOut.model_validate(scope)
 

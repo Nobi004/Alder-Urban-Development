@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { readError } from "@/lib/admin/errors";
 import type { News, NewsUpdateResponse } from "@/lib/admin/types";
 import { AIAssistButton } from "@/components/admin/AIAssistButton";
 
@@ -22,7 +23,6 @@ function newNews() {
     featured_image_url: null,
     status: "draft" as const,
     published_at: null,
-    updated_by: null,
     created_at: "",
     updated_at: "",
   };
@@ -95,14 +95,7 @@ export function NewsEditor({
         },
       );
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          detail?: unknown;
-        } | null;
-        setStatus({
-          kind: "error",
-          message:
-            typeof data?.detail === "string" ? data.detail : "Save failed",
-        });
+        setStatus({ kind: "error", message: await readError(res, "Save failed") });
         return;
       }
       // POST returns the bare row; only PUT reports `updated_fields`.
@@ -128,7 +121,7 @@ export function NewsEditor({
         method: "DELETE",
       });
       if (!res.ok) {
-        setStatus({ kind: "error", message: "Delete failed" });
+        setStatus({ kind: "error", message: await readError(res, "Delete failed") });
         return;
       }
       done("Deleted");
@@ -171,7 +164,7 @@ export function NewsEditor({
                       contentType="news"
                       currentText={draft.title_en}
                       locale="en"
-                      onResult={(result) => setDraft({ ...draft, title_en: result })}
+                      onResult={(result) => setDraft((prev) => (prev ? { ...prev, title_en: result } : null))}
                       disabled={disabled || !canManage}
                     />
                   </div>
@@ -192,7 +185,7 @@ export function NewsEditor({
                       contentType="news"
                       currentText={draft.title_ar}
                       locale="ar"
-                      onResult={(result) => setDraft({ ...draft, title_ar: result })}
+                      onResult={(result) => setDraft((prev) => (prev ? { ...prev, title_ar: result } : null))}
                       disabled={disabled || !canManage}
                     />
                   </div>
@@ -238,7 +231,7 @@ export function NewsEditor({
                     contentType="news"
                     currentText={draft.body_en}
                     locale="en"
-                    onResult={(result) => setDraft({ ...draft, body_en: result })}
+                    onResult={(result) => setDraft((prev) => (prev ? { ...prev, body_en: result } : null))}
                     disabled={disabled || !canManage}
                   />
                 </div>
@@ -260,7 +253,7 @@ export function NewsEditor({
                     contentType="news"
                     currentText={draft.body_ar}
                     locale="ar"
-                    onResult={(result) => setDraft({ ...draft, body_ar: result })}
+                    onResult={(result) => setDraft((prev) => (prev ? { ...prev, body_ar: result } : null))}
                     disabled={disabled || !canManage}
                   />
                 </div>
@@ -317,6 +310,10 @@ export function NewsEditor({
         </div>
       )}
 
+      {!draft && !editing && status.kind === "saved" ? (
+        <p role="status" className="text-sm text-gold-600">{status.message}</p>
+      ) : null}
+
       {/* Edit panel */}
       {editing && canManage ? (
         <div className="rounded-lg border border-ink-100 bg-white p-6 space-y-6">
@@ -345,7 +342,7 @@ export function NewsEditor({
                   contentType="news"
                   currentText={draft?.title_en ?? ""}
                   locale="en"
-                  onResult={(result) => setDraft(draft ? { ...draft, title_en: result } : null)}
+                  onResult={(result) => setDraft((prev) => (prev ? { ...prev, title_en: result } : null))}
                   disabled={disabled || !canManage}
                 />
               </div>
@@ -364,7 +361,7 @@ export function NewsEditor({
                   contentType="news"
                   currentText={draft?.title_ar ?? ""}
                   locale="ar"
-                  onResult={(result) => setDraft(draft ? { ...draft, title_ar: result } : null)}
+                  onResult={(result) => setDraft((prev) => (prev ? { ...prev, title_ar: result } : null))}
                   disabled={disabled || !canManage}
                 />
               </div>
@@ -406,7 +403,7 @@ export function NewsEditor({
                 contentType="news"
                 currentText={draft?.body_en ?? ""}
                 locale="en"
-                onResult={(result) => setDraft(draft ? { ...draft, body_en: result } : null)}
+                onResult={(result) => setDraft((prev) => (prev ? { ...prev, body_en: result } : null))}
                 disabled={disabled || !canManage}
               />
             </div>
@@ -426,7 +423,7 @@ export function NewsEditor({
                 contentType="news"
                 currentText={draft?.body_ar ?? ""}
                 locale="ar"
-                onResult={(result) => setDraft(draft ? { ...draft, body_ar: result } : null)}
+                onResult={(result) => setDraft((prev) => (prev ? { ...prev, body_ar: result } : null))}
                 disabled={disabled || !canManage}
               />
             </div>

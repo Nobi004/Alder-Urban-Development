@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 
+import { IMAGE_ACCEPT } from "@/lib/admin/constants";
+import { readError } from "@/lib/admin/errors";
 import type { Media, MediaUpdateResponse } from "@/lib/admin/types";
 
 const INPUT =
@@ -48,16 +50,7 @@ export function MediaEditor({
         }),
       });
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          detail?: unknown;
-        } | null;
-        setStatus({
-          kind: "error",
-          message:
-            typeof data?.detail === "string"
-              ? data.detail
-              : "Save failed",
-        });
+        setStatus({ kind: "error", message: await readError(res, "Save failed") });
         return;
       }
       const body = (await res.json()) as MediaUpdateResponse;
@@ -85,16 +78,7 @@ export function MediaEditor({
         body: form,
       });
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          detail?: unknown;
-        } | null;
-        setStatus({
-          kind: "error",
-          message:
-            typeof data?.detail === "string"
-              ? data.detail
-              : "Upload failed",
-        });
+        setStatus({ kind: "error", message: await readError(res, "Upload failed") });
         return;
       }
       done("Uploaded");
@@ -125,16 +109,7 @@ export function MediaEditor({
         body: form,
       });
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          detail?: unknown;
-        } | null;
-        setStatus({
-          kind: "error",
-          message:
-            typeof data?.detail === "string"
-              ? data.detail
-              : "Replace failed",
-        });
+        setStatus({ kind: "error", message: await readError(res, "Replace failed") });
         return;
       }
       done("File replaced");
@@ -183,7 +158,7 @@ export function MediaEditor({
               ref={uploadInputRef}
               id="media-upload-input"
               type="file"
-              accept="image/*"
+              accept={IMAGE_ACCEPT}
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0];
@@ -228,7 +203,7 @@ export function MediaEditor({
             <input
               id={`replace-input-${editing?.id}`}
               type="file"
-              accept="image/*"
+              accept={IMAGE_ACCEPT}
               disabled={!canEdit}
               className={INPUT}
               onChange={() => replaceFile()}
@@ -290,7 +265,7 @@ export function MediaEditor({
                   method: "DELETE",
                 });
                 if (!res.ok) {
-                  setStatus({ kind: "error", message: "Delete failed" });
+                  setStatus({ kind: "error", message: await readError(res, "Delete failed") });
                   return;
                 }
                 done("Deleted");

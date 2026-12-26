@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { MobileNav } from "@/components/navigation/MobileNav";
 import { DesktopNav } from "@/components/navigation/DesktopNav";
+import { primaryNav } from "@/lib/config/site";
 import { LocaleSwitcher } from "@/components/navigation/LocaleSwitcher";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { Container } from "@/components/layout/Container";
@@ -21,6 +22,9 @@ interface SiteHeaderProps {
    */
   variant?: "over-hero" | "solid";
 }
+
+/** Contact is the button beside the list. */
+const NAV_ITEMS = primaryNav.filter((item) => item.section !== "contact");
 
 const SCROLL_THRESHOLD = 24;
 
@@ -38,6 +42,7 @@ const JUMP_END = 700;
 
 export function SiteHeader({ variant = "over-hero" }: SiteHeaderProps) {
   const t = useTranslations("A11y");
+  const nav = useTranslations("Nav");
   const [scrolled, setScrolled] = useState(variant === "solid");
   const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -134,6 +139,10 @@ export function SiteHeader({ variant = "over-hero" }: SiteHeaderProps) {
     return () => mediaQuery.removeEventListener("change", onChange);
   }, [menuOpen]);
 
+  // Next.js keeps the header of the other language mounted but hidden. Left open,
+  // for example by the browser's back button, the menu would be there on return.
+  useEffect(() => () => setMenuOpen(false), []);
+
   const solid = scrolled || variant === "solid";
 
   return (
@@ -142,8 +151,11 @@ export function SiteHeader({ variant = "over-hero" }: SiteHeaderProps) {
         data-scrolled={solid}
         className={cn(
           "fixed inset-x-0 top-0 z-50 border-b [&_:focus-visible]:outline-gold-400 transition-[color,background-color,border-color,translate] duration-[300ms,300ms,300ms,400ms] ease-out-expo",
-          // Moved, not removed: it stays in the tab order and returns on focus.
-          hidden && !menuOpen && "focus-within:translate-y-0 motion-safe:-translate-y-full",
+          // One surface with the open sectors panel.
+          "has-[nav_[aria-expanded=true]]:bg-ink-950",
+          // Moved, not removed: it stays in the tab order and returns for the
+          // keyboard. A click also leaves focus behind, which must not hold it here.
+          hidden && !menuOpen && "has-focus-visible:translate-y-0 motion-safe:-translate-y-full",
           solid
             ? "border-paper/10 bg-ink-950/85 text-paper backdrop-blur-md"
             : "border-transparent bg-transparent text-paper",
@@ -158,11 +170,17 @@ export function SiteHeader({ variant = "over-hero" }: SiteHeaderProps) {
           </Link>
 
           <nav aria-label={t("mainNavigation")} className="hidden xl:block">
-            <DesktopNav />
+            <DesktopNav items={NAV_ITEMS} sectorsMenu />
           </nav>
 
           <div className="flex items-center gap-3">
             <LocaleSwitcher label={t("localeSwitcherLabel")} className="hidden sm:inline-flex" />
+            <Link
+              href="/contact"
+              className="hidden min-h-10 items-center border border-gold-400 px-5 text-small font-semibold text-gold-400 transition-colors duration-fast hover:bg-gold-400 hover:text-ink-950 sm:inline-flex"
+            >
+              {nav("contact")}
+            </Link>
             <button
               type="button"
               onClick={() => setMenuOpen(true)}

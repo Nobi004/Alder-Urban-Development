@@ -8,8 +8,8 @@ import { useTranslations } from "next-intl";
  * Pauses the looping footage of one section (WCAG 2.2.2).
  *
  * The choice is stored as `data-motion-paused` on the section: `HeroVideo` and
- * `SceneMedia` read it before resuming, and the hero's scroll cue follows it in
- * CSS.
+ * `JourneyFilm` read it before moving, and the hero's scroll cue follows it in
+ * CSS. Footage that is not on screen is marked `data-idle` and stays still.
  */
 export function MotionPause({ rootRef }: { rootRef: RefObject<HTMLElement | null> }) {
   const t = useTranslations("A11y");
@@ -21,9 +21,10 @@ export function MotionPause({ rootRef }: { rootRef: RefObject<HTMLElement | null
     if (!root) return;
     const next = !paused;
     root.toggleAttribute("data-motion-paused", next);
-    const video = root.querySelector("video");
-    if (next) video?.pause();
-    else void video?.play().catch(() => undefined);
+    for (const video of root.querySelectorAll("video")) {
+      if (next) video.pause();
+      else if (!video.hasAttribute("data-idle")) void video.play().catch(() => undefined);
+    }
     setPaused(next);
   };
 

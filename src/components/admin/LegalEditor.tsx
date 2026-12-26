@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
+import { readError } from "@/lib/admin/errors";
 import type { Legal, LegalUpdateResponse } from "@/lib/admin/types";
 
 const INPUT =
@@ -61,14 +62,7 @@ export function LegalEditor({
         }),
       });
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          detail?: unknown;
-        } | null;
-        setStatus({
-          kind: "error",
-          message:
-            typeof data?.detail === "string" ? data.detail : "Save failed",
-        });
+        setStatus({ kind: "error", message: await readError(res, "Save failed") });
         return;
       }
       const body = (await res.json()) as LegalUpdateResponse;
@@ -135,6 +129,10 @@ export function LegalEditor({
             </div>
             <div>
               <label className={LABEL}>Body (EN)</label>
+              <p className="mb-1 text-xs text-ink-500">
+                Leave an empty line between paragraphs. Start a line with ## for a heading, or
+                with - for a list item. Saving puts the text on the public site.
+              </p>
               <textarea
                 className={INPUT}
                 rows={6}

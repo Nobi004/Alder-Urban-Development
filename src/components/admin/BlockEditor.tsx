@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 
+import { needsRepair, newBlockContent, toNamedFields } from "@/lib/admin/block-fields";
+import { readError } from "@/lib/admin/errors";
 import type {
   ContentBlock,
   ContentBlockUpdateResponse,
@@ -25,9 +27,8 @@ function newBlock(): ContentBlock {
     block_type: "hero",
     entity_id: "",
     locale: "en",
-    content: { type: "doc", content: [] },
+    content: newBlockContent("hero", ""),
     status: "draft",
-    updated_by: null,
     updated_at: "",
     published_at: null,
   };
@@ -104,12 +105,46 @@ export function BlockEditor({
 }: BlockEditorProps) {
   const [editing, setEditing] = useState<ContentBlock | null>(initialEditing);
   const [draft, setDraft] = useState<ContentBlock | null>(initialEditing);
+  // Counts the times the content was replaced from outside its field, which
+  // then starts again with the new content.
+  const [contentKey, setContentKey] = useState(0);
   const router = useRouter();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
   function startCreate() {
     setDraft(newBlock());
     setStatus({ kind: "idle" });
+  }
+
+  /** Change the type or entity. A new block takes the fields that go with it. */
+  function setScope(scope: Partial<Pick<ContentBlock, "block_type" | "entity_id">>) {
+    if (!draft) return;
+    const next = { ...draft, ...scope };
+    if (!next.id) {
+      const content = newBlockContent(
+        next.block_type,
+        next.entity_id,
+        draft.content as Record<string, unknown>,
+      );
+      if (JSON.stringify(content) !== JSON.stringify(draft.content)) {
+        next.content = content;
+        setContentKey((key) => key + 1);
+      }
+    }
+    setDraft(next);
+  }
+
+  function repair() {
+    if (!draft) return;
+    setDraft({
+      ...draft,
+      content: toNamedFields(
+        draft.block_type,
+        draft.entity_id,
+        draft.content as Record<string, unknown>,
+      ),
+    });
+    setContentKey((key) => key + 1);
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -133,16 +168,7 @@ export function BlockEditor({
         },
       );
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          detail?: unknown;
-        } | null;
-        setStatus({
-          kind: "error",
-          message:
-            typeof data?.detail === "string"
-              ? data.detail
-              : "Save failed",
-        });
+        setStatus({ kind: "error", message: await readError(res, "Save failed") });
         return;
       }
       // POST returns the bare row; only PUT reports `updated_fields`.
@@ -182,6 +208,8 @@ export function BlockEditor({
     unknown
   >;
   const isRichText = body.type === "doc";
+  const wrongShape =
+    draft !== null && needsRepair(draft.block_type, draft.entity_id, body);
 
   return (
     <div className="rounded-lg border border-ink-100 bg-white p-6 space-y-6">
@@ -201,6 +229,10 @@ export function BlockEditor({
         ) : null}
       </div>
 
+      {!draft && !editing && status.kind === "saved" ? (
+        <p role="status" className="text-sm text-gold-600">{status.message}</p>
+      ) : null}
+
       {draft ? (
         <form onSubmit={save} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-3">
@@ -209,9 +241,7 @@ export function BlockEditor({
               <input
                 className={INPUT}
                 value={draft.block_type}
-                onChange={(e) =>
-                  setDraft({ ...draft, block_type: e.target.value })
-                }
+                onChange={(e) => setScope({ block_type: e.target.value })}
                 placeholder="hero"
               />
             </div>
@@ -220,9 +250,7 @@ export function BlockEditor({
               <input
                 className={INPUT}
                 value={draft.entity_id}
-                onChange={(e) =>
-                  setDraft({ ...draft, entity_id: e.target.value })
-                }
+                onChange={(e) => setScope({ entity_id: e.target.value })}
               />
             </div>
             <div>
@@ -273,6 +301,33 @@ export function BlockEditor({
             )}
           </div>
 
+          <p className="text-xs text-ink-500">
+            The homepage reads the types hero and intro (no entity ID) and
+            sector_scene (entity ID food, hospitality or fuel). A field left
+            empty shows the site&apos;s standard text.
+          </p>
+
+          {wrongShape ? (
+            <div className="rounded border border-gold-600/40 bg-white px-4 py-3 text-sm text-gold-600">
+              <p>
+                The public site cannot read this block: its text is not in the
+                fields that the type {draft.block_type} needs.
+              </p>
+              <button
+                type="button"
+                onClick={repair}
+                disabled={busy || !canEdit}
+                className="mt-2 rounded border border-gold-600 px-3 py-1.5 text-xs hover:bg-gold-50 disabled:opacity-60"
+              >
+                Move text to named fields
+              </button>
+              <p className="mt-2 text-xs text-ink-500">
+                All text is kept; bold, links and other formatting are not.
+                Check the fields, then save.
+              </p>
+            </div>
+          ) : null}
+
           <div>
             {isRichText ? (
               <>
@@ -293,6 +348,7 @@ export function BlockEditor({
               </>
             ) : (
               <JsonField
+                key={contentKey}
                 value={body}
                 onChange={(content) =>
                   setDraft({
@@ -313,12 +369,18 @@ export function BlockEditor({
             <ImageUploader
               value={typeof imageValue === "string" ? imageValue : null}
               onChange={(url) => {
-                if (!draft) return;
-                const content = {
-                  ...(draft.content as Record<string, unknown>),
-                  image: url,
-                };
-                setDraft({ ...draft, content });
+                // The upload takes a while: keep what was typed meanwhile.
+                setDraft((prev) =>
+                  prev
+                    ? {
+                        ...prev,
+                        content: {
+                          ...(prev.content as Record<string, unknown>),
+                          image: url,
+                        },
+                      }
+                    : prev,
+                );
               }}
               disabled={!canEdit}
             />

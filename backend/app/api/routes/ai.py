@@ -22,7 +22,7 @@ router = APIRouter(prefix="/ai", tags=["ai"])
 
 
 @router.post("/assist")
-async def ai_assist(
+def ai_assist(
     request: Request,
     background: BackgroundTasks,
     payload: AIAssistRequest,
@@ -75,7 +75,7 @@ async def ai_assist(
 
 
 @router.post("/qa")
-async def ai_qa(
+def ai_qa(
     request: Request,
     background: BackgroundTasks,
     payload: AIQARequest,
@@ -126,7 +126,7 @@ def ai_providers(db: Session = Depends(get_db)) -> dict:
 
 
 @router.post("/settings")
-async def ai_settings(
+def ai_settings(
     request: Request,
     payload: AISettingsRequest,
     db: Session = Depends(get_db),
@@ -159,7 +159,7 @@ async def ai_settings(
 
 
 @router.delete("/settings")
-async def ai_settings_delete(
+def ai_settings_delete(
     request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(require_role("super_admin")),

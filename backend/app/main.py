@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import inspect
 
 from .api.routes import (
     ai,
@@ -27,7 +28,7 @@ from .api.routes import (
     users,
     settings as settings_routes,
 )
-from .core.config import DEV_JWT_SECRET, get_settings
+from .core.config import get_settings
 from .db import models  # noqa: F401  — registers tables on Base.metadata
 from .db.base import Base
 from .db.session import engine, ensure_schema
@@ -37,19 +38,33 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
 )
+logger = logging.getLogger(__name__)
+
+
+def _check_production_schema() -> None:
+    """Refuse to start on a database from before a table was added.
+
+    Sessions cannot be checked without `revoked_tokens`, so every signed-in
+    request would fail later with an unexplained 500.
+    """
+    if not inspect(engine).has_table(models.RevokedToken.__tablename__):
+        raise RuntimeError(
+            "The database has no revoked_tokens table. Run once, from backend/: "
+            "python -m app.db.bootstrap init"
+        )
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
     if settings.is_production:
-        if settings.jwt_secret == DEV_JWT_SECRET:
-            raise RuntimeError(
-                "JWT_SECRET is still the development placeholder — refusing to "
-                "start in production. Generate one: openssl rand -base64 48"
-            )
         # Production schema is managed by bootstrap/migrations, never auto-run.
+        _check_production_schema()
     else:
+        logger.warning(
+            "ENVIRONMENT is '%s': set ENVIRONMENT=production on a public server",
+            settings.environment,
+        )
         Base.metadata.create_all(bind=engine)
         ensure_schema()
         init_stock_db()
@@ -58,6 +73,11 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    if settings.is_production and (problems := settings.production_problems()):
+        raise RuntimeError(
+            f"Refusing to start in production: {'; '.join(problems)}. "
+            "Generate secrets with: openssl rand -base64 48"
+        )
     app = FastAPI(
         title=settings.app_name,
         version="0.1.0",

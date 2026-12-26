@@ -18,6 +18,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     JSON,
+    BigInteger,
     CheckConstraint,
     ForeignKey,
     Index,
@@ -71,6 +72,18 @@ class User(Base):
     scopes: Mapped[list["UserScope"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
+
+
+class RevokedToken(Base):
+    """A session ended by signing out, kept until its token would expire.
+
+    `expires_at` is seconds since the epoch, like the token's `exp`.
+    """
+
+    __tablename__ = "revoked_tokens"
+
+    jti: Mapped[str] = mapped_column(String(36), primary_key=True)
+    expires_at: Mapped[int] = mapped_column(BigInteger, index=True)
 
 
 class UserScope(Base):
@@ -343,9 +356,9 @@ class ContentVersion(Base):
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
-    content_block_id: Mapped[str] = mapped_column(
-        String(36), ForeignKey("content_blocks.id", ondelete="CASCADE"), index=True
-    )
+    # Not a foreign key: the history outlives a deleted block, like the audit
+    # trail does. A cascade would delete rows that are append-only.
+    content_block_id: Mapped[str] = mapped_column(String(36), index=True)
     version_number: Mapped[int] = mapped_column(Integer, nullable=False)
     block_type: Mapped[str] = mapped_column(String(32))
     entity_id: Mapped[str] = mapped_column(String(64))
