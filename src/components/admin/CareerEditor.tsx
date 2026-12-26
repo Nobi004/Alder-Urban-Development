@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { readError } from "@/lib/admin/errors";
 import type { Career, CareerUpdateResponse } from "@/lib/admin/types";
 import { AIAssistButton } from "@/components/admin/AIAssistButton";
 
@@ -95,14 +96,7 @@ export function CareerEditor({
         },
       );
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          detail?: unknown;
-        } | null;
-        setStatus({
-          kind: "error",
-          message:
-            typeof data?.detail === "string" ? data.detail : "Save failed",
-        });
+        setStatus({ kind: "error", message: await readError(res, "Save failed") });
         return;
       }
       // POST returns the bare row; only PUT reports `updated_fields`.
@@ -128,7 +122,7 @@ export function CareerEditor({
         method: "DELETE",
       });
       if (!res.ok) {
-        setStatus({ kind: "error", message: "Delete failed" });
+        setStatus({ kind: "error", message: await readError(res, "Delete failed") });
         return;
       }
       done("Deleted");
@@ -221,9 +215,7 @@ export function CareerEditor({
                     contentType="careers"
                     currentText={draft.description_en}
                     locale="en"
-                    onResult={(result) =>
-                      setDraft({ ...draft, description_en: result })
-                    }
+                    onResult={(result) => setDraft((prev) => (prev ? { ...prev, description_en: result } : null))}
                     disabled={disabled || !canManage}
                   />
                 </div>
@@ -246,9 +238,7 @@ export function CareerEditor({
                     contentType="careers"
                     currentText={draft.description_ar}
                     locale="ar"
-                    onResult={(result) =>
-                      setDraft({ ...draft, description_ar: result })
-                    }
+                    onResult={(result) => setDraft((prev) => (prev ? { ...prev, description_ar: result } : null))}
                     disabled={disabled || !canManage}
                   />
                 </div>
@@ -270,9 +260,7 @@ export function CareerEditor({
                     contentType="careers"
                     currentText={draft.requirements_en}
                     locale="en"
-                    onResult={(result) =>
-                      setDraft({ ...draft, requirements_en: result })
-                    }
+                    onResult={(result) => setDraft((prev) => (prev ? { ...prev, requirements_en: result } : null))}
                     disabled={disabled || !canManage}
                   />
                 </div>
@@ -295,9 +283,7 @@ export function CareerEditor({
                     contentType="careers"
                     currentText={draft.requirements_ar}
                     locale="ar"
-                    onResult={(result) =>
-                      setDraft({ ...draft, requirements_ar: result })
-                    }
+                    onResult={(result) => setDraft((prev) => (prev ? { ...prev, requirements_ar: result } : null))}
                     disabled={disabled || !canManage}
                   />
                 </div>
@@ -343,6 +329,10 @@ export function CareerEditor({
           ) : null}
         </div>
       )}
+
+      {!draft && !editing && status.kind === "saved" ? (
+        <p role="status" className="text-sm text-gold-600">{status.message}</p>
+      ) : null}
 
       {editing && canManage ? (
         <div className="rounded-lg border border-ink-100 bg-white p-6 space-y-6">

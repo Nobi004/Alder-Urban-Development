@@ -139,6 +139,10 @@ export function SiteHeader({ variant = "over-hero" }: SiteHeaderProps) {
     return () => mediaQuery.removeEventListener("change", onChange);
   }, [menuOpen]);
 
+  // Next.js keeps the header of the other language mounted but hidden. Left open,
+  // for example by the browser's back button, the menu would be there on return.
+  useEffect(() => () => setMenuOpen(false), []);
+
   const solid = scrolled || variant === "solid";
 
   return (
@@ -149,8 +153,9 @@ export function SiteHeader({ variant = "over-hero" }: SiteHeaderProps) {
           "fixed inset-x-0 top-0 z-50 border-b [&_:focus-visible]:outline-gold-400 transition-[color,background-color,border-color,translate] duration-[300ms,300ms,300ms,400ms] ease-out-expo",
           // One surface with the open sectors panel.
           "has-[nav_[aria-expanded=true]]:bg-ink-950",
-          // Moved, not removed: it stays in the tab order and returns on focus.
-          hidden && !menuOpen && "focus-within:translate-y-0 motion-safe:-translate-y-full",
+          // Moved, not removed: it stays in the tab order and returns for the
+          // keyboard. A click also leaves focus behind, which must not hold it here.
+          hidden && !menuOpen && "has-focus-visible:translate-y-0 motion-safe:-translate-y-full",
           solid
             ? "border-paper/10 bg-ink-950/85 text-paper backdrop-blur-md"
             : "border-transparent bg-transparent text-paper",

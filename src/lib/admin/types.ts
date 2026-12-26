@@ -23,7 +23,6 @@ export interface SiteSetting {
   social_links: Record<string, string>;
   ga4_measurement_id: string | null;
   updated_at: string | null;
-  updated_by: string | null;
 }
 
 export interface SettingsUpdateResponse {
@@ -78,7 +77,6 @@ export interface ContentBlock {
   locale: "en" | "ar";
   content: unknown;
   status: "draft" | "published";
-  updated_by: string | null;
   updated_at: string;
   published_at: string | null;
 }
@@ -104,7 +102,6 @@ export interface Media {
   size: number;
   alt_en: string | null;
   alt_ar: string | null;
-  uploaded_by: string | null;
   updated_at: string;
 }
 
@@ -164,7 +161,6 @@ export interface News {
   featured_image_url: string | null;
   status: "draft" | "published";
   published_at: string | null;
-  updated_by: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -204,7 +200,6 @@ export interface Contact {
   phone: string | null;
   email: string | null;
   map_url: string | null;
-  updated_by: string | null;
   updated_at: string;
 }
 
@@ -222,7 +217,6 @@ export interface Legal {
   title_ar: string;
   body_en: string;
   body_ar: string;
-  updated_by: string | null;
   updated_at: string;
 }
 
@@ -242,7 +236,6 @@ export interface ContentVersion {
   locale: "en" | "ar";
   content: unknown;
   status: "draft" | "published";
-  created_by: string | null;
   created_at: string;
 }
 

@@ -42,7 +42,7 @@ def test_put_then_get_roundtrips(client):
     assert data["logo_en"] == "/brand/alder-logo.svg"
     assert data["social_links"] == {"linkedin": "https://linkedin.com/company/alder"}
     assert data["ga4_measurement_id"] == "G-XXXXXXX"
-    assert data["updated_by"] is not None
+    assert "updated_by" not in data  # no staff ids in responses
 
 
 def test_partial_put_preserves_other_fields(client):

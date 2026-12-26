@@ -26,7 +26,11 @@ export default async function LegalPage() {
   try {
     pages = await Promise.all(
       PAGE_TYPES.map((pt) =>
-        adminFetch<Legal>(`/legal/${pt.key}`).catch(() => null),
+        adminFetch<Legal>(`/legal/${pt.key}`).catch((e: unknown) => {
+          // Not saved yet — that's OK, the editor creates it.
+          if (e instanceof AdminApiError && e.status === 404) return null;
+          throw e;
+        }),
       ),
     ).then((results) => results.filter((p): p is Legal => p !== null));
   } catch (e) {
@@ -49,12 +53,12 @@ export default async function LegalPage() {
         <p role="alert" className="rounded border border-gold-600/40 bg-white px-4 py-3 text-sm text-gold-600">
           {error}
         </p>
-      ) : null}
-
-      <LegalEditor
-        pages={pages}
-        canManage={user.role !== "viewer"}
-      />
+      ) : (
+        <LegalEditor
+          pages={pages}
+          canManage={user.role !== "viewer"}
+        />
+      )}
     </div>
   );
 }

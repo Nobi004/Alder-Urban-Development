@@ -11,6 +11,9 @@ export const FASTAPI_INTERNAL =
 /** API base for *browser* fetches — same origin, proxied by the Next rewrite. */
 export const API_BASE = "/api/v1";
 
+/** Upload types FastAPI accepts (`_TYPES` in `services/images.py`). */
+export const IMAGE_ACCEPT = ".jpg,.jpeg,.png,.webp,.gif,.ico,.avif";
+
 /** Dev mode: skips the login redirect (local testing only, never production). */
 export const ADMIN_DEV_MODE =
   process.env.NODE_ENV !== "production" &&

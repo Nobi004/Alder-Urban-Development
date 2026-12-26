@@ -35,13 +35,13 @@ export function FuelScene({ content, copy, moreLabel }: SectorSceneProps) {
             title={content.servicesTitle}
             services={(content.services ?? []).map((entry) => ({
               id: entry.id,
-              label: pick(copy, `services.${entry.labelKey}`),
-              blurb: pick(copy, `services.${entry.blurbKey}`),
+              label: pick(copy, `services.${entry.labelKey}`, entry.labelKey),
+              blurb: pick(copy, `services.${entry.blurbKey}`, entry.blurbKey),
             }))}
             notesTitle={content.experienceTitle}
             notes={(content.experience ?? []).map((note) => ({
               id: note.id,
-              text: pick(copy, note.textKey),
+              text: pick(copy, note.textKey, note.textKey),
             }))}
           />
         </Container>

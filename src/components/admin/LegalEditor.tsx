@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
+import { readError } from "@/lib/admin/errors";
 import type { Legal, LegalUpdateResponse } from "@/lib/admin/types";
 
 const INPUT =
@@ -61,14 +62,7 @@ export function LegalEditor({
         }),
       });
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          detail?: unknown;
-        } | null;
-        setStatus({
-          kind: "error",
-          message:
-            typeof data?.detail === "string" ? data.detail : "Save failed",
-        });
+        setStatus({ kind: "error", message: await readError(res, "Save failed") });
         return;
       }
       const body = (await res.json()) as LegalUpdateResponse;

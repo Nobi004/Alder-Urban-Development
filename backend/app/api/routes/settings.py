@@ -24,7 +24,7 @@ _PUBLIC_PATHS = ["/en", "/ar"]
 
 
 def _defaults() -> SiteSettingOut:
-    return SiteSettingOut(social_links={}, updated_at=None, updated_by=None)
+    return SiteSettingOut(social_links={}, updated_at=None)
 
 
 def _load(db: Session) -> SiteSetting | None:

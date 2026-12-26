@@ -253,6 +253,8 @@ function playFilm(root: HTMLElement, layers: readonly HTMLElement[]) {
       if (!settled || stopped || !near) return;
       loadClip(video)
         .then(() => {
+          // The page was left while the shot loaded.
+          if (stopped) return undefined;
           video.style.opacity = "1";
           if (video.hasAttribute("data-idle") || root.hasAttribute("data-motion-paused")) return undefined;
           return video.paused ? video.play() : undefined;

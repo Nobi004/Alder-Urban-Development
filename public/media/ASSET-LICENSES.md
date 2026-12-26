@@ -159,7 +159,7 @@ PSNR matching against the downloaded originals).
 | Author | Caleb Oquendo ([@caleboquendo](https://www.pexels.com/@caleboquendo/)) |
 | Source page | https://www.pexels.com/video/elegant-chandelier-in-luxurious-hotel-lobby-34555902/ |
 | Original file | https://videos.pexels.com/video-files/34555902/14641676_1366_720_24fps.mp4 |
-| Frame | ≈ 9.0 s (same clip as `scene-hospitality`) |
+| Frame | The last frame of `footage/hotel-arrive.mp4`. The clip ends before a bar comes into view, and the name of another venue is blurred. |
 | Licence | Pexels License |
 
 ### `gallery/hospitality-4.jpg` — hotel lounge

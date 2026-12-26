@@ -35,8 +35,8 @@ const IMAGE_ZOOM = 1.12;
  * earlier cards, so the whole stack lets go of the screen at the same moment.
  */
 const STICKY =
-  "[@media(min-height:40em)_and_(prefers-reduced-motion:no-preference)_and_(scripting:enabled)]:sticky " +
-  "[@media(min-height:40em)_and_(prefers-reduced-motion:no-preference)_and_(scripting:enabled)]:mb-[calc(1.5rem_+_(var(--last)_-_var(--index))_*_1rem)]";
+  "[@media_screen_and_(min-height:40em)_and_(prefers-reduced-motion:no-preference)_and_(scripting:enabled)]:sticky " +
+  "[@media_screen_and_(min-height:40em)_and_(prefers-reduced-motion:no-preference)_and_(scripting:enabled)]:mb-[calc(1.5rem_+_(var(--last)_-_var(--index))_*_1rem)]";
 
 /** Large room cards that stack on top of each other as the page scrolls. */
 export function RoomStack({ title, rooms }: RoomStackProps) {

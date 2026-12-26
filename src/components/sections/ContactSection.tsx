@@ -28,7 +28,7 @@ export async function ContactSection() {
           src="/media/footage/still-dusk.jpg"
           alt=""
           sizes="100vw"
-          className="absolute inset-0"
+          className="absolute inset-0 print:hidden"
         />
         <div
           aria-hidden="true"

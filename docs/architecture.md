@@ -1,6 +1,6 @@
 # Architecture
 
-What the code does today, checked on 2026-12-25. Unknowns are
+What the code does today, checked on 2026-12-26. Unknowns are
 marked **TBD**. Known bugs are in [progress.md](progress.md). The original
 design and its reasons are in
 [admin-panel-architecture.md](admin-panel-architecture.md).
@@ -95,10 +95,19 @@ Reads go through `src/lib/api/repository.ts` with `cache: "no-store"`.
 ## Auth and permissions
 
 1. Login checks a bcrypt hash and sets a JWT in the httpOnly `alder_session`
-   cookie. It lasts 8 hours by default. There is no refresh token.
+   cookie. It lasts 8 hours by default. There is no refresh token. Failed sign-ins
+   are counted in the audit log over 10 minutes; past the limit the answer is 429
+   (`backend/app/services/login_throttle.py`).
 2. `src/proxy.ts` redirects `/admin/*` to the login page if the cookie is missing.
 3. The panel layout checks the session with `GET /auth/me`.
-4. FastAPI authorises each request. This is the only real security check.
+4. FastAPI authorises each request. This is the only real security check. A changed
+   password ends every session of that user; signing out ends that session
+   (`revoked_tokens`).
+
+The visitor's address in the audit log and the sign-in limit comes from
+`X-Forwarded-For` only when the caller is listed in `TRUSTED_PROXIES`, or proves with
+`REVALIDATE_SECRET` that it is our Next.js server. Only the sign-in and sign-out routes
+send that; other `/api/v1/*` calls through Vercel are logged with Vercel's address.
 
 | Guard | Meaning |
 | --- | --- |
@@ -131,7 +140,7 @@ All paths are under `/api/v1`. "Open" means no sign-in is needed.
 
 ## Data
 
-**Main tables** (`backend/app/db/models.py`): `users`, `user_scopes`,
+**Main tables** (`backend/app/db/models.py`): `users`, `user_scopes`, `revoked_tokens`,
 `audit_logs`, `site_settings`, `nav_items`, `content_blocks`,
 `content_versions`, `media`, `news`, `careers`, `contact`, `legal`.
 
@@ -147,10 +156,15 @@ same database as everything else.
   one transaction.
 - There is no migration tool. Outside production, startup creates tables and adds
   missing SQLite columns. In production, `python -m app.db.bootstrap init`
-  creates the main tables; it never alters existing ones.
+  creates the main tables; it never alters existing ones. Run it again after an
+  update that adds a table: production does not start without `revoked_tokens`.
 
 ## Media
 
+- Uploads are JPG, PNG, WebP, GIF, ICO or AVIF, and the content must match the name.
+  SVG is refused, because it can carry scripts.
+- Replacing a file gives it a new URL. References in news, content blocks, settings,
+  legal texts and nav are changed with it.
 - Uploads are written to `MEDIA_DIR`, by default `public/media/`, and their URLs
   are `/media/...`, which Next.js serves from its own `public/` folder.
 - This works when both apps share a disk. With the frontend on Vercel and the
@@ -167,7 +181,9 @@ After a content change, FastAPI posts a secret and a list of paths to
 
 Variables are documented in `.env.example` (frontend) and `backend/.env.example`
 (backend). `REVALIDATE_SECRET` must match on both sides. In production the
-backend refuses to start with the development `JWT_SECRET`.
+backend refuses to start with a missing, placeholder or short `JWT_SECRET`, or with
+`COOKIE_SECURE=false`. An unknown `ENVIRONMENT` also stops it. Outside production a
+missing secret is replaced by a random one, kept in `backend/.env.dev-jwt-secret`.
 
 The key that encrypts the stored Groq API key is derived from `JWT_SECRET`, so
 changing `JWT_SECRET` makes the stored key unreadable.

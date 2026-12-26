@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "use-intl";
+import { useLocale } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { LOCALE_SWITCH } from "@/components/motion/PageFade";
@@ -14,6 +14,8 @@ interface LocaleSwitcherProps {
   className?: string;
   /** Localised accessible label for the group. */
   label: string;
+  /** Called after a language is chosen. Closes the phone menu. */
+  onNavigate?: () => void;
 }
 
 /**
@@ -25,7 +27,7 @@ interface LocaleSwitcherProps {
  * underline — no background colour, so it reads correctly whether the header
  * is transparent over the hero or solid on paper.
  */
-export function LocaleSwitcher({ className, label }: LocaleSwitcherProps) {
+export function LocaleSwitcher({ className, label, onNavigate }: LocaleSwitcherProps) {
   const locale = useLocale();
   const pathname = usePathname();
 
@@ -47,6 +49,7 @@ export function LocaleSwitcher({ className, label }: LocaleSwitcherProps) {
             transitionTypes={FADE_TYPES}
             // Both languages share one layout, so the visitor keeps their place.
             scroll={false}
+            onClick={onNavigate}
             aria-current={active ? "true" : undefined}
             className={cn(
               // The name of a language is written in its own typeface.

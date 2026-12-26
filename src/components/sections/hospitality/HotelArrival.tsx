@@ -22,8 +22,8 @@ interface HotelArrivalProps {
 
 /**
  * Arriving at the hotel. Two doors part while the page scrolls, the lights come
- * up, and the camera looks down from the chandelier to the lobby. The clip plays
- * once, in five seconds, and holds its last frame, which is also the still.
+ * up, and the camera looks down from the chandelier to the flowers. The clip plays
+ * once, in four seconds, and holds its last frame, which is also the still.
  */
 export function HotelArrival({ alt, children }: HotelArrivalProps) {
   const rootRef = useRef<HTMLDivElement>(null);

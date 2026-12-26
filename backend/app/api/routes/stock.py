@@ -200,6 +200,15 @@ def record_movement(
             detail="Invalid movement type. Must be 'in', 'out', or 'adjustment'.",
         )
 
+    # quantity_change is signed, so "out" with +7 would add stock.
+    if (payload.movement_type == "in" and payload.quantity_change <= 0) or (
+        payload.movement_type == "out" and payload.quantity_change >= 0
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="quantity_change must be positive for 'in' and negative for 'out'.",
+        )
+
     quantity_before = item.quantity
     quantity_after = quantity_before + payload.quantity_change
     item.quantity = quantity_after

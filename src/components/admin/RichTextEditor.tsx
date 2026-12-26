@@ -2,7 +2,6 @@
 
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import Link from "@tiptap/extension-link";
 import { useEffect } from "react";
 
 /**
@@ -32,7 +31,8 @@ export function RichTextEditor({
 }: RichTextEditorProps) {
 
   const editor = useEditor({
-    extensions: [StarterKit, Link],
+    // Brings the link extension with it.
+    extensions: [StarterKit],
     editorProps: {
       attributes: {
         class: "prose prose-sm max-w-none focus:outline-none min-h-[200px]",
@@ -45,7 +45,7 @@ export function RichTextEditor({
         onChange(json);
       }
     },
-    immediatelyRender: true,
+    immediatelyRender: false,
   });
 
   useEffect(() => {
@@ -59,8 +59,10 @@ export function RichTextEditor({
     }
   }, [value, editor]);
 
-  const doc = editor.getJSON();
+  // There is no editor yet while the page is drawn on the server.
+  const doc = editor?.getJSON();
   const isEmpty =
+    !doc ||
     doc.content?.length === 0 ||
     (doc.content?.[0]?.type === "paragraph" && !doc.content?.[0]?.content);
 

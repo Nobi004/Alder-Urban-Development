@@ -11,7 +11,8 @@
  *   GET /<locale>/<about|news|careers|contact|privacy|terms> -> the same
  *   GET /en/nope       -> 404
  *   GET /ar/nope       -> 404
- *   GET /en/%E0%A4%A   -> 404 (broken percent code)
+ *   GET /en/%E0%A4%A   -> 404 (broken percent code), also with a file extension,
+ *                         under /media, and under /admin with a session cookie
  *
  * Exits non-zero if any assertion fails.
  */
@@ -197,13 +198,20 @@ async function main() {
   for (const [path, target] of [
     ["/en/news/%E0%A4%A", "/en/not-found"],
     ["/ar/%E0%A4%A", "/ar/not-found"],
+    ["/en/%E0%A4%A.html", "/en/not-found"],
+    ["/media/%E0%A4%A.jpg", "/en/not-found"],
+    ["/admin/%E0%A4%A", "/en/not-found"],
   ]) {
-    const res = await fetch(`${BASE}${path}`);
+    const res = await fetch(`${BASE}${path}`, { headers: { cookie: "alder_session=x" } });
     assert(
       res.status === 404 && res.url.endsWith(target),
       `GET ${path} -> 404 at ${target} (got ${res.status} at ${res.url})`,
     );
   }
+
+  // 7. A file whose name holds a valid percent code is still a file
+  const encoded = await fetch(`${BASE}/media/gallery/room%2D1.jpg`, { redirect: "manual" });
+  assert(encoded.status === 200, `GET /media/gallery/room%2D1.jpg -> 200 (got ${encoded.status})`);
 
   console.log("");
   if (failures.length > 0) {

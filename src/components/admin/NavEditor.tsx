@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { readError } from "@/lib/admin/errors";
 import type { NavItem, NavItemUpdateResponse } from "@/lib/admin/types";
 import { AIAssistButton } from "@/components/admin/AIAssistButton";
 
@@ -84,16 +85,7 @@ export function NavEditor({
         },
       );
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          detail?: unknown;
-        } | null;
-        setStatus({
-          kind: "error",
-          message:
-            typeof data?.detail === "string"
-              ? data.detail
-              : "Save failed",
-        });
+        setStatus({ kind: "error", message: await readError(res, "Save failed") });
         return;
       }
       // POST returns the bare row; only PUT reports `updated_fields`.
@@ -166,9 +158,7 @@ export function NavEditor({
                   contentType="nav"
                   currentText={draft.label_en}
                   locale="en"
-                  onResult={(result) =>
-                    setDraft({ ...draft, label_en: result })
-                  }
+                  onResult={(result) => setDraft((prev) => (prev ? { ...prev, label_en: result } : null))}
                   disabled={disabled || !canEdit}
                 />
               </div>
@@ -191,9 +181,7 @@ export function NavEditor({
                   contentType="nav"
                   currentText={draft.label_ar}
                   locale="ar"
-                  onResult={(result) =>
-                    setDraft({ ...draft, label_ar: result })
-                  }
+                  onResult={(result) => setDraft((prev) => (prev ? { ...prev, label_ar: result } : null))}
                   disabled={disabled || !canEdit}
                 />
               </div>
@@ -325,10 +313,7 @@ export function NavEditor({
                   method: "DELETE",
                 });
                 if (!res.ok) {
-                  setStatus({
-                    kind: "error",
-                    message: "Delete failed",
-                  });
+                  setStatus({ kind: "error", message: await readError(res, "Delete failed") });
                   return;
                 }
                 done("Deleted");

@@ -17,6 +17,18 @@ BlockStatus = Literal["draft", "published"]
 _MAX_CONTENT_BYTES = 512_000
 
 
+def _not_null(value: Any) -> Any:
+    if value is None:
+        raise ValueError("Cannot be null: leave the field out to keep its value")
+    return value
+
+
+def _reject_null(*fields: str):
+    """For partial updates: these fields may be left out, but the column
+    behind them takes no null."""
+    return field_validator(*fields, mode="before")(_not_null)
+
+
 # --------------------------------------------------------------------- auth
 
 
@@ -54,7 +66,6 @@ class SiteSettingFields(BaseModel):
 
 class SiteSettingOut(SiteSettingFields):
     updated_at: datetime | None = None
-    updated_by: str | None = None
 
 
 class SiteSettingUpdateResponse(BaseModel):
@@ -117,6 +128,15 @@ class NavItemPatch(BaseModel):
     is_external: bool | None = None
     parent_id: str | None = Field(default=None, max_length=36)
 
+    _no_null = _reject_null(
+        "label_en",
+        "label_ar",
+        "href",
+        "sort_order",
+        "is_visible",
+        "is_external",
+    )
+
 
 class NavItemOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -175,6 +195,8 @@ class ContentBlockPatch(BaseModel):
     def _content_size(cls, value: dict[str, Any]) -> dict[str, Any]:
         return _check_content_size(value)
 
+    _no_null = _reject_null("block_type", "locale", "entity_id", "content", "status")
+
 
 class ContentBlockOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -185,7 +207,6 @@ class ContentBlockOut(BaseModel):
     locale: Locale
     content: dict[str, Any]
     status: BlockStatus
-    updated_by: str | None
     updated_at: datetime
     published_at: datetime | None
 
@@ -219,7 +240,6 @@ class MediaOut(BaseModel):
     size: int
     alt_en: str | None
     alt_ar: str | None
-    uploaded_by: str | None
     updated_at: datetime
 
 
@@ -250,6 +270,8 @@ class UserPatch(BaseModel):
     role: Role | None = None
     is_active: bool | None = None
     password: str | None = Field(default=None, min_length=8, max_length=1024)
+
+    _no_null = _reject_null("name", "role", "is_active", "password")
 
 
 class UserOut(BaseModel):
@@ -314,6 +336,8 @@ class NewsPatch(BaseModel):
     featured_image_url: str | None = Field(default=None, max_length=512)
     status: BlockStatus | None = None
 
+    _no_null = _reject_null("title_en", "title_ar", "slug", "body_en", "body_ar", "status")
+
 
 class NewsOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -327,7 +351,6 @@ class NewsOut(BaseModel):
     featured_image_url: str | None
     status: str
     published_at: datetime | None
-    updated_by: str | None
     created_at: datetime
     updated_at: datetime
 
@@ -360,6 +383,17 @@ class CareerPatch(BaseModel):
     requirements_en: str | None = Field(default=None, min_length=1)
     requirements_ar: str | None = Field(default=None, min_length=1)
     status: BlockStatus | None = None
+
+    _no_null = _reject_null(
+        "title",
+        "department",
+        "location",
+        "description_en",
+        "description_ar",
+        "requirements_en",
+        "requirements_ar",
+        "status",
+    )
 
 
 class CareerOut(BaseModel):
@@ -395,7 +429,6 @@ class ContactOut(BaseModel):
     phone: str | None
     email: str | None
     map_url: str | None
-    updated_by: str | None
     updated_at: datetime
 
 
@@ -405,6 +438,8 @@ class ContactPatch(BaseModel):
     phone: str | None = Field(default=None, max_length=64)
     email: str | None = Field(default=None, max_length=255)
     map_url: str | None = Field(default=None, max_length=512)
+
+    _no_null = _reject_null("address_en", "address_ar")
 
 
 class ContactUpdateResponse(BaseModel):
@@ -424,7 +459,6 @@ class LegalOut(BaseModel):
     title_ar: str
     body_en: str
     body_ar: str
-    updated_by: str | None
     updated_at: datetime
 
 
@@ -433,6 +467,8 @@ class LegalPatch(BaseModel):
     title_ar: str | None = Field(default=None, min_length=1, max_length=255)
     body_en: str | None = Field(default=None, min_length=1)
     body_ar: str | None = Field(default=None, min_length=1)
+
+    _no_null = _reject_null("title_en", "title_ar", "body_en", "body_ar")
 
 
 class LegalUpdateResponse(BaseModel):
@@ -522,6 +558,8 @@ class StockItemPatch(BaseModel):
     quantity: int | None = None
     reorder_point: int | None = None
     location_id: str | None = Field(default=None, max_length=36)
+
+    _no_null = _reject_null("sku", "name", "category", "unit", "quantity", "reorder_point")
 
 
 class StockItemOut(BaseModel):

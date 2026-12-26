@@ -70,8 +70,20 @@ export interface Figure {
 
 const EXCERPT_LENGTH = 170;
 
-function formatDate(iso: string | null, locale: string): string {
-  const date = new Date(iso ?? "");
+/**
+ * A time from the API with its offset. The backend works in UTC, and some
+ * databases return the time without saying so; JavaScript would then read it in
+ * the timezone of whichever computer renders the page.
+ */
+function withOffset(time: string | null): string | null {
+  if (!time) return null;
+  const local = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(time);
+  return local ? `${time.replace(" ", "T")}Z` : time;
+}
+
+/** The day it was in Riyadh, where the company is, for readers everywhere. */
+function formatDate(time: string | null, locale: string): string {
+  const date = new Date(withOffset(time) ?? "");
   if (Number.isNaN(date.getTime())) return "";
   return new Intl.DateTimeFormat(`${locale}-u-ca-gregory-nu-latn`, {
     year: "numeric",
@@ -112,7 +124,7 @@ function toArticle(row: NewsRow, locale: string): Article {
     excerpt: excerptOf(opening?.kind === "paragraph" ? opening.text : ""),
     body,
     image: row.featured_image_url || null,
-    published: row.published_at,
+    published: withOffset(row.published_at),
     date: formatDate(row.published_at, locale),
   };
 }

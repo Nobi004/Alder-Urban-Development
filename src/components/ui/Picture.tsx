@@ -13,6 +13,10 @@ interface PictureProps {
   children?: ReactNode;
 }
 
+/** Only our own files go through the optimizer. It refuses hosts and query strings
+ * it does not know, and an article picture can come from anywhere. */
+const OWN_FILE = /^\/media\/[^?#]+$/;
+
 /** A framed picture. Inside `Reveal` it drifts slowly as the page scrolls. */
 export function Picture({ src, alt, sizes, className, children }: PictureProps) {
   return (
@@ -23,9 +27,7 @@ export function Picture({ src, alt, sizes, className, children }: PictureProps) 
           alt={alt}
           fill
           sizes={sizes}
-          // Only our own files go through the optimizer. It refuses hosts it
-          // does not know, and an article picture can come from anywhere.
-          unoptimized={!src.startsWith("/media/")}
+          unoptimized={!OWN_FILE.test(src)}
           className="object-cover"
         />
         {children}

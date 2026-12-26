@@ -70,3 +70,20 @@ def test_stock_rbac(stock):
     login(stock, "stranger@alder.dev")
     assert stock.get(ITEMS).status_code == 403
     assert stock.post(ITEMS, json=ITEM).status_code == 403
+
+
+@pytest.mark.parametrize("kind, change", [("out", 7), ("out", 0), ("in", -7), ("in", 0)])
+def test_a_movement_against_its_own_direction_is_422(stock, kind, change):
+    login(stock, "super@alder.dev")
+    item_id = _create(stock)
+    movement = {"item_id": item_id, "movement_type": kind, "quantity_change": change}
+    assert stock.post(MOVEMENTS, json=movement).status_code == 422
+    assert stock.get(f"{ITEMS}/{item_id}").json()["quantity"] == ITEM["quantity"]
+
+
+def test_null_for_a_required_stock_field_is_422(stock):
+    login(stock, "super@alder.dev")
+    item_id = _create(stock)
+    for field in ("sku", "name", "category", "unit", "quantity", "reorder_point"):
+        assert stock.put(f"{ITEMS}/{item_id}", json={field: None}).status_code == 422
+    assert stock.put(f"{ITEMS}/{item_id}", json={"description": None}).status_code == 200

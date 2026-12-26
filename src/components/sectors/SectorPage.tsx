@@ -55,8 +55,8 @@ function listServices(
   if (key === "hospitality") {
     return (scene.rooms ?? []).map((room) => ({
       id: room.id,
-      title: pick(copy, `rooms.${room.nameKey}`),
-      text: pick(copy, `rooms.${room.descKey}`),
+      title: pick(copy, `rooms.${room.nameKey}`, room.nameKey),
+      text: pick(copy, `rooms.${room.descKey}`, room.descKey),
       details: page.details[room.nameKey] ?? [],
       picture: room.image,
       pictureAlt: pick(copy, room.imageAltKey ?? ""),
@@ -66,8 +66,8 @@ function listServices(
     key === "food" ? ["categories", scene.categories] : ["services", scene.services];
   return (entries ?? []).map((entry, index) => ({
     id: entry.id,
-    title: pick(copy, `${group}.${entry.labelKey}`),
-    text: pick(copy, `${group}.${entry.blurbKey}`),
+    title: pick(copy, `${group}.${entry.labelKey}`, entry.labelKey),
+    text: pick(copy, `${group}.${entry.blurbKey}`, entry.blurbKey),
     details: page.details[entry.labelKey] ?? [],
     pictureAlt: "",
     ...shot(index),
@@ -77,8 +77,8 @@ function listServices(
 /**
  * The page of one sector. All three share this order: opening, overview,
  * services, how it works, pictures, questions, next sector. The promises,
- * details, steps and questions are sample texts, so they show only while demo
- * content is on; blocks without content close up.
+ * details, steps, pictures and questions are samples, so they show only while
+ * demo content is on; blocks without content close up.
  */
 export async function SectorPage({ sector, locale }: { sector: SectorId; locale: string }) {
   const key = sectorKeys[sector];
@@ -96,7 +96,8 @@ export async function SectorPage({ sector, locale }: { sector: SectorId; locale:
     ({ title }) => title,
   );
   const amenities = key === "hospitality" ? (scene.amenities ?? []) : [];
-  const pictures = pageGallery[key] ?? [];
+  // Stock pictures, so they are demo content too.
+  const pictures = DEMO_CONTENT ? (pageGallery[key] ?? []) : [];
   const position = sectorNav.findIndex(({ section }) => section === sector);
   const next = sectorNav[(position + 1) % sectorNav.length];
   const name = nav(sectorNav[position].labelKey);
@@ -180,7 +181,7 @@ export async function SectorPage({ sector, locale }: { sector: SectorId; locale:
                   <ul className="mt-5 grid grid-cols-2 gap-x-8 md:grid-cols-3">
                     {amenities.map((amenity) => (
                       <li key={amenity.id} className="border-t border-line py-4 text-body">
-                        {pick(copy, `amenities.${amenity.labelKey}`)}
+                        {pick(copy, `amenities.${amenity.labelKey}`, amenity.labelKey)}
                       </li>
                     ))}
                   </ul>

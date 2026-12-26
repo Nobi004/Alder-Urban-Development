@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 
+import { readError } from "@/lib/admin/errors";
 import type {
   ScopeGrant,
   User,
@@ -61,6 +62,9 @@ export function UserManager({ initial, canManage }: UserManagerProps) {
     password: "",
   });
 
+  // New password for the user being edited. Sent only when filled in.
+  const [password, setPassword] = useState("");
+
   // Scope grant form state
   const [scopeGrants, setScopeGrants] = useState<ScopeGrant[]>([]);
   const [newScope, setNewScope] = useState<ScopeGrant>({
@@ -71,6 +75,10 @@ export function UserManager({ initial, canManage }: UserManagerProps) {
     can_publish: false,
     can_delete: false,
   });
+
+  // True once the opened user's grants are here. Saving replaces them all, so
+  // it must wait for them.
+  const [scopesLoaded, setScopesLoaded] = useState(false);
 
   const busy = status.kind === "saving";
 
@@ -108,16 +116,7 @@ export function UserManager({ initial, canManage }: UserManagerProps) {
         }),
       });
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          detail?: unknown;
-        } | null;
-        setStatus({
-          kind: "error",
-          message:
-            typeof data?.detail === "string"
-              ? data.detail
-              : "Create failed",
-        });
+        setStatus({ kind: "error", message: await readError(res, "Create failed") });
         return;
       }
       const created = (await res.json()) as User;
@@ -135,7 +134,11 @@ export function UserManager({ initial, canManage }: UserManagerProps) {
   // ---------------------------------------------------------------- edit
 
   function startEdit(user: User) {
+    if (editing?.id === user.id) return;
     setEditing({ ...user, scopes: [] });
+    setPassword("");
+    setScopeGrants([]);
+    setScopesLoaded(false);
     setCreating(false);
     setStatus({ kind: "idle" });
   }
@@ -156,26 +159,20 @@ export function UserManager({ initial, canManage }: UserManagerProps) {
           name: editing.name,
           role: editing.role,
           is_active: editing.is_active,
+          ...(password ? { password } : {}),
         }),
       });
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          detail?: unknown;
-        } | null;
-        setStatus({
-          kind: "error",
-          message:
-            typeof data?.detail === "string"
-              ? data.detail
-              : "Save failed",
-        });
+        setStatus({ kind: "error", message: await readError(res, "Save failed") });
         return;
       }
       const saved = (await res.json()) as User;
       setUsers((prev) =>
         prev.map((u) => (u.id === saved.id ? saved : u)),
       );
-      setEditing(null);
+      // Stays open: grants that are not saved yet would be lost.
+      setEditing((prev) => (prev?.id === saved.id ? { ...prev, ...saved } : prev));
+      setPassword("");
       setStatus({ kind: "saved", message: "User saved" });
     } catch {
       setStatus({
@@ -185,29 +182,29 @@ export function UserManager({ initial, canManage }: UserManagerProps) {
     }
   }
 
-  async function handleDeactivate() {
-    if (!editing) return;
+  async function handleDeactivate(user: User) {
     if (
       !window.confirm(
-        `Deactivate "${editing.email}"? This is audited and cannot be undone from the UI.`,
+        `Deactivate "${user.email}"? This is audited and cannot be undone from the UI.`,
       )
     )
       return;
+    setStatus({ kind: "saving" });
     try {
-      const res = await fetch(`/api/v1/users/${editing.id}`, {
+      const res = await fetch(`/api/v1/users/${user.id}`, {
         method: "DELETE",
       });
       if (!res.ok) {
-        setStatus({ kind: "error", message: "Deactivate failed" });
+        setStatus({ kind: "error", message: await readError(res, "Deactivate failed") });
         return;
       }
       setUsers((prev) =>
         prev.map((u) =>
-          u.id === editing.id ? { ...u, is_active: false } : u,
+          u.id === user.id ? { ...u, is_active: false } : u,
         ),
       );
-      setEditing(null);
-      setStatus({ kind: "saved", message: "User deactivated" });
+      setEditing((prev) => (prev?.id === user.id ? null : prev));
+      setStatus({ kind: "saved", message: `User ${user.email} deactivated` });
     } catch {
       setStatus({
         kind: "error",
@@ -218,15 +215,19 @@ export function UserManager({ initial, canManage }: UserManagerProps) {
 
   // ---------------------------------------------------------------- scopes
 
+  // Once per opened user: typing in the form must not load the grants again.
+  const editingId = editing?.id;
   useEffect(() => {
-    if (!editing) return;
+    if (!editingId) return;
+    let stale = false;
     (async () => {
       try {
-        const res = await fetch(`/api/v1/users/${editing.id}/scopes`);
+        const res = await fetch(`/api/v1/users/${editingId}/scopes`);
         if (res.ok) {
           const scopes = (await res.json()) as UserScope[];
+          if (stale) return;
           setEditing((prev) =>
-            prev ? { ...prev, scopes } : null,
+            prev?.id === editingId ? { ...prev, scopes } : prev,
           );
           setScopeGrants(
             scopes.map((s) => ({
@@ -238,12 +239,24 @@ export function UserManager({ initial, canManage }: UserManagerProps) {
               can_delete: s.can_delete,
             })),
           );
+          setScopesLoaded(true);
+          return;
         }
+        const message = await readError(res, "Could not load this user's scopes");
+        if (!stale) setStatus({ kind: "error", message });
       } catch {
-        // Ignore — scope management still works with empty grants
+        if (!stale) {
+          setStatus({
+            kind: "error",
+            message: "Cannot reach the admin API — is the backend running?",
+          });
+        }
       }
     })();
-  }, [editing]);
+    return () => {
+      stale = true;
+    };
+  }, [editingId]);
 
   async function handleSaveScopes() {
     if (!editing) return;
@@ -255,21 +268,12 @@ export function UserManager({ initial, canManage }: UserManagerProps) {
         body: JSON.stringify(scopeGrants),
       });
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          detail?: unknown;
-        } | null;
-        setStatus({
-          kind: "error",
-          message:
-            typeof data?.detail === "string"
-              ? data.detail
-              : "Save scopes failed",
-        });
+        setStatus({ kind: "error", message: await readError(res, "Save scopes failed") });
         return;
       }
       const body = (await res.json()) as { scopes: UserScope[] };
       setEditing((prev) =>
-        prev ? { ...prev, scopes: body.scopes } : null,
+        prev?.id === editing.id ? { ...prev, scopes: body.scopes } : prev,
       );
       setStatus({ kind: "saved", message: "Scopes saved" });
     } catch {
@@ -280,22 +284,30 @@ export function UserManager({ initial, canManage }: UserManagerProps) {
     }
   }
 
-  async function handleRevokeScope(scopeId: string) {
+  /** Rows after the saved ones are new, so only this form knows them. */
+  async function handleRevokeScope(index: number) {
     if (!editing) return;
+    const scopeId = editing.scopes[index]?.id;
+    if (!scopeId) {
+      setScopeGrants((prev) => prev.filter((_, i) => i !== index));
+      return;
+    }
+    setStatus({ kind: "saving" });
     try {
       const res = await fetch(
         `/api/v1/users/${editing.id}/scopes/${scopeId}`,
         { method: "DELETE" },
       );
       if (!res.ok) {
-        setStatus({ kind: "error", message: "Revoke failed" });
+        setStatus({ kind: "error", message: await readError(res, "Revoke failed") });
         return;
       }
       setEditing((prev) =>
-        prev
+        prev?.id === editing.id
           ? { ...prev, scopes: prev.scopes.filter((s) => s.id !== scopeId) }
-          : null,
+          : prev,
       );
+      setScopeGrants((prev) => prev.filter((_, i) => i !== index));
       setStatus({ kind: "saved", message: "Scope revoked" });
     } catch {
       setStatus({
@@ -418,6 +430,16 @@ export function UserManager({ initial, canManage }: UserManagerProps) {
         </div>
       )}
 
+      {/* With a form open, the form shows this. */}
+      {!creating && !editing && statusText ? (
+        <p
+          role={status.kind === "error" ? "alert" : "status"}
+          className="text-sm text-gold-600"
+        >
+          {statusText}
+        </p>
+      ) : null}
+
       {/* User list table */}
       <div className="overflow-x-auto rounded-lg border border-ink-100 bg-white">
         <table className="w-full text-left text-sm">
@@ -477,10 +499,7 @@ export function UserManager({ initial, canManage }: UserManagerProps) {
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          setEditing({ ...u, scopes: [] });
-                          handleDeactivate();
-                        }}
+                        onClick={() => handleDeactivate(u)}
                         disabled={busy || !u.is_active}
                         className="text-xs text-gold-600 hover:underline disabled:opacity-60"
                       >
@@ -570,6 +589,9 @@ export function UserManager({ initial, canManage }: UserManagerProps) {
               <input
                 className={INPUT}
                 type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="new-password"
                 placeholder="Leave blank to keep current"
                 disabled={!canManage}
               />
@@ -591,7 +613,7 @@ export function UserManager({ initial, canManage }: UserManagerProps) {
             {editing.is_active && editing.role !== "super_admin" ? (
               <button
                 type="button"
-                onClick={() => handleDeactivate()}
+                onClick={() => handleDeactivate(editing)}
                 disabled={busy || !canManage}
                 className="rounded border border-gold-600 px-4 py-2 text-xs text-gold-600 hover:bg-gold-50 disabled:opacity-60"
               >
@@ -657,10 +679,7 @@ export function UserManager({ initial, canManage }: UserManagerProps) {
                     <td className="px-4 py-2.5 text-right">
                       <button
                         type="button"
-                        onClick={() => {
-                          const s = editing.scopes[i];
-                          if (s) handleRevokeScope(s.id);
-                        }}
+                        onClick={() => handleRevokeScope(i)}
                         disabled={busy || !canManage}
                         className="text-xs text-gold-600 hover:underline disabled:opacity-60"
                       >
@@ -745,7 +764,7 @@ export function UserManager({ initial, canManage }: UserManagerProps) {
                     can_delete: false,
                   });
                 }}
-                disabled={busy || !canManage}
+                disabled={busy || !canManage || !scopesLoaded}
                 className="rounded bg-ink-950 px-4 py-2 text-xs text-paper transition-colors hover:bg-ink-700 disabled:opacity-60"
               >
                 Add
@@ -760,7 +779,7 @@ export function UserManager({ initial, canManage }: UserManagerProps) {
             <button
               type="button"
               onClick={handleSaveScopes}
-              disabled={busy || !canManage || scopeGrants.length === 0}
+              disabled={busy || !canManage || !scopesLoaded || scopeGrants.length === 0}
               className="rounded bg-ink-950 px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-ink-700 disabled:opacity-60"
             >
               {busy ? "Saving…" : "Save scopes"}

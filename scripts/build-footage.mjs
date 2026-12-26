@@ -31,11 +31,12 @@ const DISSOLVE = 0.8;
  * `crop` is [width, height, x, y] in the original's pixels, `size` the width of
  * the result. A `loop` starts at `from` and runs to `to`, then dissolves into
  * `lead`..`from`, so it ends exactly where it began. The others play once.
- * `blur` hides lettering: [width, height, x, y], where `t` is the second.
+ * `blur` hides lettering: a list of [width, height, x, y], where `t` is the second.
+ * `slow` stretches a clip to almost that many seconds and lets it come to rest.
  */
 const ROAD = { id: "9339061", fix: "eq=contrast=1.14:brightness=-0.01:gamma=1.2", loop: true, lead: 0, from: 1.6, to: 11.5 };
 const HARVEST = { id: "5450548", fix: "eq=gamma=0.86", loop: true, from: 4.8, to: 12.5 };
-const STORAGE = { id: "10817415", blur: [130, 44, "975+(t-3.2)*13", 478], fix: "eq=gamma=0.98", loop: true, from: 3.8, to: 12 };
+const STORAGE = { id: "10817415", blur: [[130, 44, "975+(t-3.2)*13", 478]], fix: "eq=gamma=0.98", loop: true, from: 3.8, to: 12 };
 const LOADING = { id: "6079419", fix: "eq=gamma=0.9", loop: true, from: 10.8, to: 18.5 };
 const OPEN_ROAD = { id: "14554258", fix: "eq=gamma=0.8:contrast=1.12:saturation=1.2,colortemperature=5600", fps: 25, loop: true, from: 0.8, to: 9 };
 const REFUEL = { id: "9109484", fix: "eq=gamma=0.8:saturation=0.8" };
@@ -55,7 +56,16 @@ const path = (points) =>
 const WALL_SIGN = path([[0.25, 939], [0.5, 894], [1, 820], [1.5, 759], [2, 708], [2.5, 666], [3, 629], [3.5, 592], [4, 565], [4.5, 541], [5, 528], [5.5, 515]]);
 
 /** From the repository: an older cut, whose original is no longer kept. */
-const CHANDELIER = { file: "public/media/scene-hospitality.mp4", blur: [116, 46, 556, WALL_SIGN], fix: "eq=gamma=1.12", from: 0.4, to: 5.4 };
+const CHANDELIER = {
+  file: "public/media/scene-hospitality.mp4",
+  // The sign, and the glasses that hang under it and on the other side.
+  blur: [[228, 130, 505, `${WALL_SIGN}-30`], [200, 110, 1690, `${WALL_SIGN}-20`]],
+  fix: "eq=gamma=1.12",
+  // Later the camera reaches a bar with bottles. Keep them out of the picture.
+  from: 0.3,
+  to: 1.8,
+  slow: 5,
+};
 const PUMP = { id: "14603999", fix: "colortemperature=5400" };
 
 /** The middle of a tall crop for phones, as a share of the picture's width. */
@@ -126,15 +136,21 @@ const original = (id) => {
 /** The original, with its lettering blurred. */
 const hide = (blur) => {
   if (!blur) return "[0:v]null";
-  const [w, h, x, y] = blur;
-  return (
-    `[0:v]split[whole][part];[part]crop=${w}:${h}:'${x}':'${y}',gblur=sigma=11[soft];` +
-    `[whole][soft]overlay='${x}':'${y}'`
+  const steps = blur.map(
+    ([w, h, x, y], i) =>
+      `split[whole${i}][part${i}];[part${i}]crop=${w}:${h}:'${x}':'${y}',gblur=sigma=11[soft${i}];` +
+      `[whole${i}][soft${i}]overlay='${x}':'${y}'`,
   );
+  return `[0:v]${steps.join(",")}`;
 };
 
+/** Slow motion with drawn in-between frames, easing out to a standstill. */
+const ease = (length, seconds) =>
+  `setpts='${seconds}*(1-pow(max(0,1-T/${length}),0.65))/TB',` +
+  `minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:vsbmc=1,`;
+
 async function clip(name, job) {
-  const { id, file: kept, fix, crop, size, crf = 25, fps, blur, loop, from, to, lead = from - DISSOLVE, webm } = job;
+  const { id, file: kept, fix, crop, size, crf = 25, fps, blur, loop, from, to, lead = from - DISSOLVE, slow, webm } = job;
   const input = kept ?? original(id);
   const file = join(OUT, name);
   const shape = `crop=${crop.join(":")},${fix},${LOOK},scale=${size}:-2:flags=lanczos,settb=AVTB${fps ? `,fps=${fps}` : ""}`;
@@ -142,7 +158,7 @@ async function clip(name, job) {
     ? `${hide(blur)},split[a][b];[a]trim=${from}:${to},setpts=PTS-STARTPTS,${shape}[body];` +
       `[b]trim=${lead}:${from},setpts=PTS-STARTPTS,${shape}[head];` +
       `[body][head]xfade=duration=${DISSOLVE - 0.02}:offset=${(to - from - DISSOLVE).toFixed(3)},${finish}[v]`
-    : `${hide(blur)},trim=${from}:${to},setpts=PTS-STARTPTS,${shape},${finish}[v]`;
+    : `${hide(blur)},trim=${from}:${to},setpts=PTS-STARTPTS,${slow ? ease(to - from, slow) : ""}${shape},${finish}[v]`;
   const common = ["-copyts", "-i", input, "-filter_complex", graph, "-map", "[v]", "-an", ...TAGS];
   await ffmpeg(...common, "-c:v", "libx264", "-preset", "slow", "-crf", String(crf), "-movflags", "+faststart", `${file}.mp4`);
   if (webm) await ffmpeg(...common, "-c:v", "libvpx-vp9", "-crf", "34", "-b:v", "0", "-row-mt", "1", "-cpu-used", "3", `${file}.webm`);

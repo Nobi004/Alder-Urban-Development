@@ -11,6 +11,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PageFade } from "@/components/motion/PageFade";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import "../globals.css";
+import "@/styles/print.css";
 
 /**
  * Prerenders `/en` and `/ar`. Required because the project runs with

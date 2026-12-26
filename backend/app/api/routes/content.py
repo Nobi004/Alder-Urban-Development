@@ -44,6 +44,7 @@ from ...db.base import utcnow
 from ...db.models import BLOCK_STATUSES, ContentBlock, ContentVersion, User
 from ...db.session import get_db
 from ...services.audit import log_action
+from ...services.media_refs import with_current_urls
 from ...services.revalidate import notify_next_revalidate
 
 router = APIRouter(prefix="/content", tags=["content"])
@@ -125,6 +126,18 @@ def _assert_scope_free(
         )
 
 
+def _flush_or_409(db: Session) -> None:
+    """Send the change now, so a lost race on the unique key is the same 409."""
+    try:
+        db.flush()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="A block with this type, entity and locale already exists",
+        )
+
+
 @router.get("", response_model=list[ContentBlockOut])
 def list_content(
     db: Session = Depends(get_db),
@@ -173,6 +186,7 @@ def create_content(
     if row.status == "published":
         row.published_at = utcnow()
     db.add(row)
+    _flush_or_409(db)  # also assigns the id the audit row references
 
     ip, user_agent = get_client_context(request)
     log_action(
@@ -186,15 +200,7 @@ def create_content(
         ip_address=ip,
         user_agent=user_agent,
     )
-    try:
-        db.commit()
-    except IntegrityError:
-        # Lost a race on the unique index — surface it as the same 409.
-        db.rollback()
-        raise HTTPException(
-            status_code=409,
-            detail="A block with this type, entity and locale already exists",
-        )
+    db.commit()
 
     if row.status == "published":
         background.add_task(notify_next_revalidate, _PUBLIC_PATHS)
@@ -295,6 +301,7 @@ def update_content(
     if updated_fields:
         row.updated_by = user.id
         row.updated_at = utcnow()
+        _flush_or_409(db)
         db.commit()
 
     now_published = row.status == "published"
@@ -348,6 +355,8 @@ def restore_version(
 
     if version.status != row.status:
         ensure_can_publish(db, user, "content_blocks")
+    # Another block may have taken the version's place since.
+    _assert_scope_free(db, version.block_type, version.entity_id, version.locale, row.id)
 
     # Snapshot the current state before overwriting (so it's recoverable).
     _snapshot_version(db, row, user)
@@ -359,7 +368,8 @@ def restore_version(
     row.block_type = version.block_type
     row.entity_id = version.entity_id
     row.locale = version.locale
-    row.content = dict(version.content)
+    # A file replaced since then has a new URL, and the old one is gone.
+    row.content = with_current_urls(db, dict(version.content))
     row.status = version.status
     row.updated_by = user.id
     row.updated_at = utcnow()
@@ -381,6 +391,7 @@ def restore_version(
         ip_address=ip,
         user_agent=user_agent,
     )
+    _flush_or_409(db)
     db.commit()
 
     now_published = row.status == "published"

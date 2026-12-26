@@ -19,7 +19,7 @@ export function ScrollIndicator({ label, className }: ScrollIndicatorProps) {
   return (
     <div
       aria-hidden="true"
-      className={cn("flex items-center gap-4 select-none", className)}
+      className={cn("flex items-center gap-4 select-none print:hidden", className)}
     >
       <span className="text-label font-medium text-paper/75">
         {label}

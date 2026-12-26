@@ -56,8 +56,8 @@ export function FoodScene({ content, copy, moreLabel, gallery }: FoodSceneProps)
                 items={(content.categories ?? []).map((entry, index) => ({
                   id: entry.id,
                   picture: foodCategoryPictures[index % foodCategoryPictures.length],
-                  label: pick(copy, `categories.${entry.labelKey}`),
-                  blurb: pick(copy, `categories.${entry.blurbKey}`),
+                  label: pick(copy, `categories.${entry.labelKey}`, entry.labelKey),
+                  blurb: pick(copy, `categories.${entry.blurbKey}`, entry.blurbKey),
                 }))}
               />
             </div>

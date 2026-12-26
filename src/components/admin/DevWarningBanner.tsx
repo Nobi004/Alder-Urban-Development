@@ -11,6 +11,7 @@ import { ADMIN_DEV_MODE } from "@/lib/admin/constants";
  */
 export function DevWarningBanner() {
   useEffect(() => {
+    if (!ADMIN_DEV_MODE) return;
     console.warn(
       "[DevMode] Admin authentication is disabled. Do not enable ADMIN_DEV_MODE in production.",
     );

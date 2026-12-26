@@ -54,9 +54,11 @@ export function SectorHero({
         const play = () =>
           void loadClip(video)
             .then(() => {
-              // Paused by the visitor while it was still loading.
-              if (alive && !video?.hasAttribute("data-idle") && !root.hasAttribute("data-motion-paused"))
-                playClip(video);
+              if (!alive || !video || video.hasAttribute("data-idle")) return;
+              // Paused by the visitor while it was still loading. It shows its first
+              // frame, so it is there when `MotionPause` plays it.
+              if (root.hasAttribute("data-motion-paused")) video.style.opacity = "1";
+              else playClip(video);
             })
             .catch(() => undefined);
         const rest = () => {

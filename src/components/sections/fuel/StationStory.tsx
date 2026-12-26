@@ -39,10 +39,10 @@ const shotFor = (index: number) => SHOTS[index % SHOTS.length];
  * screen, with motion allowed and JavaScript on.
  */
 const STICKY =
-  "[@media(min-height:40em)_and_(prefers-reduced-motion:no-preference)_and_(scripting:enabled)]:sticky";
+  "[@media_screen_and_(min-height:40em)_and_(prefers-reduced-motion:no-preference)_and_(scripting:enabled)]:sticky";
 const TALL_STEP =
-  "[@media(min-height:40em)_and_(prefers-reduced-motion:no-preference)_and_(scripting:enabled)]:min-h-[34svh] " +
-  "lg:[@media(min-height:40em)_and_(prefers-reduced-motion:no-preference)_and_(scripting:enabled)]:min-h-[52svh]";
+  "[@media_screen_and_(min-height:40em)_and_(prefers-reduced-motion:no-preference)_and_(scripting:enabled)]:min-h-[34svh] " +
+  "lg:[@media_screen_and_(min-height:40em)_and_(prefers-reduced-motion:no-preference)_and_(scripting:enabled)]:min-h-[52svh]";
 
 /** Fuel stations as a short film: one shot for each service as it is read. */
 export function StationStory({

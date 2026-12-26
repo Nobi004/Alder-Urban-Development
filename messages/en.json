@@ -100,7 +100,7 @@
           "concierge": "Concierge",
           "roomService": "Room service"
         },
-        "galleryTitle": "Inside our hotels",
+        "galleryTitle": "A hotel stay in pictures",
         "galleryHosp1Alt": "A hotel lobby",
         "galleryHosp2Alt": "A hotel corridor",
         "galleryHosp3Alt": "A detail of the reception desk",
@@ -395,7 +395,7 @@
       ]
     },
     "hospitality": {
-      "description": "Alder hotels in Saudi Arabia: rooms and suites, amenities, and what to expect from arrival to checkout.",
+      "description": "Alder hotels in Saudi Arabia: quiet rooms, good food and a warm welcome.",
       "statement": "Hotels for people who have travelled far enough today: quiet rooms, good food and a warm welcome.",
       "promises": [
         {
@@ -450,7 +450,7 @@
           "text": "Check out quickly, and ask us about the road ahead."
         }
       ],
-      "galleryTitle": "Inside our hotels",
+      "galleryTitle": "A hotel stay in pictures",
       "gallery": [
         {
           "title": "Lounge",
@@ -485,7 +485,7 @@
       ]
     },
     "fuel": {
-      "description": "Alder fuel stations in Saudi Arabia: petrol and diesel, a shop with fresh food, and basic vehicle care.",
+      "description": "Alder fuel stations in Saudi Arabia: fuel, fresh coffee and air for the tyres, in a place that is easy to enter and leave.",
       "statement": "Fuel, fresh coffee and air for the tyres, in a place that is easy to enter and easy to leave.",
       "promises": [
         {
@@ -563,7 +563,7 @@
   "Pages": {
     "about": {
       "title": "About",
-      "description": "Who Alder is: the story, the values, how the group is organised and who leads it.",
+      "description": "Who Alder is: one group for food, hospitality and fuel, and how its three businesses fit together.",
       "statement": "One group for food, hospitality and fuel, built on a simple idea: everyday things should work.",
       "storyLine1": "It started with",
       "storyLine2": "a practical question.",
@@ -652,7 +652,7 @@
     },
     "careers": {
       "title": "Careers",
-      "description": "Open roles at Alder in food supply, hospitality, fuel stations and group services, and how to apply.",
+      "description": "Careers at Alder: work in food supply, hospitality, fuel stations and group services.",
       "statement": "Work that people notice every day, in kitchens, cold stores, stations and offices.",
       "whyLine1": "What you can",
       "whyLine2": "expect from us.",
@@ -705,7 +705,7 @@
     },
     "contact": {
       "title": "Contact",
-      "description": "How to reach Alder: phone, email, head office and office hours, and the right team for your question.",
+      "description": "How to get in touch with Alder about food supply, hospitality, fuel stations or work.",
       "statement": "Tell us what you need and we will bring you to the right team.",
       "detailsLine1": "Reach us",
       "detailsLine2": "directly.",

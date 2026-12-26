@@ -408,7 +408,7 @@ export function Gallery({
           className="relative aspect-4/3 max-h-[max(12rem,calc(100svh_-_9.5rem))] w-full overflow-hidden sm:aspect-video lg:aspect-21/10"
         >
           <div ref={zoomRef} className="absolute inset-0">
-            <div ref={stripRef} className="flex size-full select-none">
+            <div ref={stripRef} data-strip className="flex size-full select-none">
               {items.map((item, slide) => (
                 <div
                   key={`${slide}-${item.src}`}

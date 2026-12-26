@@ -23,11 +23,33 @@ is no longer true, and add one line to the log.
 
 ## Known bugs
 
+- Turning a phone can lose the reading position, by a lot on the homepage, because the
+  page height changes. Measured in emulated Chrome only.
+- Many sign-in attempts at the same moment can pass the limit of 5 (19 of 40 in a test).
 - Without JavaScript the "not found" page is blank (its status is still 404), because
   Next.js builds that page in the browser. Every other page can be read without it.
 
+## Before the backend goes online
+
+- Everyone is signed out once by the session change of 2026-12-26.
+- Run `python -m app.db.bootstrap init`: production does not start without the new
+  `revoked_tokens` table.
+- A PostgreSQL database made before 2026-12-26 keeps a rule that deletes a block's
+  history with the block. Remove it once: `ALTER TABLE content_versions DROP CONSTRAINT
+  fk_content_versions_content_block_id_content_blocks;`
+- Set the same `REVALIDATE_SECRET` in both apps ([vercel-cicd.md](vercel-cicd.md)).
+- Password hashes that the audit log recorded before 2026-12-26 stay there, because it is
+  append-only. The local development database has none.
+- The changed nginx template has not been run.
+
 ## Gaps
 
+- SVG files uploaded before 2026-12-26 stay in the media folder. New ones are refused.
+- A grant limited to one sector gives no access: the routes never ask for a sector.
+- Editors who may only edit can still change published text (**owner decision**).
+- Stock can go below zero (**owner decision**).
+- With demo content off, the pictures on the sector pages hide, but the food pictures on
+  the homepage stay (**owner decision**).
 - **After the permission fix:** publishing now needs `can_publish`. Editors who
   published with only `can_edit` must be granted it on the Users page. The admin
   UI shows or hides controls by role, not by scope, so such a user still sees the
@@ -36,7 +58,8 @@ is no longer true, and add one line to the log.
   history. Make sure no real account uses it.
 - AI: no screen to save the Groq key, and no test against the real service. AI
   assist needs the `content_blocks` scope even in the news and careers editors.
-- Structured content blocks (hero, intro, sectors) are edited as raw JSON.
+- Structured content blocks (hero, intro, sectors) are edited as JSON. New blocks start with
+  the right fields; sector lists are not among them.
 - The browser tests (`npm run test:motion`) are not in `npm run check` or CI.
 - The Arabic film captions need a native check.
 - The new animations were tested only in Chrome on this computer: no real phone,
@@ -94,6 +117,7 @@ Open product and hosting questions are in [requirements.md](requirements.md#tbd)
 
 | Date | Change |
 | --- | --- |
+| 2026-12-26 | Fixed what a full check of the project found. Security: safe secrets and settings, sign-in limit, sessions end on sign-out and password change, no SVG or disguised uploads, no staff IDs in public answers, no password hashes in the audit log. Admin: grants, password reset, Deactivate, first contact entry, new blocks, late AI answers, error messages, audit filter. Site: phone menu, header after a click, print styles, first headings, failing clips and their memory, broken addresses, published lists, dates. The hotel clip was cut again so no bar or other venue's sign shows. An independent review followed; its findings are fixed or listed under Known bugs and Gaps. New: 87 backend tests in three files and 23 browser tests in two. |
 | 2026-12-26 | Final pass over every page in both languages. Header and small text over bright pictures are darker behind, so they reach contrast 4.5. English pages load 96 KB of fonts instead of 258 KB; sector card clips wait for scrolling. Main content on the simulated phone: 0.9 s on the homepage, 1.7 s on the other pages (was 1.1 and 2.1). New "not found" design. A broken percent code in an address leads to it instead of an error. New `a11y.spec.ts`; `axe-core` is now a direct dev dependency. |
 | 2026-12-26 | About, News, Careers, Contact, privacy and terms pages in both languages, with pages for each article and role. Menus, footer, homepage and sitemap lead to them. Published news, roles and legal texts replace the samples. New `published.spec.ts` checks that with a stand-in backend; tests that used menu links to homepage sections now use the hero buttons, because the menu leads to pages. |
 | 2026-12-26 | Three sector pages in both languages (opening shot, overview, services, steps, pictures, questions, next sector) and a Sectors menu with pictures. Homepage cards, sections and footer link to them. Own titles, addresses and sitemap entries. New `pages.spec.ts`; tests that used the Hospitality menu link now use News, because the sectors lead to pages. |

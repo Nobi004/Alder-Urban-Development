@@ -31,8 +31,8 @@ interface PageMeta {
 /**
  * Locale-aware metadata for every page. Without `page` it is the homepage's.
  *
- * `alternates.languages` publishes hreflang pairs for both locales, and the
- * next-intl proxy mirrors them onto the `Link` response header. The canonical
+ * `alternates.languages` publishes hreflang pairs for both locales; the sitemap
+ * repeats them. No `Link` response header does (`src/i18n/routing.ts`). The canonical
  * origin comes from NEXT_PUBLIC_SITE_URL — no domain is hardcoded.
  */
 export async function createMetadata(locale: Locale, page?: PageMeta): Promise<Metadata> {

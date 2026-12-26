@@ -229,9 +229,9 @@ Nothing else hardcodes brand values.
 | Layout | logical properties everywhere (`ms-`/`me-`, `start-`/`end-`, `rtl:` variants) — **not** a mirrored English DOM |
 | Copy | `messages/en.json`, `messages/ar.json`; hero, intro and sector copy is replaced by published content blocks when they exist |
 | Language switch | real `<a>` links that keep the current pathname and swap only the prefix |
-| SEO | per-locale `generateMetadata` + `alternates.languages` hreflang; next-intl also emits the `Link` response header |
+| SEO | per-locale `generateMetadata` + `alternates.languages` hreflang, and the sitemap |
 
-Namespaces: `Nav`, `Meta`, `A11y`, `Home`, `Demo`, `Footer`, `NotFound`.
+Namespaces: `Nav`, `Meta`, `A11y`, `Home`, `Footer`, `NotFound`, `Journey`, `Demo`, `Gallery`, `Actions`, `SectorPages`, `Pages`.
 
 Verified: `/ar` renders `dir="rtl"` with Arabic navigation and leaks no
 English nav labels (`npm run verify`).
@@ -366,8 +366,9 @@ The frontend is set up for Vercel (`vercel.json`,
 [docs/vercel-cicd.md](docs/vercel-cicd.md)). Where the backend will run is not
 decided yet. See [docs/decisions.md](docs/decisions.md).
 
-Set `NEXT_PUBLIC_SITE_URL`, `FASTAPI_URL`, `FASTAPI_INTERNAL_URL` and
-`REVALIDATE_SECRET` for the frontend. Backend variables are listed in
+Set `NEXT_PUBLIC_SITE_URL`, `FASTAPI_URL`, `FASTAPI_INTERNAL_URL`,
+`REVALIDATE_SECRET` and, once the real content is in, `DEMO_CONTENT=false` for the
+frontend. Backend variables are listed in
 `backend/.env.example`.
 
 ---

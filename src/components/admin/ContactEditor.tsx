@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
+import { readError } from "@/lib/admin/errors";
 import type { Contact, ContactUpdateResponse } from "@/lib/admin/types";
 
 const INPUT =
@@ -14,6 +15,17 @@ type Status =
   | { kind: "saved"; message: string }
   | { kind: "error"; message: string };
 
+/** The form: every field is text, and empty when nothing is saved. */
+function toDraft(contact: Contact | null) {
+  return {
+    address_en: contact?.address_en ?? "",
+    address_ar: contact?.address_ar ?? "",
+    phone: contact?.phone ?? "",
+    email: contact?.email ?? "",
+    map_url: contact?.map_url ?? "",
+  };
+}
+
 interface ContactEditorProps {
   initial: Contact | null;
   canManage: boolean;
@@ -23,41 +35,51 @@ export function ContactEditor({
   initial,
   canManage,
 }: ContactEditorProps) {
-  const [draft, setDraft] = useState<Contact | null>(initial);
+  const [draft, setDraft] = useState(() => toDraft(initial));
+  const [saved, setSaved] = useState(() => toDraft(initial));
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
   const busy = status.kind === "saving";
 
   async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!draft) return;
+    const address_en = draft.address_en.trim();
+    const address_ar = draft.address_ar.trim();
+    // The API takes no empty address, so clearing one cannot be saved.
+    if ((!address_en && saved.address_en) || (!address_ar && saved.address_ar)) {
+      setStatus({
+        kind: "error",
+        message: "A saved address can be changed but not removed",
+      });
+      return;
+    }
     setStatus({ kind: "saving" });
     try {
       const res = await fetch("/api/v1/contact", {
         method: "PUT",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          address_en: draft.address_en,
-          address_ar: draft.address_ar,
-          phone: draft.phone || null,
-          email: draft.email || null,
-          map_url: draft.map_url || null,
+          ...(address_en ? { address_en } : {}),
+          ...(address_ar ? { address_ar } : {}),
+          phone: draft.phone.trim() || null,
+          email: draft.email.trim() || null,
+          map_url: draft.map_url.trim() || null,
         }),
       });
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          detail?: unknown;
-        } | null;
-        setStatus({
-          kind: "error",
-          message:
-            typeof data?.detail === "string" ? data.detail : "Save failed",
-        });
+        setStatus({ kind: "error", message: await readError(res, "Save failed") });
         return;
       }
       const body = (await res.json()) as ContactUpdateResponse;
-      setStatus({ kind: "saved", message: `Saved ${body.updated_fields.join(", ")}` });
-      setDraft(body.contact);
+      setStatus({
+        kind: "saved",
+        message:
+          body.updated_fields.length > 0
+            ? `Saved ${body.updated_fields.join(", ")}`
+            : "No changes to save.",
+      });
+      setDraft(toDraft(body.contact));
+      setSaved(toDraft(body.contact));
     } catch {
       setStatus({
         kind: "error",
@@ -80,9 +102,9 @@ export function ContactEditor({
             <textarea
               className={INPUT}
               rows={3}
-              value={draft?.address_en ?? ""}
+              value={draft.address_en}
               onChange={(e) =>
-                setDraft(draft ? { ...draft, address_en: e.target.value || "" } : null)
+                setDraft((prev) => ({ ...prev, address_en: e.target.value }))
               }
               disabled={!canManage}
             />
@@ -93,9 +115,9 @@ export function ContactEditor({
               className={INPUT}
               rows={3}
               dir="rtl"
-              value={draft?.address_ar ?? ""}
+              value={draft.address_ar}
               onChange={(e) =>
-                setDraft(draft ? { ...draft, address_ar: e.target.value || "" } : null)
+                setDraft((prev) => ({ ...prev, address_ar: e.target.value }))
               }
               disabled={!canManage}
             />
@@ -104,9 +126,9 @@ export function ContactEditor({
             <label className={LABEL}>Phone</label>
             <input
               className={INPUT}
-              value={draft?.phone ?? ""}
+              value={draft.phone}
               onChange={(e) =>
-                setDraft(draft ? { ...draft, phone: e.target.value || null } : null)
+                setDraft((prev) => ({ ...prev, phone: e.target.value }))
               }
               disabled={!canManage}
             />
@@ -116,9 +138,9 @@ export function ContactEditor({
             <input
               className={INPUT}
               type="email"
-              value={draft?.email ?? ""}
+              value={draft.email}
               onChange={(e) =>
-                setDraft(draft ? { ...draft, email: e.target.value || null } : null)
+                setDraft((prev) => ({ ...prev, email: e.target.value }))
               }
               disabled={!canManage}
             />
@@ -128,9 +150,9 @@ export function ContactEditor({
             <input
               className={INPUT}
               type="url"
-              value={draft?.map_url ?? ""}
+              value={draft.map_url}
               onChange={(e) =>
-                setDraft(draft ? { ...draft, map_url: e.target.value || null } : null)
+                setDraft((prev) => ({ ...prev, map_url: e.target.value }))
               }
               disabled={!canManage}
             />

@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { readError } from "@/lib/admin/errors";
 
 const INPUT =
   "w-full rounded border border-ink-100 bg-paper px-3 py-2 text-sm text-ink-900 focus:border-gold-600 focus:outline-none disabled:opacity-60";
@@ -29,8 +31,23 @@ export function AIAssistDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // The answer still being waited for. Closing the dialog, or the form around
+  // it (another record is opened), drops it.
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
+
+  function close() {
+    pending.current?.abort();
+    pending.current = null;
+    setBusy(false);
+    setError(null);
+    onClose();
+  }
+
   async function generate() {
     if (!instruction.trim()) return;
+    const request = new AbortController();
+    pending.current = request;
     setBusy(true);
     setError(null);
     try {
@@ -43,25 +60,22 @@ export function AIAssistDialog({
           current_content: currentText,
           instruction,
         }),
+        signal: request.signal,
       });
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          detail?: unknown;
-        } | null;
-        setError(
-          typeof data?.detail === "string"
-            ? data.detail
-            : "AI generation failed",
-        );
+        const message = await readError(res, "AI generation failed");
+        if (!request.signal.aborted) setError(message);
         return;
       }
       const body = (await res.json()) as { result: string };
+      if (request.signal.aborted) return;
       onResult(body.result);
       onClose();
     } catch {
+      if (request.signal.aborted) return;
       setError("Cannot reach the admin API — is the backend running?");
     } finally {
-      setBusy(false);
+      if (!request.signal.aborted) setBusy(false);
     }
   }
 
@@ -69,13 +83,13 @@ export function AIAssistDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
+      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={close} />
       <div className="relative bg-white rounded-lg border border-ink-100 p-6 w-full max-w-2xl shadow-xl">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-display text-xl text-ink-950">AI Assist</h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={close}
             className="text-xs text-ink-500 hover:text-ink-900"
           >
             ✕
@@ -106,7 +120,7 @@ export function AIAssistDialog({
             </button>
             <button
               type="button"
-              onClick={onClose}
+              onClick={close}
               className="rounded border border-ink-100 px-4 py-2 text-sm text-ink-700 hover:bg-ink-50 disabled:opacity-60"
             >
               Cancel

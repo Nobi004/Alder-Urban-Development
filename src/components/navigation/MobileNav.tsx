@@ -235,7 +235,7 @@ function MenuPanel({ open, onClose, reducedMotion, onClosed }: MenuPanelProps) {
       </nav>
 
       <div ref={footerRef} className="shrink-0 border-t border-paper/15 px-6 py-5">
-        <LocaleSwitcher label={t("localeSwitcherLabel")} />
+        <LocaleSwitcher label={t("localeSwitcherLabel")} onNavigate={onClose} />
       </div>
 
       {/* The curtain's lower edge. Part of the panel, so it travels with it. */}

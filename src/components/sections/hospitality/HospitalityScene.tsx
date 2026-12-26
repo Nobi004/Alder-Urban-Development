@@ -43,7 +43,7 @@ export function HospitalityScene({ content, copy, moreLabel }: SectorSceneProps)
                 <ul className="mt-4 grid grid-cols-2 gap-x-8">
                   {amenities.map((amenity) => (
                     <li key={amenity.id} className="border-t border-line py-3 text-small">
-                      {pick(copy, `amenities.${amenity.labelKey}`)}
+                      {pick(copy, `amenities.${amenity.labelKey}`, amenity.labelKey)}
                     </li>
                   ))}
                 </ul>
@@ -56,13 +56,13 @@ export function HospitalityScene({ content, copy, moreLabel }: SectorSceneProps)
               title={content.roomsTitle}
               rooms={rooms.map((room) => ({
                 id: room.id,
-                name: pick(copy, `rooms.${room.nameKey}`),
-                description: pick(copy, `rooms.${room.descKey}`),
+                name: pick(copy, `rooms.${room.nameKey}`, room.nameKey),
+                description: pick(copy, `rooms.${room.descKey}`, room.descKey),
                 image: room.image,
                 imageAlt: pick(copy, room.imageAltKey ?? ""),
                 features: amenities
                   .filter(({ id }) => room.amenityIds?.includes(id))
-                  .map(({ labelKey }) => pick(copy, `amenities.${labelKey}`))
+                  .map(({ labelKey }) => pick(copy, `amenities.${labelKey}`, labelKey))
                   .filter(Boolean),
               }))}
             />

@@ -6,11 +6,11 @@ PUT   /api/v1/media/:id/replace — replace the underlying file
 DELETE /api/v1/media/:id   — delete file + DB row
 
 Every change is audited. Replacement writes the new file under a new UUID
-name and only removes the old file after the DB commit succeeds, so a
-failed replace never loses the original.
+name, because /media/* is cached for a year, and points the content that used
+the old URL at the new one in the same transaction. The old file is removed
+only after the commit succeeds, so a failed replace never loses the original.
 """
 
-from pathlib import Path
 from uuid import uuid4
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Request, UploadFile
@@ -24,18 +24,32 @@ from ...db.base import utcnow
 from ...db.models import Media, User
 from ...db.session import get_db
 from ...services.audit import log_action
+from ...services.images import read_image
+from ...services.media_refs import replace_media_url
 from ...services.revalidate import notify_next_revalidate
 
 router = APIRouter(prefix="/media", tags=["media"])
 
-_ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", ".ico", ".avif"}
-
 # Media appears on public pages — changes bust both locales.
 _PUBLIC_PATHS = ["/en", "/ar"]
+# Other pages that can show a replaced file.
+_REFERENCE_PATHS = [
+    f"/{locale}/{page}" for locale in ("en", "ar") for page in ("news", "privacy", "terms")
+]
 
 
 def _out(row: Media) -> MediaOut:
     return MediaOut.model_validate(row)
+
+
+def _file_fields(row: Media) -> dict:
+    return {
+        "url": row.url,
+        "filename": row.filename,
+        "original_name": row.original_name,
+        "content_type": row.content_type,
+        "size": row.size,
+    }
 
 
 def _get_or_404(db: Session, media_id: str) -> Media:
@@ -106,7 +120,7 @@ def update_media(
 
 
 @router.put("/{media_id}/replace", response_model=MediaUpdateResponse)
-async def replace_media(
+def replace_media(
     media_id: str,
     request: Request,
     background: BackgroundTasks,
@@ -115,91 +129,61 @@ async def replace_media(
     user: User = Depends(require_scope("media", "edit")),
 ) -> MediaUpdateResponse:
     row = _get_or_404(db, media_id)
-    settings = get_settings()
+    content, ext, content_type = read_image(file)
 
-    original = file.filename or ""
-    ext = Path(original).suffix.lower()
-    if ext not in _ALLOWED_EXTENSIONS:
-        allowed = ", ".join(sorted(_ALLOWED_EXTENSIONS))
-        raise HTTPException(
-            status_code=400,
-            detail=f"File type '{ext or 'unknown'}' not allowed — use: {allowed}",
-        )
-
-    content = await file.read()
-    if not content:
-        raise HTTPException(status_code=400, detail="Empty file")
-    if len(content) > settings.max_upload_bytes:
-        limit_mb = settings.max_upload_bytes // (1024 * 1024)
-        raise HTTPException(
-            status_code=413, detail=f"File exceeds the {limit_mb} MB limit"
-        )
-
-    media_dir = settings.media_path
+    media_dir = get_settings().media_path
     media_dir.mkdir(parents=True, exist_ok=True)
 
-    old_filename = row.filename
+    old_value = _file_fields(row)
     new_filename = f"{uuid4().hex}{ext}"
     new_path = media_dir / new_filename
-    new_path.write_bytes(content)
-
-    old_value = {
-        "url": row.url,
-        "filename": row.filename,
-        "original_name": row.original_name,
-        "content_type": row.content_type,
-        "size": row.size,
-    }
-
     ip, user_agent = get_client_context(request)
 
-    # Update the row first; only delete the old file after commit succeeds.
-    row.filename = new_filename
-    row.url = f"/media/{new_filename}"
-    row.original_name = original
-    row.content_type = file.content_type or ""
-    row.size = len(content)
-    row.uploaded_by = user.id
-    row.updated_at = utcnow()
-
     try:
+        new_path.write_bytes(content)
+        row.filename = new_filename
+        row.url = f"/media/{new_filename}"
+        row.original_name = file.filename or ""
+        row.content_type = content_type
+        row.size = len(content)
+        row.uploaded_by = user.id
+        row.updated_at = utcnow()
+        log_action(
+            db,
+            actor_id=user.id,
+            actor_email=user.email,
+            entity_type="media",
+            entity_id=row.id,
+            action="replace",
+            old_value=old_value,
+            new_value=_file_fields(row),
+            ip_address=ip,
+            user_agent=user_agent,
+        )
+        moved = replace_media_url(
+            db,
+            old_url=old_value["url"],
+            new_url=row.url,
+            user=user,
+            ip_address=ip,
+            user_agent=user_agent,
+        )
         db.commit()
     except Exception:
-        # Rollback and clean up the new file — the old file is untouched.
+        # Nothing was saved: drop the new file, the old one is untouched.
         db.rollback()
-        try:
-            new_path.unlink()
-        except OSError:
-            pass
+        new_path.unlink(missing_ok=True)
         raise
 
     # Commit succeeded — remove the old file.
     try:
-        (media_dir / old_filename).unlink()
+        (media_dir / old_value["filename"]).unlink()
     except OSError:
         pass
 
-    log_action(
-        db,
-        actor_id=user.id,
-        actor_email=user.email,
-        entity_type="media",
-        entity_id=row.id,
-        action="replace",
-        old_value=old_value,
-        new_value={
-            "url": row.url,
-            "filename": row.filename,
-            "original_name": row.original_name,
-            "content_type": row.content_type,
-            "size": row.size,
-        },
-        ip_address=ip,
-        user_agent=user_agent,
+    background.add_task(
+        notify_next_revalidate, _PUBLIC_PATHS + (_REFERENCE_PATHS if moved else [])
     )
-    db.commit()
-    background.add_task(notify_next_revalidate, _PUBLIC_PATHS)
-
     return MediaUpdateResponse(media=_out(row), updated_fields=["replace"])
 
 
@@ -211,13 +195,7 @@ def delete_media(
     user: User = Depends(require_scope("media", "delete")),
 ) -> dict:
     row = _get_or_404(db, media_id)
-    old_value = {
-        "url": row.url,
-        "filename": row.filename,
-        "original_name": row.original_name,
-        "content_type": row.content_type,
-        "size": row.size,
-    }
+    old_value = _file_fields(row)
 
     ip, user_agent = get_client_context(request)
     log_action(
