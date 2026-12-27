@@ -6,6 +6,7 @@ lru_cache, so the first read must already see these values.
 
 import os
 import tempfile
+from functools import partial
 
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["JWT_SECRET"] = "test-secret"
@@ -16,6 +17,12 @@ os.environ["REVALIDATE_SECRET"] = ""
 # Uploads write here during tests — a session-scoped temp dir, never the
 # repo's public/media.
 os.environ["MEDIA_DIR"] = tempfile.mkdtemp(prefix="alder-test-media-")
+
+import bcrypt
+
+# Every test seeds four users. At the real cost that hashing takes minutes, so
+# tests use the cheapest one. Before the app import too: it hashes on import.
+bcrypt.gensalt = partial(bcrypt.gensalt, rounds=4)
 
 import pytest
 from fastapi.testclient import TestClient
