@@ -7,12 +7,10 @@ is no longer true, and add one line to the log.
 
 ## Current state
 
-- The admin panel (phases B1 to B9) is in `feat/admin-panel`, not yet in `main`.
-  The pull request is [#2](https://github.com/Nobi004/Alder-Urban-Development/pull/2).
+- The admin panel (phases B1 to B9) and the redesigned public site are in `main`.
 - The public site has a homepage, three sector pages (`/sectors/...`), About, News
   (list and articles), Careers (list and roles), Contact, Privacy and Terms, in two
-  languages. It was redesigned on the
-  branch `feat/site-redesign` (pushed, no pull request): new colours and type scale, real
+  languages. The redesign brought new colours and type scale, real
   footage, demo content in every gap ([decisions.md](decisions.md)).
 - The homepage has a scroll-driven film after the introduction: six real shots,
   from the harvest to a warehouse, the loading dock, the road, a fuel station and
@@ -96,7 +94,7 @@ is no longer true, and add one line to the log.
 The owner approved a redesign plan on 2026-12-25. Done: design system, demo
 content, homepage (look approved), sector pages, the About, News, Careers, Contact,
 privacy and terms pages, and the Arabic, phone, accessibility and speed pass. The plan
-is complete. It has not been reviewed or merged.
+is complete and merged.
 
 The steps below are the rest of the backlog, which the owner has not confirmed.
 
@@ -120,6 +118,7 @@ Open product and hosting questions are in [requirements.md](requirements.md#tbd)
 
 | Date | Change |
 | --- | --- |
+| 2026-12-27 | Backend tests use the cheapest bcrypt cost, set in `backend/tests/conftest.py`: 235 tests in 18 s on this computer (about 4 minutes in CI before). The app keeps cost 12. |
 | 2026-12-27 | Clips after the hero never started on iPhone, because the page waited for a picture before playing. They now play at once, and a tap starts footage that the phone refused. Report in `mobile-animation-report.md`. New `phone-clips.spec.ts`. |
 | 2026-12-26 | Fixed what a full check of the project found. Security: safe secrets and settings, sign-in limit, sessions end on sign-out and password change, no SVG or disguised uploads, no staff IDs in public answers, no password hashes in the audit log. Admin: grants, password reset, Deactivate, first contact entry, new blocks, late AI answers, error messages, audit filter. Site: phone menu, header after a click, print styles, first headings, failing clips and their memory, broken addresses, published lists, dates. The hotel clip was cut again so no bar or other venue's sign shows. An independent review followed; its findings are fixed or listed under Known bugs and Gaps. New: 87 backend tests in three files and 23 browser tests in two. |
 | 2026-12-26 | Final pass over every page in both languages. Header and small text over bright pictures are darker behind, so they reach contrast 4.5. English pages load 96 KB of fonts instead of 258 KB; sector card clips wait for scrolling. Main content on the simulated phone: 0.9 s on the homepage, 1.7 s on the other pages (was 1.1 and 2.1). New "not found" design. A broken percent code in an address leads to it instead of an error. New `a11y.spec.ts`; `axe-core` is now a direct dev dependency. |
