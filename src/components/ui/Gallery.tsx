@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { Clip } from "@/components/media/Clip";
-import { loadClip, playClip, stopClip } from "@/lib/motion/clip";
+import { loadClip, playClip, startVideo, stopClip } from "@/lib/motion/clip";
 import { gsap, ScrollTrigger } from "@/lib/motion/gsap";
 import { DURATION, EASE, MEDIA, SCRUB } from "@/lib/motion/tokens";
 import { useScopedGsap } from "@/lib/motion/useScopedGsap";
@@ -161,12 +161,11 @@ export function Gallery({
           if (other !== slide) stopClip(video);
         });
         if (!videos[slide]) return;
-        playClip(videos[slide]);
-        // It cannot play: the still shows, and the button offers to try again.
-        loadClip(videos[slide]).catch(() => {
-          if (targetRef.current === slide) setRunning(false);
-        });
         setRunning(true);
+        // It cannot play: the still shows, and the button offers to try again.
+        void playClip(videos[slide]).then((plays) => {
+          if (!plays && targetRef.current === slide) setRunning(false);
+        });
         void loadClip(videos[slide + 1]).catch(() => undefined);
       };
 
@@ -192,7 +191,7 @@ export function Gallery({
         else if (video.ended || !video.currentTime) startShot();
         else {
           setRunning(true);
-          void video.play().catch(() => setRunning(false));
+          void startVideo(video, () => running).catch(() => setRunning(false));
         }
       };
 
@@ -355,8 +354,16 @@ export function Gallery({
             if (tour && slide < total - 1 && !draggable?.isPressed) moveTo(slide + 1);
             else setRunning(false);
           };
+          // Refused at first, then started by a tap.
+          const started = () => {
+            if (slide === targetRef.current && onScreen && !paused) setRunning(true);
+          };
           video?.addEventListener("ended", next);
-          return () => video?.removeEventListener("ended", next);
+          video?.addEventListener("playing", started);
+          return () => {
+            video?.removeEventListener("ended", next);
+            video?.removeEventListener("playing", started);
+          };
         });
         gsap.ticker.add(paintBars);
 

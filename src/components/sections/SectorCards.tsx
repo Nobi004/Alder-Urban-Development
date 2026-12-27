@@ -38,7 +38,7 @@ export function SectorCards({ cards }: { cards: readonly SectorCard[] }) {
       gsap.matchMedia().add(MEDIA.any, () => {
         const stops = items.map((item, index) => {
           const replay = () => {
-            if (videos[index]?.paused) playClip(videos[index]);
+            if (videos[index]?.paused) void playClip(videos[index]);
           };
           // Each on its own: on a phone they are far apart, and nothing is
           // fetched before the visitor scrolls.

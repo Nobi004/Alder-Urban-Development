@@ -5,6 +5,9 @@
  * A shot is fetched whole. Streaming several videos at once can use up the
  * browser's connections to the server, and then none of them starts. It stays in
  * memory until `releaseClip`.
+ *
+ * Never wait for a picture before `play()`: iPhones load none until they are asked
+ * to play, so the shot would never start.
  */
 
 import { MEDIA } from "./tokens";
@@ -17,6 +20,43 @@ const tries = new WeakMap<HTMLVideoElement, number>();
 /** Shots that should be playing, also while they still load. */
 const wanted = new WeakSet<HTMLVideoElement>();
 
+/** Videos the browser refused to start, and whether each should still play. */
+const refused = new Map<HTMLVideoElement, () => boolean>();
+
+function retryRefused(event: Event): void {
+  // A button decides for its own video.
+  if (event.target instanceof Element && event.target.closest("button")) return;
+  const waiting = [...refused];
+  refused.clear();
+  removeEventListener("touchend", retryRefused);
+  removeEventListener("click", retryRefused);
+  for (const [video, isWanted] of waiting) {
+    if (isWanted()) startVideo(video, isWanted).catch(() => undefined);
+  }
+}
+
+/**
+ * Plays a video and shows it once it moves. Some phones, such as an iPhone saving
+ * power, refuse until the visitor taps. Then the next tap tries again, if
+ * `isWanted` still says so.
+ */
+export async function startVideo(video: HTMLVideoElement, isWanted: () => boolean): Promise<void> {
+  try {
+    await video.play();
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "NotAllowedError") {
+      refused.set(video, isWanted);
+      // Both: an iPhone sends no click for a tap on plain text or a picture.
+      addEventListener("touchend", retryRefused);
+      addEventListener("click", retryRefused);
+    }
+    throw error;
+  }
+  refused.delete(video);
+  video.style.opacity = "1";
+}
+
+/** Resolves when the shot is fetched and can be asked to play. */
 export function loadClip(video: HTMLVideoElement | null | undefined): Promise<void> {
   if (!video?.dataset.src) return Promise.resolve();
   const started = loads.get(video);
@@ -31,18 +71,13 @@ export function loadClip(video: HTMLVideoElement | null | undefined): Promise<vo
   const { signal } = request;
   const ready = fetch((window.matchMedia(MEDIA.phone).matches && phoneSrc) || src, { signal })
     .then((response) => (response.ok ? response.blob() : Promise.reject(new Error("No clip"))))
-    .then(
-      (blob) =>
-        new Promise<void>((resolve, reject) => {
-          signal.throwIfAborted();
-          const once = { once: true, signal };
-          video.addEventListener("loadeddata", () => resolve(), once);
-          video.addEventListener("error", () => reject(new Error("No clip")), once);
-          signal.addEventListener("abort", () => reject(signal.reason), { once: true });
-          video.preload = "auto";
-          video.src = URL.createObjectURL(blob);
-        }),
-    );
+    .then((blob) => {
+      signal.throwIfAborted();
+      // Broken footage: the still stays.
+      video.addEventListener("error", () => unload(video), { once: true, signal });
+      video.preload = "auto";
+      video.src = URL.createObjectURL(blob);
+    });
   loads.set(video, { ready, request });
   // The still stays.
   ready.catch(() => {
@@ -56,6 +91,7 @@ function unload(video: HTMLVideoElement): void {
   const load = loads.get(video);
   if (!load) return;
   loads.delete(video);
+  refused.delete(video);
   load.request.abort();
   video.style.opacity = "";
   if (!video.src) return;
@@ -65,20 +101,22 @@ function unload(video: HTMLVideoElement): void {
   video.load();
 }
 
-export function playClip(video: HTMLVideoElement | null | undefined): void {
-  if (!video) return;
+/** Plays a shot from its start. False when it should play but cannot. */
+export async function playClip(video: HTMLVideoElement | null | undefined): Promise<boolean> {
+  if (!video) return false;
   wanted.add(video);
-  loadClip(video)
-    .then(() => {
-      if (!wanted.has(video)) return undefined;
-      video.currentTime = 0;
-      video.style.opacity = "1";
-      return video.play();
-    })
-    .catch(() => {
-      // Stopped while starting, or it cannot play: the still shows.
-      if (wanted.has(video)) video.style.opacity = "0";
-    });
+  try {
+    await loadClip(video);
+    if (!wanted.has(video)) return true;
+    video.currentTime = 0;
+    await startVideo(video, () => wanted.has(video) && !video.closest("[data-motion-paused]"));
+    return true;
+  } catch {
+    // Stopped while starting, or it cannot play: the still shows.
+    if (!wanted.has(video)) return true;
+    video.style.opacity = "0";
+    return false;
+  }
 }
 
 export function stopClip(video: HTMLVideoElement | null | undefined): void {

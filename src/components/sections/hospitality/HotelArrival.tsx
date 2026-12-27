@@ -78,7 +78,7 @@ export function HotelArrival({ alt, children }: HotelArrivalProps) {
         ScrollTrigger.create({
           trigger: root,
           start: "top 62%",
-          onEnter: () => playClip(video),
+          onEnter: () => void playClip(video),
         });
         return () => stopClip(video);
       });
