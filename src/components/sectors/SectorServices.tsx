@@ -70,7 +70,7 @@ export function SectorServices({ services }: { services: readonly SectorService[
                 trigger: frame,
                 start: "top 65%",
                 end: "bottom top",
-                onEnter: () => playClip(video),
+                onEnter: () => void playClip(video),
                 onLeave: () => stopClip(video),
               });
             }

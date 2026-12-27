@@ -79,7 +79,7 @@ export function StationStory({
           videos.forEach((video, other) => {
             if (other !== index) stopClip(video);
           });
-          playClip(videos[index]);
+          void playClip(videos[index]);
 
           layer.style.zIndex = String(++depth);
           if (first) return;

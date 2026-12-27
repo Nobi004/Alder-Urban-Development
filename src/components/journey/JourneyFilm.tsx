@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Container } from "@/components/layout/Container";
 import { Clip } from "@/components/media/Clip";
 import { MotionPause } from "@/components/media/MotionPause";
-import { loadClip } from "@/lib/motion/clip";
+import { loadClip, startVideo } from "@/lib/motion/clip";
 import { gsap, ScrollTrigger } from "@/lib/motion/gsap";
 import { EASE, MEDIA, SCRUB } from "@/lib/motion/tokens";
 import { useScopedGsap } from "@/lib/motion/useScopedGsap";
@@ -254,10 +254,9 @@ function playFilm(root: HTMLElement, layers: readonly HTMLElement[]) {
       loadClip(video)
         .then(() => {
           // The page was left while the shot loaded.
-          if (stopped) return undefined;
-          video.style.opacity = "1";
-          if (video.hasAttribute("data-idle") || root.hasAttribute("data-motion-paused")) return undefined;
-          return video.paused ? video.play() : undefined;
+          const isWanted = () =>
+            !stopped && !video.hasAttribute("data-idle") && !root.hasAttribute("data-motion-paused");
+          return video.paused && isWanted() ? startVideo(video, isWanted) : undefined;
         })
         // It cannot load or play: the still shows.
         .catch(() => undefined);

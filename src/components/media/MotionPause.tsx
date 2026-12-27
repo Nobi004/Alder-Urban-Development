@@ -3,6 +3,7 @@
 import { useState, type RefObject } from "react";
 import { Pause, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { startVideo } from "@/lib/motion/clip";
 
 /**
  * Pauses the looping footage of one section (WCAG 2.2.2).
@@ -22,8 +23,10 @@ export function MotionPause({ rootRef }: { rootRef: RefObject<HTMLElement | null
     const next = !paused;
     root.toggleAttribute("data-motion-paused", next);
     for (const video of root.querySelectorAll("video")) {
+      const isWanted = () =>
+        !video.hasAttribute("data-idle") && !root.hasAttribute("data-motion-paused");
       if (next) video.pause();
-      else if (!video.hasAttribute("data-idle")) void video.play().catch(() => undefined);
+      else if (isWanted()) void startVideo(video, isWanted).catch(() => undefined);
     }
     setPaused(next);
   };
